@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { drawCards } from "@/components/taro/draw-cards";
 import { Icon } from "@/components/Icon";
 import { LogoutButton } from "@/components/LogoutButton";
 import { LILA_GAME_PATH } from "@/lib/lila-paths";
@@ -16,6 +17,7 @@ import { BirthDateForm } from "./BirthDateForm";
 import { PortraitGames, PortraitReports } from "./PortraitHistory";
 import { PortraitOverview } from "./PortraitOverview";
 import { PortraitTabs } from "./PortraitTabs";
+import { PortraitDay } from "./PortraitDay";
 import "./portrait.css";
 
 export const metadata: Metadata = { title: "Мой портрет" };
@@ -47,7 +49,18 @@ export default async function PortraitPage() {
     listLilaGames(db, user.id),
   ]);
   const natalLine = birthDate && place ? portraitNatalLine({ date: toIsoDate(birthDate), time, placeName: place.name }) : null;
-  const overview = <PortraitOverview birthDate={birthDate} natalLine={natalLine} activeGame={games.find((game) => game.status === "active")} />;
+  const overview = (
+    <>
+      <section className="portrait-profile" aria-label="Данные рождения">
+        <div className="portrait-profile__summary"><Icon name="sun" size={22} /><div><span>Данные рождения</span><p>{birthDate ? formatBirthDateRu(birthDate) : "Добавьте дату для ваших расчётов"}{place && <span className="portrait-profile__place">{time ?? "Время не указано"} · {place.name}</span>}</p></div></div>
+        <details className="portrait-profile__edit" open={!birthDate}>
+          <summary>{birthDate ? "Изменить данные" : "Добавить дату"}<Icon name="chevron-down" /></summary>
+          <div><BirthDateForm initial={birthDate ? toIsoDate(birthDate) : null} /><p>Одна дата — для всех практик.</p><Link className="text-link" href={NATAL_PATH}>Изменить время и место рождения<Icon name="arrow-right" /></Link></div>
+        </details>
+      </section>
+      <PortraitOverview birthDate={birthDate} natalLine={natalLine} activeGame={games.find((game) => game.status === "active")} />
+    </>
+  );
 
   return (
     <main className="workspace portrait-page portrait-account">
@@ -57,17 +70,8 @@ export default async function PortraitPage() {
           <div><h1>Мой портрет</h1><p>Здравствуйте, {user.displayName.split(" ")[0]}</p><p className="portrait-heading__description">Ваши расчёты, разборы и партии — в одном месте.</p></div>
           <details className="portrait-settings"><summary>Настройки<Icon name="chevron-down" /></summary><div><LogoutButton /><Link href="/portret/delete" className="account-action"><Icon name="trash-2" />Удалить мои данные</Link></div></details>
         </header>
-
-        <section className="portrait-profile" aria-label="Данные рождения">
-          <div className="portrait-profile__summary"><Icon name="sun" size={22} /><div><span>Данные рождения</span><p>{birthDate ? formatBirthDateRu(birthDate) : "Добавьте дату для ваших расчётов"}{place && <span className="portrait-profile__place">{time ?? "Время не указано"} · {place.name}</span>}</p></div></div>
-          <details className="portrait-profile__edit" open={!birthDate}>
-            <summary>{birthDate ? "Изменить данные" : "Добавить дату"}<Icon name="chevron-down" /></summary>
-            <div><BirthDateForm initial={birthDate ? toIsoDate(birthDate) : null} /><p>Одна дата — для всех практик.</p><Link className="text-link" href={NATAL_PATH}>Изменить время и место рождения<Icon name="arrow-right" /></Link></div>
-          </details>
-        </section>
-
-        <Suspense fallback={overview}>
-          <PortraitTabs overview={overview} reportsCount={reports.length} gamesCount={games.length}
+        <Suspense fallback={<p role="status">Открываем ваш день…</p>}>
+          <PortraitTabs day={<PortraitDay key={user.id} userId={user.id} cards={drawCards()} />} overview={overview} reportsCount={reports.length} gamesCount={games.length}
             reports={<PortraitReports reports={reports.map((report) => ({ ...report, paidAt: report.paidAt.toISOString() }))} />}
             lila={<PortraitGames games={games.map(({ id, intention, status, mode, movesCount }) => ({ id, intention, status, mode, movesCount }))} />} />
         </Suspense>

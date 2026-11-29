@@ -1,8 +1,8 @@
-export type PortraitTab = "overview" | "reports" | "lila";
+export type PortraitTab = "day" | "overview" | "reports" | "lila";
 export const HISTORY_PAGE_SIZE = 6;
 
 export function portraitTab(value: string | null): PortraitTab {
-  return value === "reports" || value === "lila" ? value : "overview";
+  return value === "overview" || value === "reports" || value === "lila" ? value : "day";
 }
 
 export function filterReports<T extends { product: string }>(reports: readonly T[], product: string): T[] {

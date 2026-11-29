@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { browserStorage, clearStoredBirthDate } from "@/lib/birth-date-storage";
 import { clearLilaDraft } from "@/lib/lila-draft";
+import { clearPortraitDiary } from "../portrait-day";
 
-export function DeleteForm() {
+export function DeleteForm({ userId }: { userId: string }) {
   const [confirmed, setConfirmed] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,6 +18,7 @@ export function DeleteForm() {
       if (response.ok) {
         clearStoredBirthDate(browserStorage());
         clearLilaDraft();
+        clearPortraitDiary(browserStorage(), userId);
         window.location.assign("/?deleted=1");
         return;
       }

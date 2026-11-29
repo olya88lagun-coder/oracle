@@ -2,11 +2,13 @@ import { describe, expect, test } from "vitest";
 import { activeGamesFirst, filterReports, historyWindow, portraitTab } from "./portrait-history";
 
 describe("portrait navigation and history", () => {
-  test("accepts only known tabs and falls back to overview", () => {
+  test("accepts known tabs and defaults to the daily practice", () => {
     expect(portraitTab("reports")).toBe("reports");
     expect(portraitTab("lila")).toBe("lila");
-    expect(portraitTab(null)).toBe("overview");
-    expect(portraitTab("<script>")).toBe("overview");
+    expect(portraitTab("overview")).toBe("overview");
+    expect(portraitTab("day")).toBe("day");
+    expect(portraitTab(null)).toBe("day");
+    expect(portraitTab("<script>")).toBe("day");
   });
 
   test("filters without merging purchases with the same date and product", () => {

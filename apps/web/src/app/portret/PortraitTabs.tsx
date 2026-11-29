@@ -1,27 +1,39 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { portraitTab, type PortraitTab } from "./portrait-history";
 
 const TABS = [
-  { id: "overview", label: "Обзор" },
+  { id: "day", label: "Мой день" },
+  { id: "overview", label: "Мой портрет" },
   { id: "reports", label: "Мои разборы" },
   { id: "lila", label: "Моя Лила" },
 ] as const;
 
-type Props = { overview: ReactNode; reports: ReactNode; lila: ReactNode; reportsCount: number; gamesCount: number };
+type Props = { day: ReactNode; overview: ReactNode; reports: ReactNode; lila: ReactNode; reportsCount: number; gamesCount: number };
 
-export function PortraitTabs({ overview, reports, lila, reportsCount, gamesCount }: Props) {
+export function PortraitTabs({ day, overview, reports, lila, reportsCount, gamesCount }: Props) {
   const params = useSearchParams();
   const selected = portraitTab(params.get("tab"));
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const panels = { overview, reports, lila };
+  const navigation = useRef<HTMLDivElement>(null);
+  const panels = { day, overview, reports, lila };
+
+  useEffect(() => {
+    const nav = navigation.current;
+    const button = buttons.current[TABS.findIndex((tab) => tab.id === selected)];
+    if (!nav || !button) return;
+    const bounds = nav.getBoundingClientRect();
+    const active = button.getBoundingClientRect();
+    if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left;
+    else if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right;
+  }, [selected]);
 
   function select(tab: PortraitTab) {
     if (tab === selected) return;
     const url = new URL(window.location.href);
-    if (tab === "overview") url.searchParams.delete("tab");
+    if (tab === "day") url.searchParams.delete("tab");
     else url.searchParams.set("tab", tab);
     window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
@@ -39,13 +51,13 @@ export function PortraitTabs({ overview, reports, lila, reportsCount, gamesCount
 
   return (
     <div className="portrait-tabs">
-      <div className="portrait-tabs__nav" role="tablist" aria-label="Разделы портрета">
+      <div ref={navigation} className="portrait-tabs__nav" role="tablist" aria-label="Разделы портрета">
         {TABS.map((tab, index) => (
           <button key={tab.id} type="button" role="tab" id={`portrait-tab-${tab.id}`} aria-selected={selected === tab.id}
             aria-controls={`portrait-panel-${tab.id}`} tabIndex={selected === tab.id ? 0 : -1}
             ref={(element) => { buttons.current[index] = element; }} onClick={() => select(tab.id)} onKeyDown={(event) => navigate(event, index)}>
             {tab.label}
-            {tab.id !== "overview" && <span className="portrait-tabs__count">{tab.id === "reports" ? reportsCount : gamesCount}</span>}
+            {(tab.id === "reports" || tab.id === "lila") && <span className="portrait-tabs__count">{tab.id === "reports" ? reportsCount : gamesCount}</span>}
           </button>
         ))}
       </div>
