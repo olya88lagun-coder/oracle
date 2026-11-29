@@ -1,0 +1,132 @@
+/* Scoped account layout; shared practice and report pages retain their styles. */
+.portrait-account { padding-block: 44px 80px; }
+.portrait-account .portrait-container { width: min(1200px, calc(100% - 64px)); }
+.portrait-account h2 { animation: none; }
+.portrait-account .portrait-backdrop { width: min(640px, 65%); height: 370px; opacity: .5; }
+.portrait-heading { display: flex; justify-content: space-between; align-items: start; gap: 24px; margin-bottom: 30px; }
+.portrait-heading h1 { margin-bottom: 12px; }
+.portrait-heading p { color: var(--ink); margin: 0; }
+.portrait-heading .portrait-heading__description { color: var(--ink-soft); font-size: 14px; margin-top: 5px; }
+.portrait-settings { position: relative; flex: none; margin-top: 8px; z-index: 2; }
+.portrait-account summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--ink-soft); font-size: 14px; cursor: pointer; list-style: none; }
+.portrait-account summary::-webkit-details-marker { display: none; }
+.portrait-account details[open] > summary > .icon { transform: rotate(180deg); }
+.portrait-settings > summary { padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.portrait-settings > div { position: absolute; top: calc(100% + 8px); right: 0; width: max-content; padding: 8px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 12px; }
+.portrait-settings .account-action { display: flex; width: 100%; background: none; }
+.portrait-settings .account-action[href] { color: var(--ink-soft); }
+.portrait-profile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; margin-bottom: 28px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.portrait-profile__summary { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.portrait-profile__summary > .icon { flex: none; color: var(--accent); }
+.portrait-profile__summary > div > span { color: var(--ink-soft); font-size: 14px; }
+.portrait-profile__summary p { margin: 3px 0 0; font-size: 16px; overflow-wrap: anywhere; }
+.portrait-profile__place { margin-left: 16px; color: var(--ink-soft); font-size: 14px; }
+.portrait-profile__edit > summary { justify-content: end; color: var(--accent); }
+.portrait-profile__edit[open] { grid-column: 1 / -1; }
+.portrait-profile__edit[open] > summary { justify-content: start; }
+.portrait-profile__edit > div { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 20px; }
+.portrait-profile__edit .birth-form { min-width: 0; max-width: 480px; }
+.portrait-profile__edit > div > p { color: var(--ink-soft); font-size: 14px; margin: 12px 0 4px; }
+.portrait-profile__edit .birth-result { min-width: 0; }
+.portrait-tabs__nav { display: flex; gap: 32px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-color: var(--line-strong) var(--bg); }
+.portrait-tabs__nav > button { display: inline-flex; flex: none; align-items: center; gap: 9px; min-height: 58px; padding: 8px 0 17px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; cursor: pointer; }
+.portrait-tabs__nav > button[aria-selected="true"] { color: var(--accent-hover); border-bottom-color: var(--accent); }
+.portrait-tabs__count { display: inline-flex; justify-content: center; align-items: center; min-width: 24px; height: 24px; padding-inline: 6px; border-radius: 6px; background: var(--surface-3); color: var(--ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+.portrait-tabs [role="tabpanel"] { padding-top: 32px; }
+.portrait-tabs [role="tabpanel"][hidden] { display: none; }
+.portrait-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; }
+.portrait-account .portrait-section-heading h2 { margin: 0; font-size: 28px; }
+.portrait-section-heading p { margin: 7px 0 0; color: var(--ink-soft); font-size: 14px; }
+.portrait-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.portrait-result { display: flex; flex-direction: column; min-width: 0; padding: 26px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }
+.portrait-result__intro { display: flex; gap: 20px; align-items: center; }
+.portrait-result__intro > img { flex: none; width: 68px; height: 82px; object-fit: cover; border-radius: 5px; }
+.portrait-result__intro h3 { margin: 0; }
+.portrait-result__intro p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; max-width: 30ch; }
+.portrait-arcana { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 26px 0 20px; padding: 0; list-style: none; }
+.portrait-arcana a { display: flex; flex-direction: column; align-items: start; gap: 5px; min-height: 44px; color: var(--ink); text-decoration: none; }
+.portrait-arcana img { width: 54px; height: 64px; object-fit: cover; border-radius: 3px; margin-bottom: 4px; }
+.portrait-arcana__label { color: var(--ink-soft); font-size: 14px; }
+.portrait-arcana__name { font-size: 14px; line-height: 1.5; }
+.portrait-result__description { margin: 26px 0; color: var(--ink-soft); font-size: 15px; line-height: 1.8; max-width: 44ch; }
+.portrait-result__action { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; }
+.portrait-natal-summary { display: flex; align-items: start; gap: 18px; margin: 30px 0; }
+.portrait-natal-summary > .icon { flex: none; color: var(--accent); margin-top: 3px; }
+.portrait-natal-summary p { margin: 0 0 10px; font-size: 16px; overflow-wrap: anywhere; }
+.portrait-natal-summary span { color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+.portrait-overview > section + section { margin-top: 40px; }
+.portrait-resume { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 24px 0; border-block: 1px solid var(--line); }
+.portrait-account .portrait-resume h2 { font-size: 23px; margin: 0 0 7px; }
+.portrait-resume p { margin: 0 0 5px; overflow-wrap: anywhere; }
+.portrait-resume div > span { font-size: 14px; color: var(--ink-soft); }
+.portrait-practices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; list-style: none; margin: 0; padding: 0; }
+.portrait-practices li { display: flex; min-width: 0; gap: 20px; padding: 24px 0; border-top: 1px solid var(--line); }
+.portrait-practices li > img { width: 64px; height: 84px; object-fit: cover; flex: none; border-radius: 4px; }
+.portrait-account .portrait-practices h3 { font-size: 23px; margin: 0 0 8px; }
+.portrait-practices p { color: var(--ink-soft); font-size: 14px; line-height: 1.7; margin: 0; max-width: 42ch; }
+.portrait-practices a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; text-decoration: none; margin-top: 6px; }
+.portrait-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0; }
+.portrait-filters button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer; }
+.portrait-filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-hover); background: var(--surface-3); }
+.portrait-records { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.portrait-record { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; border-bottom: 1px solid var(--line); padding: 26px 0; }
+.portrait-record__icon { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; background: var(--surface-2); border-radius: 10px; color: var(--accent); }
+.portrait-account .portrait-record h3 { font-size: 23px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.portrait-record__body { min-width: 0; }
+.portrait-record__body p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.portrait-record__body .portrait-record__date { margin-top: 6px; }
+.portrait-status { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--accent); white-space: nowrap; padding-top: 4px; }
+.portrait-record__link { grid-column: 4; display: inline-flex; align-items: center; justify-content: end; gap: 12px; min-height: 44px; font-size: 14px; text-decoration: none; }
+.portrait-more { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; }
+.portrait-more p { color: var(--ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+.portrait-empty { padding: 56px 24px; background: var(--surface); border-radius: 14px; text-align: center; }
+.portrait-empty > .icon { color: var(--accent); margin-bottom: 18px; }
+.portrait-account .portrait-empty h3 { font-size: 27px; margin: 0 0 12px; }
+.portrait-empty p { max-width: 46ch; margin: 0 auto 24px; color: var(--ink-soft); font-size: 15px; line-height: 1.8; }
+.portrait-account :is(button, a, summary, [role="tabpanel"]):focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 4px; }
+.portrait-account :is(a, summary, button):not(.button):hover { color: var(--accent-hover); }
+.portrait-account .button { min-height: 44px; border-radius: 6px; font-size: 14px; }
+@media (max-width: 850px) {
+  .portrait-account .portrait-container { width: calc(100% - 40px); }
+  .portrait-result { padding: 22px; }
+  .portrait-result__intro { gap: 14px; }
+  .portrait-result__intro > img { width: 52px; height: 68px; }
+  .portrait-account .portrait-result h3 { font-size: 23px; }
+  .portrait-results { gap: 16px; }
+  .portrait-profile__place { display: block; margin: 4px 0 0; }
+  .portrait-resume { grid-template-columns: 44px minmax(0, 1fr); }
+  .portrait-resume > a { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 620px) {
+  .portrait-account { padding-block: 28px 48px; }
+  .portrait-account .portrait-container { width: calc(100% - 32px); }
+  .portrait-heading { flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+  .portrait-heading h1 { font-size: 36px; }
+  .portrait-settings { margin: 0; }
+  .portrait-settings > div { left: 0; right: auto; }
+  .portrait-profile { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; margin-bottom: 18px; }
+  .portrait-profile__edit > summary { justify-content: start; }
+  .portrait-profile__edit .birth-controls { flex-wrap: wrap; gap: 12px; }
+  .portrait-profile__edit .birth-controls .input { width: 100%; }
+  .portrait-tabs__nav { gap: 22px; }
+  .portrait-tabs__nav > button { font-size: 14px; gap: 6px; padding-bottom: 13px; }
+  .portrait-tabs__count { min-width: 22px; height: 22px; padding-inline: 4px; }
+  .portrait-tabs [role="tabpanel"] { padding-top: 26px; }
+  .portrait-section-heading { flex-wrap: wrap; margin-bottom: 20px; gap: 16px; }
+  .portrait-account .portrait-section-heading h2 { font-size: 26px; }
+  .portrait-results, .portrait-practices { grid-template-columns: minmax(0, 1fr); }
+  .portrait-results { gap: 16px; }
+  .portrait-result { padding: 22px; }
+  .portrait-result__intro > img { width: 58px; height: 74px; }
+  .portrait-arcana { gap: 12px; }
+  .portrait-practices li { gap: 16px; padding-block: 20px; }
+  .portrait-practices li > img { width: 56px; height: 76px; }
+  .portrait-overview > section + section { margin-top: 32px; }
+  .portrait-record { grid-template-columns: 36px minmax(0, 1fr); gap: 10px 12px; padding: 22px 0; }
+  .portrait-record > .portrait-record__icon { width: 36px; height: 40px; }
+  .portrait-record > .portrait-record__icon { grid-row: 1; }
+  .portrait-account .portrait-record h3 { font-size: 22px; }
+  .portrait-status { grid-column: 2; padding-top: 0; }
+  .portrait-record__link { grid-column: 2; justify-content: start; }
+  .portrait-empty { padding: 36px 20px; }
+}
