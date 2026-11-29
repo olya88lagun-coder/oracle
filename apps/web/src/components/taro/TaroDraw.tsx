@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { reachGoal } from "@/lib/analytics";
-import { addSeenCard, formatUntilNextCard, msUntilNextMoscowDay, pickCardIndex, readDayCard, readSeenCards, writeDayCard } from "@/lib/taro-day";
+import { addSeenCard, formatUntilNextCard, moscowDayKey, msUntilNextMoscowDay, pickCardIndex, readDayCard, readSeenCards, TARO_DAY_KEY, writeDayCard } from "@/lib/taro-day";
 import { PosterButton } from "@/components/PosterButton";
 import { WeekdayStrip } from "@/components/weekday/WeekdayStrip";
 import { weekdayPlanet } from "@/lib/weekday-planets";
@@ -43,16 +43,31 @@ export function TaroDraw({ cards, children }: { cards: readonly DrawCard[]; chil
 
   // Карта дня уже вытянута — показываем её без нового выбора
   useEffect(() => {
-    const saved = readDayCard(storage(), new Date());
-    const card = cards.find((item) => item.slug === saved);
-    if (card) {
+    let currentDay = "";
+    function restore() {
+      const now = new Date();
+      currentDay = moscowDayKey(now);
+      const saved = readDayCard(storage(), now);
+      const card = cards.find((item) => item.slug === saved) ?? null;
       setDrawn(card);
-      setAgain(true);
-      setSeen(addSeenCard(storage(), card.slug));
-    } else {
-      setSeen(readSeenCards(storage()));
+      setAgain(Boolean(card));
+      setChoice(null);
+      setSeen(card ? addSeenCard(storage(), card.slug) : readSeenCards(storage()));
+      setReady(true);
     }
-    setReady(true);
+    restore();
+    const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === TARO_DAY_KEY) restore(); };
+    const onVisible = () => { if (document.visibilityState === "visible") restore(); };
+    const timer = window.setInterval(() => { if (moscowDayKey(new Date()) !== currentDay) restore(); }, 15_000);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", restore);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", restore);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [cards]);
 
   // Переворот закончился — открываем трактовку и переводим фокус на название карты
@@ -77,11 +92,14 @@ export function TaroDraw({ cards, children }: { cards: readonly DrawCard[]; chil
   function pick(index: number) {
     // До гидратации рубашки выглядят обычными (не disabled — иначе они блёклые), но нажатие ничего не делает
     if (drawn || choice || !ready) return;
-    const card = cards[pickCardIndex(cards.length)]!;
+    const saved = readDayCard(storage(), new Date());
+    const existing = cards.find((item) => item.slug === saved);
+    const card = existing ?? cards[pickCardIndex(cards.length)]!;
     writeDayCard(storage(), new Date(), card.slug);
     setSeen(addSeenCard(storage(), card.slug));
-    reachGoal("taro_draw");
-    if (prefersReducedMotion()) {
+    if (!existing) reachGoal("taro_draw");
+    setAgain(Boolean(existing));
+    if (existing || prefersReducedMotion()) {
       setDrawn(card);
       requestAnimationFrame(() => headingRef.current?.focus());
       return;

@@ -22,8 +22,22 @@ test("metadata: canonical path, title and description within snippet limits", ()
 
 test("the link to the sign page says it is about the birth chart, not about today's Moon", () => {
   const markup = html();
-  expect(markup).toMatch(/<a [^>]*href="\/natalnaya-karta\/luna-v-[a-z]+"[^>]*>Что означает Луна [^<]+ в карте рождения<\/a>/);
+  expect(markup).toMatch(/<a [^>]*href="\/natalnaya-karta\/luna-v(?:o)?-[a-z]+"[^>]*>Что означает Луна [^<]+ в карте рождения<\/a>/);
   expect(markup).not.toContain("Значение: Луна");
+});
+
+test.each([
+  { at: "2026-11-17T09:00:00Z", slug: "luna-v-vodolee", label: "Луна в Водолее" },
+  { at: "2026-11-29T09:00:00Z", slug: "luna-vo-lve", label: "Луна во Льве" },
+])("links to the accepted natal page $slug on a fixed date", ({ at, slug, label }) => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(at));
+    const markup = html();
+    expect(markup).toContain(`href="/natalnaya-karta/${slug}">Что означает ${label} в карте рождения</a>`);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("the title carries today's date and stays within 60 characters on the longest date", () => {
@@ -77,7 +91,7 @@ test("links to the card of the day, the natal chart and the Moon's sign page", (
   const markup = html();
   expect(markup).toContain('href="/taro/karta-dnya"');
   expect(markup).toContain('href="/natalnaya-karta"');
-  expect(markup).toMatch(/href="\/natalnaya-karta\/luna-v-[a-z]+"/);
+  expect(markup).toMatch(/href="\/natalnaya-karta\/luna-v(?:o)?-[a-z]+"/);
 });
 
 test("shows the three accepted text blocks: the phase, the lunar day and the Moon's sign, with a question for oneself", () => {
