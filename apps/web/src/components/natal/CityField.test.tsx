@@ -34,10 +34,13 @@ describe("CityFieldView: closed list (state 1)", () => {
     expect(markup).not.toContain("aria-invalid");
   });
 
-  test("the list is an empty hidden listbox with a label, followed by the hint", () => {
+  test("the list is followed by a short hint and optional accuracy details", () => {
     expect(markup).toContain('<ul class="natal-city__list" id="t-list" role="listbox" aria-label="Города" hidden=""></ul>');
     expect(markup.indexOf("</ul>")).toBeLessThan(markup.indexOf('<p class="natal-field__help" id="t-help">'));
-    expect(markup).toContain('<p class="natal-field__help" id="t-help">Нет вашего города? Попробуйте другое написание или выберите ближайший к месту рождения. Это приближение: если он в другом часовом поясе или заметно севернее или южнее, время, асцендент и дома могут сдвинуться.</p>');
+    expect(markup).toContain('<p class="natal-field__help" id="t-help">Нет вашего города? Выберите ближайший к месту рождения.</p>');
+    expect(markup).toContain('<summary>Как это влияет на расчёт</summary>');
+    expect(markup).toContain('class="natal-city__accuracy"');
+    expect(markup).toContain("если он в другом часовом поясе или заметно севернее или южнее");
   });
 
   test("keeps a live region for the number of matches, empty while closed", () => {

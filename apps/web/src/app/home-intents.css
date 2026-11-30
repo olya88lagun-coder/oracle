@@ -27,3 +27,16 @@
   .home-intents__intro { padding-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-intents__link { transition: none; } }
+
+/* Каталог остаётся полным, но на телефоне не превращается в галерею из шести больших иллюстраций. */
+.home-promos { display: grid; gap: 24px; }
+@media (min-width: 1100px) {
+  .home-promos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .home-promos > * { min-width: 0; }
+}
+@media (max-width: 759px) {
+  .home-practices .practice-card { min-height: 0; align-items: stretch; }
+  .home-practices .practice-card__art { display: none; }
+  .home-practices .practice-card::before { display: none; }
+  .home-practices .practice-card__body { max-width: none; padding: 20px; }
+}

@@ -106,7 +106,7 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
       <form id={COMPAT_CALC_ID} className="card compat-form" aria-labelledby="compat-calc-title" onSubmit={calculate} noValidate>
         <div className="compat-form__head stack">
           <h2 id="compat-calc-title">Рассчитать общий аркан</h2>
-          <p className="muted">Расчёт выполняется на вашем устройстве. Исключение — подготовка PDF: обе даты временно передаются серверу.</p>
+          <p className="muted">Расчёт — в браузере. Даты отправляются на сервер только при создании PDF.</p>
         </div>
         <div className="compat-form__fields">
           <div className="field">
@@ -122,7 +122,6 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
           <button type="submit" className="button button--lavender">
             Рассчитать совместимость
           </button>
-          <p className="muted">Считается в вашем браузере. Дата партнёра нигде не сохраняется.</p>
         </div>
         {error && (
           <p className="error compat-form__error" role="alert">
