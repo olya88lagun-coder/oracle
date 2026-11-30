@@ -8,6 +8,7 @@ describe("home page density", () => {
   test("marks the practice catalogue and groups seasonal offers", () => {
     expect(page).toContain('className="stack home-practices"');
     expect(page).toContain('className="home-promos"');
+    expect(css).toMatch(/\.home-promos\s*>\s*:only-child\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
   });
 
   test("uses compact practice cards on mobile without removing their content", () => {
