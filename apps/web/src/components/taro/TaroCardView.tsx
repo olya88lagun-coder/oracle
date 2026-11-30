@@ -124,6 +124,12 @@ export function TaroCardView({ card }: { card: TarotCard }) {
             </div>
           </header>
 
+          <section className="card stack taro-quick" aria-labelledby="taro-quick-title">
+            <h2 id="taro-quick-title">Если карта выпала вам</h2>
+            <p>{card.action}</p>
+            <a className="matrix-link" href="#razdel-essence">Читать подробно</a>
+          </section>
+
           <div className="detail-sections">
             {visible.map((key) => (
               <section key={key} id={sectionId(key)} className="detail-section" aria-labelledby={`${sectionId(key)}-title`}>

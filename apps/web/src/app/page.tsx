@@ -114,7 +114,7 @@ export default function HomePage() {
 
         <MoonTile data={buildMoonTile(new Date())} />
 
-        <section className="stack" aria-labelledby="practices">
+        <section className="stack home-practices" aria-labelledby="practices">
           <h2 id="practices">Практики</h2>
           <p className="practices-note">{freePaidLine()}</p>
           <ul className="practice-grid">
@@ -153,8 +153,10 @@ export default function HomePage() {
           )}
         </section>
 
-        <YearPromo context="home" id="home-year" />
-        {acceptedThreadPaths().length > 0 && <ThreadPromo id="home-thread" />}
+        <div className="home-promos">
+          <YearPromo context="home" id="home-year" />
+          {acceptedThreadPaths().length > 0 && <ThreadPromo id="home-thread" />}
+        </div>
 
         <section className="stack home-principles" aria-labelledby="home-principles">
           <h2 id="home-principles">{HOME_PRINCIPLES_TITLE}</h2>

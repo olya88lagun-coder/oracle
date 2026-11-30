@@ -37,6 +37,7 @@ import { FREE_RESULT_PROMISE } from "@/lib/practices";
 import { offerState, type PaidReport } from "@/lib/report-offer";
 import { MatrixHeroLive } from "./MatrixHeroLive";
 import { MATRIX_DATE_ID, MATRIX_FORM_ID } from "./matrix-ids";
+import { revealMatrixResult, scheduleMatrixHandoffReveal } from "./matrix-reveal";
 import { MatrixResult } from "./MatrixResult";
 import { ReportOffer } from "./ReportOffer";
 import { SaveBlock } from "./SaveBlock";
@@ -132,6 +133,12 @@ export function MatrixCalculator({
       void save(picked.date);
   }, [initialProfileDate, signedIn, save]);
 
+  // С главной дата приходит уже готовой: после монтирования результата показываем его, а не повторную форму.
+  useEffect(() => {
+    if (!date || yearHandoffRef.current !== date) return;
+    return scheduleMatrixHandoffReveal(headingRef.current, prefersReducedMotion());
+  }, [date]);
+
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // Дату читаем из поля: её могли ввести до гидратации, когда onChange ещё не работал и состояние пустое
@@ -151,13 +158,7 @@ export function MatrixCalculator({
     setDate(iso);
     storeBirthDate(browserStorage(), iso);
     reachGoal("matrix_calculated");
-    requestAnimationFrame(() => {
-      headingRef.current?.scrollIntoView({
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-        block: "start",
-      });
-      headingRef.current?.focus({ preventScroll: true });
-    });
+    requestAnimationFrame(() => revealMatrixResult(headingRef.current, prefersReducedMotion()));
   }
 
   return (

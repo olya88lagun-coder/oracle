@@ -14,32 +14,38 @@ const PREVIEW: readonly { number: number; title: string; tag: string; text: stri
 // Три точки: открытая композиция из трёх образов с короткими подписями
 export function MatrixPreview() {
   return (
-    <section className="matrix-wrap matrix-block" aria-labelledby="matrix-preview">
-      <div className="matrix-heading">
-        <h2 id="matrix-preview">
-          Три точки. <em>Ближе к себе.</em>
-        </h2>
-        <p>Матрица складывается в диаграмму. Начните с трёх главных тем.</p>
-      </div>
-      <ol className="matrix-preview">
-        {PREVIEW.map((item) => {
-          const arcanum = arcanumByNumber(item.number);
-          return (
-            <li key={item.title}>
-              <div className="matrix-preview__art">
-                <Image src={arcanumImage(arcanum, "card")} alt={`Аркан ${arcanum.name}`} fill unoptimized sizes="(min-width: 900px) 360px, 120px" />
-              </div>
-              <div className="matrix-preview__heading">
-                <h3>{item.title}</h3>
-                <span>{item.tag}</span>
-              </div>
-              <p>{item.text}</p>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="matrix-note">Изображения показывают мир арканов. Ваша дата определит собственные три образа.</p>
-    </section>
+    <details className="matrix-wrap matrix-block matrix-preview-disclosure">
+      <summary>
+        <span>Как устроена матрица</span>
+        <small>Три ключевые точки и примеры их значений</small>
+      </summary>
+      <section className="matrix-preview-disclosure__content" aria-labelledby="matrix-preview">
+        <div className="matrix-heading">
+          <h2 id="matrix-preview">
+            Три точки. <em>Ближе к себе.</em>
+          </h2>
+          <p>Матрица складывается в диаграмму. Начните с трёх главных тем.</p>
+        </div>
+        <ol className="matrix-preview">
+          {PREVIEW.map((item) => {
+            const arcanum = arcanumByNumber(item.number);
+            return (
+              <li key={item.title}>
+                <div className="matrix-preview__art">
+                  <Image src={arcanumImage(arcanum, "card")} alt={`Аркан ${arcanum.name}`} fill unoptimized sizes="(min-width: 900px) 360px, 120px" />
+                </div>
+                <div className="matrix-preview__heading">
+                  <h3>{item.title}</h3>
+                  <span>{item.tag}</span>
+                </div>
+                <p>{item.text}</p>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="matrix-note">Изображения показывают мир арканов. Ваша дата определит собственные три образа.</p>
+      </section>
+    </details>
   );
 }
 

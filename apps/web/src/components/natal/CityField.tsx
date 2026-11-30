@@ -97,9 +97,17 @@ export function CityFieldView(props: ViewProps) {
           {error}
         </p>
       )}
-      <p className="natal-field__help" id={helpId}>
-        {props.copy?.hint ?? CITY_HINT}
-      </p>
+      {props.copy?.hint ? (
+        <p className="natal-field__help" id={helpId}>{props.copy.hint}</p>
+      ) : (
+        <>
+          <p className="natal-field__help" id={helpId}>Нет вашего города? Выберите ближайший к месту рождения.</p>
+          <details className="natal-city__accuracy">
+            <summary>Как это влияет на расчёт</summary>
+            <p>{CITY_HINT}</p>
+          </details>
+        </>
+      )}
       <p className="sr-only" role="status" aria-live="polite">
         {found}
       </p>
