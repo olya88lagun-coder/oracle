@@ -11,10 +11,10 @@ describe("home page density", () => {
     expect(css).toMatch(/\.home-promos\s*>\s*:only-child\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
   });
 
-  test("uses compact practice cards on mobile without removing their content", () => {
+  test("keeps the practice illustrations in the mobile catalogue", () => {
     expect(css).toContain("@media (max-width: 759px)");
     expect(css).toContain(".home-practices .practice-card__art");
-    expect(css).toMatch(/\.home-practices \.practice-card__art\s*\{[^}]*display:\s*none/);
+    expect(css).not.toMatch(/\.home-practices \.practice-card__art\s*\{[^}]*display:\s*none/);
     expect(css).toContain(".home-practices .practice-card__body");
   });
 });

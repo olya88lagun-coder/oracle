@@ -28,7 +28,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .home-intents__link { transition: none; } }
 
-/* Каталог остаётся полным, но на телефоне не превращается в галерею из шести больших иллюстраций. */
+/* Промоблоки сохраняют отдельные сцены на телефоне и собираются в ряд на широком экране. */
 .home-promos { display: grid; gap: 24px; }
 @media (min-width: 1100px) {
   .home-promos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
@@ -36,8 +36,49 @@
   .home-promos > :only-child { grid-column: 1 / -1; }
 }
 @media (max-width: 759px) {
-  .home-practices .practice-card { min-height: 0; align-items: stretch; }
-  .home-practices .practice-card__art { display: none; }
-  .home-practices .practice-card::before { display: none; }
-  .home-practices .practice-card__body { max-width: none; padding: 20px; }
+  /* Иллюстрация — часть первого экрана, текст лежит на тёмной стороне сцены. */
+  .home .hero { margin-top: 0; padding-top: 24px; isolation: isolate; }
+  .home .hero__art {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -2;
+    height: 320px;
+    margin: 0;
+    animation: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .home .hero__art img { object-position: 70% center; }
+  .home .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 320px;
+    background: linear-gradient(90deg, var(--scrim) 0%, var(--scrim-clear) 100%);
+    pointer-events: none;
+  }
+  .home .hero__text { margin-top: 0; }
+  .home .hero .display { max-width: 9em; font-size: clamp(32px, 9.2vw, 44px); }
+  .home .hero .lead { font-size: 16px; line-height: 1.5; }
+  .home .hero__text > * + * { margin-top: 12px; }
+  .home .hero__cta { gap: 12px; }
+  .home .hero__cta > * { margin: 0; }
+
+  /* Отдельное место для символа справа: описание и кнопка остаются на непрозрачной поверхности. */
+  .home-practices .practice-card { min-height: 280px; align-items: stretch; }
+  .home-practices .practice-card__art {
+    display: block;
+    object-position: 78% center;
+    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 68%);
+    mask-image: linear-gradient(90deg, transparent 20%, #000 68%);
+  }
+  .home-practices .practice-card::before {
+    display: block;
+    background: linear-gradient(90deg, var(--surface) 12%, var(--scrim) 68%, var(--scrim-clear) 100%);
+  }
+  .home-practices .practice-card__body { max-width: none; width: 100%; padding: 24px 20px; }
+  .home-practices .practice-card h3 { max-width: 8em; }
+  .home-practices .practice-card p { max-width: 76%; }
+  .home-practices .practice-card__cta { margin-top: auto; white-space: normal; text-align: center; }
 }
