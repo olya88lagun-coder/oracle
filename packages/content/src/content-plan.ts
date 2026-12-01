@@ -467,19 +467,6 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     internalLinks: ["/numerologiya/lichnyy-god-2027", "/numerologiya/lichnyy-god-2027/1", "/numerologiya/lichnyy-god-2027/9"],
     status: "published",
   },
-  // 60. Объяснить, что на сайте карты всегда прямые, и показать на двух картах, как читать сложную сторону
-  // через позицию расклада и раздел «Перекос». Значения перевёрнутых карт не придумывать.
-  {
-    slug: "perevernutye-karty-taro-i-pryamoe-chtenie",
-    title: "Перевёрнутые карты Таро: что меняется, если читать только прямые",
-    primaryQuery: "перевернутые карты таро",
-    cluster: "taro",
-    image: "/taro/18-zvezda.webp",
-    imageAlt: "Карта Таро «Звезда» из колоды Райдера — Уэйта",
-    basis: ["tarot", "tarot-practice", "tarot-spreads"],
-    internalLinks: ["/taro", "/taro/rasklady/tri-karty", "/taro/karty/zvezda", "/taro/karty/bashnya"],
-    status: "draft",
-  },
   // 14; «квадрат пифагора 2000» — 264 без кавычек. Дать отдельный контрольный пример для даты после 2000 года.
   // Показать обработку нулей и четыре рабочих числа; добавку 19 упомянуть только как отличие методик из FAQ.
   {
@@ -491,7 +478,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: NUMEROLOGY_ALT,
     basis: ["numerology-square"],
     internalLinks: ["/numerologiya/kvadrat-pifagora", "/numerologiya/kvadrat-pifagora/1"],
-    status: "draft",
+    status: "published",
   },
   // 12; «пустой дом натальная карта» — 267 без кавычек. На примере отличить рассчитанный дом без планет
   // от режима без времени рождения, когда дома не строятся. Не делать выводов о событиях или сферах жизни.
