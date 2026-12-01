@@ -465,7 +465,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: NUMEROLOGY_ALT,
     basis: ["numerology-year"],
     internalLinks: ["/numerologiya/lichnyy-god-2027", "/numerologiya/lichnyy-god-2027/1", "/numerologiya/lichnyy-god-2027/9"],
-    status: "draft",
+    status: "published",
   },
   // 60. Объяснить, что на сайте карты всегда прямые, и показать на двух картах, как читать сложную сторону
   // через позицию расклада и раздел «Перекос». Значения перевёрнутых карт не придумывать.
