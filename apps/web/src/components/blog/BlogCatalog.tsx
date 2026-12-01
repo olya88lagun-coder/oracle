@@ -74,10 +74,10 @@ export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; 
   return (
     <>
       <section className="blog-lead" aria-labelledby="blog-lead-title" hidden={!matches(lead)}>
-        <div className="blog-lead__art">
-          <Image src={lead.imageUrl} alt="" fill priority unoptimized sizes="100vw" />
-        </div>
         <div className="matrix-wrap blog-lead__inner">
+          <Link href={lead.path} className="blog-lead__art">
+            <Image src={lead.imageUrl} alt={lead.imageAlt} fill preload sizes="(min-width: 860px) calc(100vw - 128px), 100vw" />
+          </Link>
           <div className="blog-lead__copy">
             <p className="blog-lead__eyebrow">Свежий материал</p>
             <Meta post={lead} />
@@ -116,11 +116,10 @@ export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; 
                 <span className="blog-card__art">
                   <Image
                     src={post.imageUrl}
-                    alt=""
+                    alt={post.imageAlt}
                     fill
-                    unoptimized
                     loading="lazy"
-                    sizes="(min-width: 1100px) 360px, (min-width: 860px) 45vw, 100vw"
+                    sizes="(min-width: 860px) calc((100vw - 184px) / 3), 100vw"
                   />
                 </span>
                 <Meta post={post} />

@@ -1,5 +1,6 @@
 import { ARTICLES, type Article } from "@oracle/content/articles";
 import { SITE_URL } from "./site";
+import { DEDICATED_BLOG_COVERS } from "./blog-covers";
 
 export const BLOG_PATH = "/blog";
 
@@ -12,7 +13,7 @@ export type BlogPost = {
   published: string;
   // День последней заметной правки; нет — совпадает с published
   updated?: string;
-  image: { url: string; alt: string };
+  image: { url: string; alt: string; width: number; height: number };
   topic: BlogTopic;
   // Приблизительное время чтения в минутах: русские слова видимого текста / 180, не меньше 1
   readingMinutes: number;
@@ -23,8 +24,7 @@ export const BLOG_TOPIC_LABELS: Readonly<Record<BlogTopic, string>> = { matrix: 
 // Тема Markdown-статьи берётся из поля cluster; незнакомое значение попадает в «Матрицу»
 const TOPIC_BY_CLUSTER: Readonly<Record<string, BlogTopic>> = { matrix: "matrix", compat: "compat", lila: "lila", taro: "taro", natal: "natal", numerology: "numerology" };
 
-// Единый стиль обложек блога: тёмная сцена практики (16:9), без сканов Таро и акварелей клеток.
-// Отдельная обложка статьи — `/images/blog/<slug>.webp` в DEDICATED_BLOG_COVERS.
+// Индивидуальная обложка 3:2 имеет приоритет; тематические — временный fallback.
 export const BLOG_TOPIC_COVERS: Readonly<Record<BlogTopic, string>> = {
   matrix: "/images/blog/topic-matrix.webp",
   compat: "/images/blog/topic-compat.webp",
@@ -33,7 +33,6 @@ export const BLOG_TOPIC_COVERS: Readonly<Record<BlogTopic, string>> = {
   natal: "/images/blog/topic-natal.webp",
   numerology: "/images/blog/topic-numerology.webp",
 };
-const DEDICATED_BLOG_COVERS: Readonly<Record<string, string>> = {};
 const TOPIC_COVER_ALT: Readonly<Record<BlogTopic, string>> = {
   matrix: "Каменные сферы и золотая астролябия на тёмной ткани — образ матрицы судьбы",
   compat: "Два символа союза в тёплом бронзовом свете — образ совместимости",
@@ -43,11 +42,13 @@ const TOPIC_COVER_ALT: Readonly<Record<BlogTopic, string>> = {
   numerology: "Бронзовые числа и монеты на тёмном камне — образ нумерологии",
 };
 
-export function blogCoverFor(topic: BlogTopic, slug?: string, fallbackAlt?: string): { url: string; alt: string } {
-  const dedicated = slug ? DEDICATED_BLOG_COVERS[slug] : undefined;
+export function blogCoverFor(topic: BlogTopic, slug?: string): BlogPost["image"] {
+  const dedicated = slug && Object.hasOwn(DEDICATED_BLOG_COVERS, slug) ? DEDICATED_BLOG_COVERS[slug] : undefined;
   return {
-    url: dedicated ?? BLOG_TOPIC_COVERS[topic],
-    alt: fallbackAlt && dedicated ? fallbackAlt : TOPIC_COVER_ALT[topic],
+    url: dedicated ? `/images/blog/${slug}.webp` : BLOG_TOPIC_COVERS[topic],
+    alt: dedicated ?? TOPIC_COVER_ALT[topic],
+    width: dedicated ? 1536 : 1200,
+    height: dedicated ? 1024 : 675,
   };
 }
 
@@ -107,7 +108,7 @@ const articlePost = (article: Article): BlogPost => {
     description: article.description,
     published: article.date,
     ...(article.updated && { updated: article.updated }),
-    image: blogCoverFor(topic, article.slug, article.imageAlt),
+    image: blogCoverFor(topic, article.slug),
     topic,
     readingMinutes: readingMinutesFor(countWords(`${article.body} ${article.faq.map((item) => `${item.question} ${item.answer}`).join(" ")}`)),
   };
