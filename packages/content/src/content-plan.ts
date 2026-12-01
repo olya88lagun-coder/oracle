@@ -491,7 +491,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: NATAL_ALT,
     basis: ["natal-method"],
     internalLinks: ["/natalnaya-karta", "/metodika"],
-    status: "draft",
+    status: "published",
   },
   // 20 без кавычек, 09.10–09.11.2026. Помочь выбрать между существующими раскладами по цели и ситуации.
   // Один вопрос разобрать с двух сторон на примере разных позиций. Не повторять каталог и общие правила чтения карт.
