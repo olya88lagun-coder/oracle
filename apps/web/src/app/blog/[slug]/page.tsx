@@ -88,7 +88,7 @@ export default async function BlogPostPage({ params }: Params) {
         </header>
 
         <div className="blog-cover">
-          <Image src={post.image.url} alt={post.image.alt} fill priority unoptimized sizes="(min-width: 1100px) 1060px, 100vw" />
+          <Image src={post.image.url} alt={post.image.alt} fill preload sizes="(min-width: 1092px) 1060px, 100vw" />
         </div>
 
         <div className="blog-article-layout">

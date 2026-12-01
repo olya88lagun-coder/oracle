@@ -32,7 +32,7 @@ describe("blog posts", () => {
   test("describe themselves as an article by the site with an absolute image", () => {
     const post = blogPostBySlug("zmei-i-strely-lily")!;
     expect(blogPostJsonLd(post)).toMatchObject({ "@type": "Article", headline: post.title, datePublished: "2026-09-30", author: { "@type": "Organization" } });
-    expect(String(blogPostJsonLd(post).image)).toMatch(/^https?:\/\/.+\/images\/blog\/topic-lila\.webp$/);
+    expect(String(blogPostJsonLd(post).image)).toMatch(/^https?:\/\/.+\/images\/blog\/zmei-i-strely-lily\.webp$/);
   });
 
   test("use unified topic covers that exist as files", () => {
