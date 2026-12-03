@@ -9,6 +9,9 @@ const slugs = [
   "kak-schitaetsya-matritsa-sovmestimosti", "matritsa-sovmestimosti-rasshifrovka",
   "kak-igrat-v-lilu-onlain", "zmei-i-strely-lily", "kak-sformulirovat-namerenie-dlya-lily",
   "kvadrat-pifagora-posle-2000-goda", "master-chisla-11-22-33", "rasshifrovka-kvadrata-pifagora",
+  "devyatiletniy-tsikl-v-numerologii", "numerologiya-sovmestimosti-kvadrat-i-matritsa",
+  "pochemu-zamechaem-odinakovye-tsifry-na-chasah", "pustye-doma-v-natalnoy-karte",
+  "doma-v-natalnoy-karte", "arkany-matritsy-i-karty-taro", "matritsa-sudby-rebenka",
 ];
 
 describe("individual blog covers", () => {
