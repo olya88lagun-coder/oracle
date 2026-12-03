@@ -16,6 +16,11 @@ const slugs = [
   "skhema-matritsy-sudby", "rodovoj-kvadrat-v-matritse-sudby", "pridvornye-karty-taro",
   "masti-taro", "liniya-lyubvi-v-matritse-sudby", "liniya-deneg-v-matritse-sudby",
   "lichnost-i-tsentr-v-matritse-sudby",
+  "chislo-goda-2027", "chto-takoe-arkan-i-energiya-v-matritse-sudby",
+  "kak-rasschitat-matritsu-sudby", "kak-zadat-vopros-taro", "kletki-lily-znachenie",
+  "lila-igra-samopoznaniya", "prednaznachenie-v-matritse-sudby", "primer-partii-v-lilu",
+  "sochetaniya-kart-taro", "voprosy-dlya-taro-pro-buduschee", "voprosy-dlya-taro-pro-otnosheniya",
+  "voprosy-dlya-taro-pro-rabotu-i-dengi", "voprosy-dlya-taro-pro-sebya", "zadacha-v-matritse-sudby",
 ];
 
 describe("individual blog covers", () => {
