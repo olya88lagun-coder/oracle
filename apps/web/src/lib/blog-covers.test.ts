@@ -12,6 +12,10 @@ const slugs = [
   "devyatiletniy-tsikl-v-numerologii", "numerologiya-sovmestimosti-kvadrat-i-matritsa",
   "pochemu-zamechaem-odinakovye-tsifry-na-chasah", "pustye-doma-v-natalnoy-karte",
   "doma-v-natalnoy-karte", "arkany-matritsy-i-karty-taro", "matritsa-sudby-rebenka",
+  "lila-s-ii-provodnikom", "taro-dlya-nachinayushchih", "kak-chitat-karty-taro",
+  "skhema-matritsy-sudby", "rodovoj-kvadrat-v-matritse-sudby", "pridvornye-karty-taro",
+  "masti-taro", "liniya-lyubvi-v-matritse-sudby", "liniya-deneg-v-matritse-sudby",
+  "lichnost-i-tsentr-v-matritse-sudby",
 ];
 
 describe("individual blog covers", () => {
