@@ -520,45 +520,6 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     status: "published",
   },
 
-  // «игра лила ведущая» 130, «мастера игры лила» 192, «проводник игры лила» 294. Не повторять статью об ИИ-проводнике: отвечать на вопрос «обязателен ли ведущий».
-  {
-    slug: "nuzhen-li-vedushchij-dlya-lily",
-    title: "Нужен ли ведущий для игры Лила: самостоятельная партия и проводник",
-    primaryQuery: "игра лила ведущая",
-    cluster: "lila",
-    image: "/lila/17-sostradanie.webp",
-    imageAlt: "Клетка 17 «Сострадание» в игре Лила",
-    basis: ["lila-rules", "lila-guide"],
-    internalLinks: ["/lila", "/lila/kletki/17-sostradanie", "/blog/lila-s-ii-provodnikom", "/blog/kak-igrat-v-lilu-onlain"],
-    status: "draft",
-  },
-
-  // «игра лила время игры» 31, «когда заканчивается игра лила» 25, «сколько длится игра лила» 8. Пределы ходов — LILA_MAX_MOVES и LILA_MIN_MOVES_TO_FINISH из lila.ts; правила входа и цели уже в статье «Как играть в Лилу онлайн».
-  {
-    slug: "skolko-dlitsya-partiya-v-lilu",
-    title: "Сколько длится партия в Лилу: ходы, пауза и завершение",
-    primaryQuery: "сколько длится игра лила",
-    cluster: "lila",
-    image: "/lila/68-kosmicheskoe-soznanie.webp",
-    imageAlt: "Клетка 68 «Космическое Сознание» в игре Лила",
-    basis: ["lila-rules"],
-    internalLinks: ["/lila", "/lila/kletki/68-kosmicheskoe-soznanie", "/blog/kak-igrat-v-lilu-onlain"],
-    status: "draft",
-  },
-
-  // Спрос не замерен (формулировка наша). Опора — lilaVisitCounts и lilaQuestionIndex в lila.ts: при повторном заходе показывается другой из трёх вопросов клетки.
-  {
-    slug: "povtornoe-poseshchenie-kletki-v-lile",
-    title: "Повторная клетка в Лиле: почему вопросы меняются при возврате",
-    primaryQuery: "что значит вернуться на клетку в игре лила",
-    cluster: "lila",
-    image: "/lila/12-zavist.webp",
-    imageAlt: "Клетка 12 «Зависть» в игре Лила",
-    basis: ["lila-rules", "lila-cells"],
-    internalLinks: ["/lila", "/lila/kletki/12-zavist", "/lila/kletki/08-alchnost", "/blog/zmei-i-strely-lily"],
-    status: "draft",
-  },
-
   // Натальная карта, 20.10.2026. Сайт получил калькулятор и 132 страницы «планета в знаке» (11 тел × 12 знаков), поэтому статьи НЕ повторяют эти страницы:
   // темы про калькулятор и метод (basis natal-method: /metodika и тексты экрана), хабы по телам и знакам, сферы жизни и сопоставления (basis natal).
   // Спрос не замерен (Вордстат недоступен без выгрузки): до выпуска проверить строгую частотность primaryQuery. Не писать про дома, аспекты, лунные узлы и
@@ -575,7 +536,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: NATAL_ALT,
     basis: ["natal-method", "natal"],
     internalLinks: ["/natalnaya-karta", "/metodika", "/natalnaya-karta/solntse-v-ovne"],
-    status: "draft",
+    status: "published",
   },
 
   // Нужен замер. Определение через то, что показывает калькулятор: десять тел, средний лунный узел, асцендент, МС, дома, аспекты. Символический язык, не прогноз.
