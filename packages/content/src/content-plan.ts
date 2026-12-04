@@ -504,7 +504,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: "Карта Таро «Маг» из колоды Райдера — Уэйта",
     basis: ["tarot", "tarot-spreads"],
     internalLinks: ["/taro", "/taro/rasklady/tri-karty", "/taro/rasklady/vybor", "/taro/rasklady/otnosheniya", "/taro/karty/mag"],
-    status: "draft",
+    status: "published",
   },
   // 217 без кавычек; 1 в кавычках за 09.10–09.11.2026. На одной условной дате показать два разных результата.
   // Не искать соответствие между значением числа судьбы и значением аркана с тем же номером.
