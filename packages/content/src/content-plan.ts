@@ -517,7 +517,7 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     imageAlt: NUMEROLOGY_ALT,
     basis: ["numerology-fate", "matrix-formulas", "positions"],
     internalLinks: ["/numerologiya", "/matrica-sudby", "/blog/rasshifrovka-matritsy-sudby"],
-    status: "draft",
+    status: "published",
   },
 
   // «игра лила ведущая» 130, «мастера игры лила» 192, «проводник игры лила» 294. Не повторять статью об ИИ-проводнике: отвечать на вопрос «обязателен ли ведущий».
