@@ -539,45 +539,6 @@ export const CONTENT_PLAN: readonly PlanTopic[] = [
     status: "published",
   },
 
-  // Нужен замер. Определение через то, что показывает калькулятор: десять тел, средний лунный узел, асцендент, МС, дома, аспекты. Символический язык, не прогноз.
-  {
-    slug: "chto-takoe-natalnaya-karta",
-    title: "Что такое натальная карта и что она показывает",
-    primaryQuery: "что такое натальная карта",
-    cluster: "natal",
-    image: "/practices/natal.webp",
-    imageAlt: NATAL_ALT,
-    basis: ["natal-method", "natal"],
-    internalLinks: ["/natalnaya-karta", "/metodika", "/natalnaya-karta/luna-v-rake"],
-    status: "draft",
-  },
-
-  // Нужен замер. Три поля формы (дата с 1 января 1900, время, город), режим без времени, расчёт в браузере. Формулы пересказывать только в объёме /metodika.
-  {
-    slug: "kak-rasschitat-natalnuyu-kartu-onlayn",
-    title: "Как рассчитать натальную карту онлайн: что нужно знать о рождении",
-    primaryQuery: "натальная карта онлайн по дате рождения",
-    cluster: "natal",
-    image: "/practices/natal.webp",
-    imageAlt: NATAL_ALT,
-    basis: ["natal-method"],
-    internalLinks: ["/natalnaya-karta", "/metodika"],
-    status: "draft",
-  },
-
-  // Нужен замер. Режим «время неизвестно»: карта на местный полдень, без асцендента, МС и домов; аспекты Луны не считаются. Не обещать «примерный асцендент».
-  {
-    slug: "natalnaya-karta-bez-vremeni-rozhdeniya",
-    title: "Натальная карта без времени рождения: что можно узнать",
-    primaryQuery: "натальная карта без времени рождения",
-    cluster: "natal",
-    image: "/practices/natal.webp",
-    imageAlt: NATAL_ALT,
-    basis: ["natal-method", "natal"],
-    internalLinks: ["/natalnaya-karta", "/metodika", "/natalnaya-karta/solntse-v-teltse"],
-    status: "draft",
-  },
-
   // Нужен замер. Опора — /metodika: асцендент меняется примерно каждые два часа; сроки прохода знака у медленных тел — из текстов Сатурна, Урана, Нептуна и Плутона. Своих цифр не добавлять.
   {
     slug: "netochnoe-vremya-rozhdeniya-v-natalnoy-karte",
