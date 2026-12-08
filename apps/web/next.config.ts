@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Только «24-noyabrya-2026», не месяц «noyabr-2026». Тот же noindex, что в meta: робот читает страницу и идёт по ссылкам
+        source: "/lunnyy-kalendar/:date(\\d{1,2}-[a-z]+-\\d{4})",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=31536000" },

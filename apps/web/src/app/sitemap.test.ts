@@ -1,13 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { BLOG_POSTS, blogPath } from "@/lib/blog";
 import { NOINDEX_DOCUMENT_PATHS } from "@/lib/legal";
-import { lunarDayPathsForSitemap, lunarMonthPath, monthWindow } from "@/lib/lunar-calendar-paths";
+import { lunarDayPaths, lunarMonthPath, monthWindow } from "@/lib/lunar-calendar-paths";
 import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { taroCardPathsForSitemap } from "@/lib/taro-paths";
 import sitemap, { sitemapPaths } from "./sitemap";
 
-const entriesOf = (prefix: string) => sitemap().map((item) => item.url).filter((url) => url.includes(prefix));
 const entry = (path: string) => sitemap().find((item) => item.url === (path === "/" ? SITE_URL : `${SITE_URL}${path}`));
 
 describe("sitemap.xml", () => {
@@ -42,14 +41,14 @@ describe("sitemap.xml", () => {
     expect(entry("/lunnyy-kalendar")).toBeUndefined();
   });
 
-  test("lists only nearby date pages with the lowest lunar priority, not the whole 15-month window", () => {
-    const paths = lunarDayPathsForSitemap(new Date());
-    expect(paths).toHaveLength(entriesOf("/lunnyy-kalendar/").filter((url) => /\/\d{1,2}-[a-z]+-\d{4}$/.test(url)).length);
-    expect(paths.length).toBeLessThanOrEqual(61);
-    expect(paths.length).toBeGreaterThanOrEqual(30);
-    for (const path of paths) expect(entry(path)?.priority, path).toBe(0.4);
-    expect(entry("/lunnyy-kalendar/24-noyabrya-2020")).toBeUndefined();
-    expect(entry("/lunnyy-kalendar/1-yanvarya-2028")).toBeUndefined();
+  test("omits every per-date lunar page and keeps the month pages", () => {
+    const urls = new Set(sitemap().map((item) => item.url));
+    const days = lunarDayPaths(new Date());
+    expect(days.length).toBeGreaterThan(400);
+    for (const path of days) expect(urls.has(`${SITE_URL}${path}`), path).toBe(false);
+    for (const path of ["/lunnyy-kalendar/24-noyabrya-2026", "/lunnyy-kalendar/1-maya-2027", "/lunnyy-kalendar/12-dekabrya-2026"]) expect(urls.has(`${SITE_URL}${path}`), path).toBe(false);
+    for (const { year, month } of monthWindow(new Date())) expect(urls.has(`${SITE_URL}${lunarMonthPath(year, month)}`), `${year}-${month}`).toBe(true);
+    expect(urls.has(`${SITE_URL}/lunnyy-kalendar`)).toBe(false);
   });
 
   test("lists only the 22 major arcana card pages, not the minor ones", () => {

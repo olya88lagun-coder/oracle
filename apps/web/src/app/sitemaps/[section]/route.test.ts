@@ -20,12 +20,12 @@ describe("section sitemaps", () => {
     expect(await locs("obshchee.xml")).toContain(SITE_URL);
   });
 
-  test("the lunar section holds the moon pages, the months and nearby date pages, and the general one holds none of them", async () => {
+  test("the lunar section holds the moon pages and the months, not per-date pages, and the general one holds none of them", async () => {
     const moon = await locs("luna.xml");
     expect(moon).toContain(`${SITE_URL}/luna-segodnya`);
-    const days = moon.filter((url) => /\/lunnyy-kalendar\/\d{1,2}-[a-z]+-\d{4}$/.test(url));
-    expect(days.length).toBeGreaterThanOrEqual(30);
-    expect(days.length).toBeLessThanOrEqual(61);
+    expect(moon.filter((url) => /\/lunnyy-kalendar\/[a-z]+-\d{4}$/.test(url))).toHaveLength(15);
+    expect(moon.some((url) => /\/lunnyy-kalendar\/\d{1,2}-[a-z]+-\d{4}$/.test(url))).toBe(false);
+    for (const path of ["/lunnyy-kalendar/24-noyabrya-2026", "/lunnyy-kalendar/1-maya-2027", "/lunnyy-kalendar/12-dekabrya-2026"]) expect(moon).not.toContain(`${SITE_URL}${path}`);
     expect(moon.every((url) => /\/(luna|luna-segodnya|lunnyy-kalendar|dni-nedeli)(\/|$)/.test(url))).toBe(true);
     expect((await locs("obshchee.xml")).some((url) => /\/(luna|luna-segodnya|lunnyy-kalendar|dni-nedeli)(\/|$)/.test(url))).toBe(false);
   });

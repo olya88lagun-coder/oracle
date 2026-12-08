@@ -59,6 +59,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: dateTitle(page),
       description: dateDescription(page),
       path: lunarDayPath(date.year, date.month, date.day),
+      // Шаблонные дни не нужны в поиске. Страница остаётся для людей и внутренних ссылок, робот может пройти по ним дальше
+      robots: { index: false, follow: true },
     });
   }
   const { year, month } = resolve(slug);
