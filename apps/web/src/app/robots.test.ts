@@ -8,6 +8,7 @@ describe("robots.txt", () => {
     const result = robots();
     expect(result.rules).toEqual([{ userAgent: "*", allow: "/", disallow: [...ROBOTS_DISALLOW] }]);
     expect(ROBOTS_DISALLOW).not.toContain("/portret");
+    expect(JSON.stringify(result)).not.toContain("lunnyy-kalendar");
     expect(result.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
     expect(result).not.toHaveProperty("host");
   });

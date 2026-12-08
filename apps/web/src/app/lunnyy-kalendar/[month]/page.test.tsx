@@ -148,6 +148,7 @@ describe("metadata and params", () => {
   test("the canonical path is the month page; the title and description fit snippet limits", async () => {
     const metadata = await generateMetadata(params("noyabr-2026"));
     expect(metadata.alternates?.canonical).toBe("/lunnyy-kalendar/noyabr-2026");
+    expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(String(metadata.title).length + TITLE_SUFFIX.length).toBeLessThanOrEqual(60);
     expect(String(metadata.description).length).toBeGreaterThanOrEqual(90);
     expect(String(metadata.description).length).toBeLessThanOrEqual(175);

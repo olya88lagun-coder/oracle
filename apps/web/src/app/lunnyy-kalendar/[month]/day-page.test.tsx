@@ -61,6 +61,12 @@ describe("the page of 24 November 2026", () => {
     expect(metadata.alternates?.canonical).toContain("/lunnyy-kalendar/24-noyabrya-2026");
     expect(JSON.stringify(metadata.openGraph?.images)).toContain("/luna/phases/");
   });
+
+  test("asks robots not to index the day, and to follow its links", async () => {
+    for (const slug of ["24-noyabrya-2026", "1-maya-2027", "12-dekabrya-2026"]) {
+      expect((await generateMetadata(params(slug))).robots, slug).toEqual({ index: false, follow: true });
+    }
+  });
 });
 
 describe("the details of the page", () => {
