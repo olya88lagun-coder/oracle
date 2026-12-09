@@ -6,8 +6,8 @@ export const REFUND_DAYS = NATAL_REPORT_REFUND_DAYS;
 // Оператор персональных данных — самозанятая, указана так же, как в «Мой налог»
 export const OPERATOR = { name: "Лагутенкова Ольга Валентиновна", inn: "744923234850", email: "lagutenkova.olga@yandex.ru" } as const;
 
-export const LEGAL_VERSIONS = { consent: "2026-11-v3", privacy: "2026-11-v10", offer: "2026-10-v3" } as const;
-export const LEGAL_DATES = { consent: "22 ноября 2026 года", privacy: "22 ноября 2026 года", offer: "20 октября 2026 года" } as const;
+export const LEGAL_VERSIONS = { consent: "2026-12-v4", privacy: "2026-12-v11", offer: "2026-10-v3" } as const;
+export const LEGAL_DATES = { consent: "9 декабря 2026 года", privacy: "9 декабря 2026 года", offer: "20 октября 2026 года" } as const;
 
 export const DATA_STORAGE = "на сервере в Москве (Timeweb Cloud)";
 
@@ -27,13 +27,13 @@ export const DATA_RECIPIENTS: readonly DataRecipient[] = [
   {
     name: "Яндекс.Метрика",
     what: "IP-адрес, cookie, просмотренные страницы и сведения об устройстве",
-    why: "статистика посещений — только если вы приняли cookie",
+    why: "статистика посещений",
     basis: "consent",
   },
   {
     name: "VK Реклама (ООО «ВК»)",
     what: "IP-адрес, cookie, просмотренные страницы, номер рекламного клика и сведения об устройстве",
-    why: "оценка рекламы во ВКонтакте: сколько людей перешли по объявлению на сайт — только если вы приняли cookie",
+    why: "оценка рекламы во ВКонтакте: сколько людей перешли по объявлению на сайт",
     basis: "consent",
   },
   {
@@ -50,8 +50,8 @@ export const DATA_RECIPIENTS: readonly DataRecipient[] = [
   },
 ];
 
-// Метрика включается отдельным согласием в cookie-баннере, а оплата и подготовка разбора — по оферте,
-// поэтому в согласии при входе нет ни тех, ни других: текст согласия не меняется вместе со списком получателей
+// Метрика и пиксель VK подключаются при открытии страницы и в согласие при входе не входят:
+// оплата и подготовка разбора идут по оферте, поэтому в согласии при входе нет ни тех, ни других
 export const COOKIE_RECIPIENTS = ["Яндекс.Метрика", "VK Реклама (ООО «ВК»)"];
 export const LOGIN_CONSENT_RECIPIENTS = DATA_RECIPIENTS.filter((recipient) => recipient.basis === "consent" && !COOKIE_RECIPIENTS.includes(recipient.name));
 

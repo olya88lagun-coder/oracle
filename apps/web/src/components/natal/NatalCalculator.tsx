@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { reachGoal } from "@/lib/analytics";
+import { paidParams } from "@/lib/paid-funnel";
 import { sessionStore, type SaveStatus } from "@/lib/matrix-save";
 import { ERROR_CITY_REQUIRED, NOTICE_AMBIGUOUS } from "@/lib/natal-copy";
 import { planCalculation } from "@/lib/natal-calc";
@@ -112,8 +113,8 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
       }
       setOutcome({ input, chart: planned.chart, clock: planned.clock, correctedTime: planned.correctedTime, choice });
       if (!quiet) {
-        // Цель — только название: ни даты, ни времени, ни города в ней нет. Подстановка из портрета и после входа не считается
-        reachGoal("natal_calculated");
+        // В цели только продукт и цена разбора: ни даты, ни времени, ни города. Подстановка из портрета и после входа не считается
+        reachGoal("natal_calculated", paidParams("natal"));
         setReveal((current) => ({ target: "outcome", count: current.count + 1 }));
       }
     } catch {

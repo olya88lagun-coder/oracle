@@ -17,7 +17,7 @@ export default defineConfig({
     ignoreHTTPSErrors: BASE_URL.startsWith("https://"),
     locale: "ru-RU",
     trace: "retain-on-failure",
-    // Cookie-баннер закрывает низ экрана — в сценариях выбор уже сделан; сценарий баннера сбрасывает его сам
+    // Сообщение о cookie закрывает низ экрана — в сценариях оно уже закрыто; отдельный сценарий открывает его сам
     storageState: { cookies: [], origins: [{ origin: BASE_URL, localStorage: [{ name: "oracle-cookie-consent", value: "necessary" }] }] },
   },
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"], channel: process.env.PW_CHANNEL ?? "chrome" } }],

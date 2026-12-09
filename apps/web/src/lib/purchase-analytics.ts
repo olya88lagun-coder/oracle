@@ -1,9 +1,11 @@
 import type { Product } from "@oracle/core";
 import { METRIKA_ID, reachGoal, type Goal } from "./analytics";
 import { isAnalyticsReady } from "./analytics-runtime";
+import { browserPaidSentStore, hasPaidSent, purchasePaidParams, rememberPaidSent, type PurchaseProduct } from "./paid-funnel";
 
 export type PurchaseAnalyticsEvent = { transactionId: string; product: Product; amountKopecks: number };
-type Dependencies = { isReady: () => boolean; fetchEvents: () => Promise<unknown>; emit: (event: PurchaseAnalyticsEvent) => boolean };
+type SentStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+type Dependencies = { isReady: () => boolean; fetchEvents: () => Promise<unknown>; emit: (event: PurchaseAnalyticsEvent) => boolean; sentStore?: SentStore | null };
 
 const PRODUCTS: Record<Product, { name: string; goal: Goal }> = {
   matrix_report: { name: "Разбор матрицы судьбы", goal: "report_paid" },
@@ -38,7 +40,7 @@ export function emitPurchaseEvent(input: PurchaseAnalyticsEvent): boolean {
       products: [{ id: event.product, name: product.name, price: amount, quantity: 1 }],
     },
   } });
-  return reachGoal(product.goal);
+  return reachGoal(product.goal, purchasePaidParams(event.product as PurchaseProduct, event.amountKopecks));
 }
 
 async function fetchEvents(): Promise<unknown> {
@@ -48,6 +50,7 @@ async function fetchEvents(): Promise<unknown> {
 
 export function createPurchaseTracker(dependencies: Dependencies = { isReady: isAnalyticsReady, fetchEvents, emit: emitPurchaseEvent }): { flush: () => Promise<void> } {
   const sent = new Set<string>();
+  const sentStore = dependencies.sentStore === undefined ? browserPaidSentStore() : dependencies.sentStore;
   let running: Promise<void> | null = null;
   let rerun = false;
 
@@ -60,7 +63,10 @@ export function createPurchaseTracker(dependencies: Dependencies = { isReady: is
         if (!dependencies.isReady() || body?.ok !== true || !Array.isArray(body.events)) continue;
         for (const value of body.events.slice(0, 50)) {
           const event = readEvent(value);
-          if (event && !sent.has(event.transactionId) && dependencies.emit(event)) sent.add(event.transactionId);
+          if (!event || sent.has(event.transactionId) || (sentStore && hasPaidSent(sentStore, event.transactionId))) continue;
+          if (!dependencies.emit(event)) continue;
+          sent.add(event.transactionId);
+          if (sentStore) rememberPaidSent(sentStore, event.transactionId);
         }
       } catch {
         // Analytics cannot interrupt a report or payment. A future lifecycle signal can retry the request.

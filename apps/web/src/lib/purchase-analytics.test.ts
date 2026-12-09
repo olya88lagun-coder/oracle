@@ -35,7 +35,10 @@ describe("purchase payload", () => {
       currencyCode: "RUB",
       purchase: { actionField: { id: sale.transactionId, revenue: 475.5 }, products: [{ id: product, name, price: 475.5, quantity: 1 }] },
     } }]);
-    expect(ym).toHaveBeenCalledWith(113068094, "reachGoal", goal, undefined);
+    expect(ym).toHaveBeenCalledWith(113068094, "reachGoal", goal, {
+      product: { matrix_report: "matrix", natal_report: "natal", thread_report: "thread", lila_session: "lila" }[product],
+      price: 475.5,
+    });
   });
 });
 
@@ -105,6 +108,36 @@ describe("purchase tracking lifecycle", () => {
     expect(emit).not.toHaveBeenCalled();
     await tracker.flush();
     expect(emit).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps a payment that the counter did not accept, so a later flush can send it", async () => {
+    const storage = {
+      value: null as string | null,
+      getItem: () => storage.value,
+      setItem: (_key: string, value: string) => { storage.value = value; },
+      removeItem: () => { storage.value = null; },
+    };
+    const emit = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const fetchEvents = vi.fn(async () => ({ ok: true, events: [sale] }));
+    const tracker = createPurchaseTracker({ isReady: () => true, fetchEvents, emit, sentStore: storage });
+    await tracker.flush();
+    await tracker.flush();
+    expect(emit).toHaveBeenCalledTimes(2);
+    expect(storage.value).toContain(sale.transactionId);
+  });
+
+  test("does not send the same payment again after a reload of the return page", async () => {
+    const storage = {
+      value: null as string | null,
+      getItem: () => storage.value,
+      setItem: (_key: string, value: string) => { storage.value = value; },
+      removeItem: () => { storage.value = null; },
+    };
+    const emit = vi.fn(() => true);
+    const fetchEvents = vi.fn(async () => ({ ok: true, events: [sale] }));
+    await createPurchaseTracker({ isReady: () => true, fetchEvents, emit, sentStore: storage }).flush();
+    await createPurchaseTracker({ isReady: () => true, fetchEvents, emit, sentStore: storage }).flush();
+    expect(emit).toHaveBeenCalledExactlyOnceWith(sale);
   });
 
   test("requests the session-scoped endpoint without sending any purchase or personal data", async () => {

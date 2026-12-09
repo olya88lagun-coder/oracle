@@ -6,6 +6,7 @@ import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { loginHref } from "@/lib/next-path";
 import {
   OFFER_BUY,
@@ -55,7 +56,7 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal("natal_offer_click");
+    if (!free) reachGoal("natal_offer_click", paidParams("natal"));
     setBusy(true);
     setError(null);
     try {
@@ -115,7 +116,7 @@ export function NatalReportOffer({ state, chart, input, choice, free = false }: 
       <p className="lead">{OFFER_LEAD}</p>
       {state.kind === "no_time" && <p className="natal-offer__note">{OFFER_NO_TIME}</p>}
       {state.kind === "guest" && (
-        <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH)} onClick={() => reachGoal("natal_offer_click")}>
+        <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH)} onClick={() => { reachGoal("natal_offer_click", paidParams("natal")); reachGoal("vk_login_start", paidParams("natal")); rememberPaidLogin("natal"); }}>
           <span className="button__label">{OFFER_LOGIN_BUY} — <span className="nowrap">{PRICE}</span></span>
         </a>
       )}

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { sessionStore } from "@/lib/matrix-save";
-import { reachNumerologyGoal } from "@/lib/numerology";
+import { reachGoal } from "@/lib/analytics";
+import { paidParams } from "@/lib/paid-funnel";
 import { localToday, threadOutcome, type ThreadOutcome, type ThreadTexts } from "@/lib/life-thread";
 import { takeThreadIntent } from "@/lib/thread-offer";
 import { ThreadResult, type ThreadOffer } from "./ThreadResult";
@@ -25,7 +26,7 @@ export function ThreadCalculator({ texts, offer }: { texts: ThreadTexts; offer?:
     event.preventDefault();
     const next = threadOutcome(input.current?.value ?? "", localToday(new Date()));
     setOutcome(next);
-    if (next.ok) reachNumerologyGoal("thread_calculated");
+    if (next.ok) reachGoal("thread_calculated", paidParams("thread"));
     else input.current?.focus();
   }
   const error = outcome && !outcome.ok ? outcome.error : "";

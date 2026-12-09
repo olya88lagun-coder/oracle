@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { adParams, checkoutParams, CONSENT_KEY, GOALS, hitUrl, reachGoal, reachGoalThenNavigate, readChoice, sanitizePath, sanitizeReferrer, saveChoice } from "./analytics";
+import { adParams, canLoadCounter, checkoutParams, CONSENT_KEY, GOALS, hitUrl, reachGoal, reachGoalThenNavigate, readChoice, sanitizePath, sanitizeReferrer, saveChoice } from "./analytics";
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -143,14 +143,23 @@ describe("reachGoal", () => {
   });
 
   test("the funnel goals of plans 1, 2a, 3a and 3b", () => {
-    expect(GOALS).toEqual(["login", "birth_date_saved", "matrix_calculated", "matrix_save_click", "matrix_share", "arcana_to_calculator", "report_offer_view", "report_offer_click", "report_sticky_click", "report_paid", "report_opened", "report_pdf_download", "lila_start", "lila_finish", "lila_save", "lila_offer_click", "lila_paid", "compat_calculated", "compat_share", "compat_pdf", "compat_offer_view", "compat_offer_click", "compat_sticky_click", "taro_draw", "taro_share", "lila_offer_view", "lila_login_click", "checkout_redirect", "checkout_error", "natal_calculated", "natal_save_click", "natal_share", "natal_to_calculator", "natal_offer_view", "natal_offer_click", "natal_paid", "natal_report_opened", "taro_spread", "taro_to_practice", "year_arcana_calculated", "year_arcana_save", "year_arcana_share", "year_arcana_offer_view", "year_arcana_to_matrix", "year_arcana_vk", "numerology_calculated", "numerology_to_matrix", "personal_year_calculated", "personal_year_to_arkan", "pythagoras_calculated", "pythagoras_to_matrix", "pythagoras_compat_calculated", "thread_calculated", "thread_poster", "thread_offer_view", "thread_offer_click", "thread_paid", "thread_report_opened", "moon_to_natal"]);
+    expect(GOALS).toEqual(["login", "birth_date_saved", "matrix_calculated", "matrix_save_click", "matrix_share", "arcana_to_calculator", "report_offer_view", "report_offer_click", "report_sticky_click", "report_paid", "report_opened", "report_pdf_download", "lila_start", "lila_finish", "lila_save", "lila_offer_click", "lila_paid", "compat_calculated", "compat_share", "compat_pdf", "compat_offer_view", "compat_offer_click", "compat_sticky_click", "taro_draw", "taro_share", "lila_offer_view", "lila_login_click", "vk_login_start", "checkout_redirect", "checkout_error", "natal_calculated", "natal_save_click", "natal_share", "natal_to_calculator", "natal_offer_view", "natal_offer_click", "natal_paid", "natal_report_opened", "taro_spread", "taro_to_practice", "year_arcana_calculated", "year_arcana_save", "year_arcana_share", "year_arcana_offer_view", "year_arcana_to_matrix", "year_arcana_vk", "numerology_calculated", "numerology_to_matrix", "personal_year_calculated", "personal_year_to_arkan", "pythagoras_calculated", "pythagoras_to_matrix", "pythagoras_compat_calculated", "thread_calculated", "thread_poster", "thread_offer_view", "thread_offer_click", "thread_paid", "thread_report_opened", "moon_to_natal"]);
   });
 });
 
 describe("checkoutParams", () => {
-  test("carries only the product and, for errors, a code", () => {
-    expect(checkoutParams("lila")).toEqual({ product: "lila" });
-    expect(checkoutParams("matrix", "rate_limited")).toEqual({ product: "matrix", error: "rate_limited" });
+  test("carries the product, the catalog price and, for errors, a code", () => {
+    expect(checkoutParams("lila")).toEqual({ product: "lila", price: 490 });
+    expect(checkoutParams("matrix", "rate_limited")).toEqual({ product: "matrix", price: 390, error: "rate_limited" });
+  });
+});
+
+describe("canLoadCounter", () => {
+  test("loads only on the production origin over HTTPS", () => {
+    expect(canLoadCounter({ protocol: "https:", origin: "https://oracle.test" })).toBe(true);
+    expect(canLoadCounter({ protocol: "http:", origin: "https://oracle.test" })).toBe(false);
+    expect(canLoadCounter({ protocol: "https:", origin: "https://localhost:3000" })).toBe(false);
+    expect(canLoadCounter({ protocol: "https:", origin: "https://oracle.test" }, "https://oracle.test", null)).toBe(false);
   });
 });
 
@@ -163,7 +172,7 @@ describe("reachGoalThenNavigate", () => {
     vi.unstubAllGlobals();
   });
 
-  test("navigates at once when there is no counter (cookies declined)", () => {
+  test("navigates at once when there is no counter", () => {
     vi.stubGlobal("window", {});
     const navigate = vi.fn();
     reachGoalThenNavigate("checkout_redirect", { product: "lila" }, "/pay", navigate, 123);

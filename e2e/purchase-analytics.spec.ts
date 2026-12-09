@@ -96,17 +96,7 @@ const purchases = (page: Page): Promise<Purchase[]> => page.evaluate(() => ((win
 const goals = (page: Page): Promise<GoalCall[]> => page.evaluate(() => JSON.parse(sessionStorage.getItem("qa-purchase-goals") ?? "[]"));
 const paidGoals = async (page: Page) => (await goals(page)).filter(({ goal }) => PAID_GOALS.includes(goal));
 
-async function accept(page: Page) {
-  const dialog = page.getByRole("dialog", { name: "Cookie", exact: true });
-  // The payment redirect can expose the SSR footer before Analytics installs its event listener.
-  // Wait for the actual user-visible effect, retrying an early click as other hydration-sensitive e2e flows do.
-  await expect(async () => {
-    if (!(await dialog.isVisible())) await page.getByRole("button", { name: "Настройки cookie", exact: true }).click({ timeout: 2000 });
-    await expect(dialog).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 25_000 });
-  await dialog.getByRole("button", { name: "Принять", exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window as QaWindow).__qaMetrikaCallbacks?.length ?? 0)).toBeGreaterThan(0);
-}
+const FUNNEL_PRODUCT = { matrix_report: "matrix", lila_session: "lila", natal_report: "natal" } as const;
 
 async function releaseSdk(page: Page): Promise<Claim> {
   await expect.poll(() => page.evaluate(() => (window as QaWindow).__qaMetrikaCallbacks?.length ?? 0)).toBeGreaterThan(0);
@@ -128,12 +118,12 @@ async function expectSale(page: Page, product: Product, rubles: number, purchase
   await expect.poll(() => purchases(page)).toHaveLength(1);
   const emitted = await purchases(page);
   expect(emitted).toEqual([{ ecommerce: { currencyCode: "RUB", purchase: { actionField: { id: transactionId, revenue: rubles }, products: [{ id: product, name: expect.any(String), price: rubles, quantity: 1 }] } } }]);
-  await expect.poll(() => paidGoals(page)).toEqual([{ goal }]);
+  await expect.poll(() => paidGoals(page)).toEqual([{ goal, params: { product: FUNNEL_PRODUCT[product], price: rubles } }]);
   // No email, birth date, location or original purchase ID goes into the sale payload.
   for (const secret of [purchaseId, "purchase-qa@example.test", BIRTH.birthDate, BIRTH.name]) expect(JSON.stringify([emitted, await paidGoals(page)])).not.toContain(secret);
 }
 
-test("late consent and SDK readiness send matrix revenue once across reload and a fresh browser context", async ({ browser }) => {
+test("the counter loads without the cookie banner and sends matrix revenue once across reload and a fresh browser", async ({ browser }) => {
   test.setTimeout(150_000);
   const qa = await harness(browser);
   try {
@@ -144,13 +134,7 @@ test("late consent and SDK readiness send matrix revenue once across reload and 
     // The previous implementation lost purchases after its ten-second retry window.
     await qa.page.waitForTimeout(11_000);
     await expect(qa.page.getByRole("heading", { level: 1 })).toHaveText("Ваш центр — Сила", { timeout: 60_000 });
-    expect(qa.tags()).toBe(0);
-    expect(qa.claims).toHaveLength(0);
-    expect(await purchases(qa.page)).toEqual([]);
-    expect(await paidGoals(qa.page)).toEqual([]);
-
-    await accept(qa.page);
-    expect(qa.tags()).toBe(1);
+    expect(qa.tags()).toBeGreaterThan(0);
     expect(qa.claims).toHaveLength(0);
     expect(await purchases(qa.page)).toEqual([]);
     expect(await paidGoals(qa.page)).toEqual([]);
@@ -161,18 +145,17 @@ test("late consent and SDK readiness send matrix revenue once across reload and 
     await qa.page.goto(reportUrl);
     expect(await releaseSdk(qa.page)).toEqual({ ok: true, events: [] });
     expect(await purchases(qa.page)).toEqual([]);
-    expect(await paidGoals(qa.page)).toEqual([{ goal: "report_paid" }]);
+    expect(await paidGoals(qa.page)).toEqual([{ goal: "report_paid", params: { product: "matrix", price: 390 } }]);
     await qa.page.reload();
     expect(await releaseSdk(qa.page)).toEqual({ ok: true, events: [] });
     expect(await purchases(qa.page)).toEqual([]);
-    expect(await paidGoals(qa.page)).toEqual([{ goal: "report_paid" }]);
+    expect(await paidGoals(qa.page)).toEqual([{ goal: "report_paid", params: { product: "matrix", price: 390 } }]);
 
-    // Carry only the authenticated session cookies: neither consent nor any local deduplication state survives.
+    // Carry only the authenticated session cookies: the tab's sent-id list does not survive, and the server will not grant the sale again.
     const fresh = await harness(browser, { cookies: (await qa.context.cookies()).filter(({ name }) => name === "oracle_session"), choice: null });
     try {
       await fresh.page.goto(reportUrl);
       expect(await fresh.page.evaluate(() => localStorage.length)).toBe(0);
-      await accept(fresh.page);
       expect(await releaseSdk(fresh.page)).toEqual({ ok: true, events: [] });
       expect(await purchases(fresh.page)).toEqual([]);
       expect(await paidGoals(fresh.page)).toEqual([]);
@@ -187,8 +170,6 @@ for (const scenario of [{ product: "lila_session", goal: "lila_paid" }, { produc
     try {
       await login(qa.page);
       const purchaseId = await pay(qa.page, scenario.product, 490);
-      expect(qa.claims).toHaveLength(0);
-      await accept(qa.page);
       expect(qa.claims).toHaveLength(0);
       await expectSale(qa.page, scenario.product, 490, purchaseId, scenario.goal, await releaseSdk(qa.page));
       if (scenario.product === "natal_report") {
@@ -210,7 +191,6 @@ test("the owner's free report is excluded even with consent and a ready SDK", as
     // A free owner purchase skips the gateway entirely; a wrongly configured OWNER_VK_ID fails here.
     expect(url.pathname).toMatch(/^\/portret\/razbor\/[\da-f-]{36}$/);
     await qa.page.goto(url.toString());
-    await accept(qa.page);
     expect(await releaseSdk(qa.page)).toEqual({ ok: true, events: [] });
     expect(await purchases(qa.page)).toEqual([]);
     expect(await paidGoals(qa.page)).toEqual([]);

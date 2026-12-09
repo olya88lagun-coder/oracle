@@ -4,6 +4,7 @@ import { THREAD_REPORT_PRICE_KOPECKS } from "@oracle/core";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { THREAD_PATH, THREAD_PRIMER_PATH } from "@/lib/life-thread";
 import { REFUND_DAYS } from "@/lib/legal";
 import { sessionStore } from "@/lib/matrix-save";
@@ -46,7 +47,7 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal("thread_offer_click");
+    if (!free) reachGoal("thread_offer_click", paidParams("thread"));
     setBusy(true);
     setError(null);
     try {
@@ -96,7 +97,7 @@ export function ThreadReportOffer({ iso, signedIn, owner }: Props) {
       {signedIn ? (
         <BuyForm iso={iso} free={owner} inputId={`${id}-email`} />
       ) : (
-        <a className="button button--lavender thread-offer__cta" href={loginHref(THREAD_PATH)} onClick={() => { markThreadIntent(sessionStore(), iso); reachGoal("thread_offer_click"); }}>
+        <a className="button button--lavender thread-offer__cta" href={loginHref(THREAD_PATH)} onClick={() => { markThreadIntent(sessionStore(), iso); reachGoal("thread_offer_click", paidParams("thread")); reachGoal("vk_login_start", paidParams("thread")); rememberPaidLogin("thread"); }}>
           <span className="button__label">{THREAD_OFFER_LOGIN_BUY} — <span className="nowrap">{PRICE}</span></span>
         </a>
       )}

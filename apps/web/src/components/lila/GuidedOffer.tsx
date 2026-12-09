@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/Icon";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { LILA_GAME_PATH } from "@/lib/lila-paths";
 import { loginHref } from "@/lib/next-path";
 import { EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage } from "@/lib/report-offer";
@@ -34,7 +35,7 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal("lila_offer_click");
+    if (!free) reachGoal("lila_offer_click", paidParams("lila"));
     setBusy(true);
     setError(null);
     try {
@@ -87,7 +88,7 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
           )}
         </form>
       ) : (
-        <Link className="text-link" href={loginHref(LILA_GAME_PATH)} onClick={() => reachGoal("lila_login_click")}>
+        <Link className="text-link" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
           Войти и начать с проводником
           <Icon name="arrow-up-right" />
         </Link>

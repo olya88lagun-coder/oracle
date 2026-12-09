@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate, type CheckoutProduct, type Goal } from "@/lib/analytics";
+import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { arcanumImage, MATRIX_PATH } from "@/lib/arcana-paths";
 import { loginHref } from "@/lib/next-path";
 import { chapterArcanaLabel, EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath, type OfferState } from "@/lib/report-offer";
@@ -58,7 +59,7 @@ function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal(clickGoal);
+    if (!free) reachGoal(clickGoal, paidParams(product));
     setBusy(true);
     setError(null);
     try {
@@ -116,7 +117,10 @@ function OfferAction({ state, onSaveDate, goals, compat, free }: { state: Props[
         href={loginHref(MATRIX_PATH)}
         onClick={() => {
           compat?.onLoginClick();
-          reachGoal(goals.click);
+          const product: CheckoutProduct = compat ? "compat" : "matrix";
+          reachGoal(goals.click, paidParams(product));
+          reachGoal("vk_login_start", paidParams(product));
+          rememberPaidLogin(product);
         }}
       >
         <span className="button__label">
