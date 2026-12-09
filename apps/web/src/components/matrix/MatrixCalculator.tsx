@@ -18,6 +18,7 @@ import {
   type ReactNode,
 } from "react";
 import { reachGoal } from "@/lib/analytics";
+import { paidParams } from "@/lib/paid-funnel";
 import { prepareMatrixHandoff, takeMatrixHandoff } from "@/lib/year-arcana";
 import { COMPAT_PATH } from "@/lib/compat";
 import {
@@ -157,7 +158,7 @@ export function MatrixCalculator({
     setStatus("idle");
     setDate(iso);
     storeBirthDate(browserStorage(), iso);
-    reachGoal("matrix_calculated");
+    reachGoal("matrix_calculated", paidParams("matrix"));
     requestAnimationFrame(() => revealMatrixResult(headingRef.current, prefersReducedMotion()));
   }
 

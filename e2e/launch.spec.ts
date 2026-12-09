@@ -46,9 +46,10 @@ test("the cookie banner asks once and can be reopened from the footer", async ({
   const banner = page.getByRole("dialog", { name: "Cookie" });
 
   await expect(banner).toBeVisible();
-  await banner.getByRole("button", { name: "Только необходимые" }).click();
+  await expect(banner).toContainText("Мы используем cookie и Яндекс Метрику для аналитики");
+  await banner.getByRole("button", { name: "Понятно" }).click();
   await expect(banner).toBeHidden();
-  expect(await page.evaluate(() => localStorage.getItem("oracle-cookie-consent"))).toBe("necessary");
+  expect(await page.evaluate(() => localStorage.getItem("oracle-cookie-consent"))).toBe("all");
 
   await page.reload();
   await expect(banner).toBeHidden();

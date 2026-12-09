@@ -25,7 +25,7 @@ async function scrollThrough(page: Page, selector: string) {
   await page.evaluate(() => window.scrollBy(0, 200));
 }
 
-test("the matrix funnel fires its goals, and none of them carries any data", async ({ page }) => {
+test("the matrix funnel fires its goals with only the product and the price", async ({ page }) => {
   await page.goto("/matrica-sudby");
   await expect(async () => {
     await page.getByRole("textbox", { name: "Дата рождения" }).fill("1988-11-18");
@@ -37,12 +37,15 @@ test("the matrix funnel fires its goals, and none of them carries any data", asy
 
   await page.getByRole("link", { name: /Войти и купить разбор/ }).click();
   await expect(page).toHaveURL(/\/login/);
-  expect(await names(page)).toContain("report_offer_click");
-  // Цели — только названия: ни даты рождения, ни почты, ни текста в параметрах
-  expect((await goals(page)).every((call) => !call.hasParams)).toBe(true);
+  expect(await names(page)).toEqual(expect.arrayContaining(["report_offer_click", "vk_login_start"]));
+  // В параметрах только продукт и цена: ни даты рождения, ни почты
+  for (const call of await goals(page)) {
+    if (!call.hasParams) continue;
+    expect(call.params).toEqual({ product: "matrix", price: 390 });
+  }
 });
 
-test("the natal chart fires its calculated and share goals without any data", async ({ page }) => {
+test("the natal chart fires its calculated goal with the product and price, and share without personal data", async ({ page }) => {
   await page.goto("/natalnaya-karta");
   // Поля, заполненные до гидрации страницы, сбрасываются: повторяем, пока карта не построится
   await expect(async () => {
@@ -64,8 +67,10 @@ test("the natal chart fires its calculated and share goals without any data", as
   await page.getByRole("link", { name: "Войти и сохранить" }).click();
   await expect(page).toHaveURL(/\/login/);
   expect(await names(page)).toContain("natal_save_click");
-  // Цели — только названия: ни даты, ни времени, ни города в параметрах
-  expect((await goals(page)).every((call) => !call.hasParams)).toBe(true);
+  const fired = await goals(page);
+  expect(fired.find((call) => call.goal === "natal_calculated")?.params).toEqual({ product: "natal", price: 490 });
+  // Сохранение и «Поделиться» без параметров: ни даты, ни времени, ни города
+  for (const goal of ["natal_share", "natal_save_click"]) expect(fired.find((call) => call.goal === goal)?.hasParams).toBe(false);
 });
 
 test("the compatibility funnel has its own offer goals", async ({ page }) => {
@@ -82,11 +87,14 @@ test("the compatibility funnel has its own offer goals", async ({ page }) => {
   await page.getByRole("link", { name: /Войти и купить разбор/ }).click();
   await expect(page).toHaveURL(/\/login/);
   const fired = await names(page);
-  expect(fired).toContain("compat_offer_click");
+  expect(fired).toEqual(expect.arrayContaining(["compat_offer_click", "vk_login_start"]));
   // Предложение под совместимостью не засчитывается как предложение под матрицей
   expect(fired).not.toContain("report_offer_view");
   expect(fired).not.toContain("report_offer_click");
-  expect((await goals(page)).every((call) => !call.hasParams)).toBe(true);
+  for (const call of await goals(page)) {
+    if (!call.hasParams) continue;
+    expect(call.params).toEqual({ product: "compat", price: 390 });
+  }
 });
 
 test("drawing a card and starting a Lila game fire their goals", async ({ page }) => {
@@ -115,8 +123,10 @@ test("a guest viewing the guide offer and heading to login fires two Lila offer 
 
   await page.getByRole("link", { name: "Войти и начать с проводником" }).click();
   await expect(page).toHaveURL(/\/login/);
-  expect(await names(page)).toContain("lila_login_click");
-  expect((await goals(page)).every((call) => !call.hasParams)).toBe(true);
+  const fired = await goals(page);
+  expect(fired.map((call) => call.goal)).toContain("lila_login_click");
+  expect(fired.map((call) => call.goal)).not.toContain("vk_login_start");
+  expect(fired.find((call) => call.goal === "lila_login_click")?.params).toEqual({ product: "lila", price: 490 });
 });
 
 test("buying the guide with necessary cookies fires checkout goals but no paid goal", async ({ browser }) => {
@@ -137,12 +147,12 @@ test("buying the guide with necessary cookies fires checkout goals but no paid g
   await page.getByRole("button", { name: "Начать с проводником — 490 ₽" }).click();
   await expect(page).toHaveURL(/\/dev\/pay\//);
   const redirect = (await goals(page)).find((call) => call.goal === "checkout_redirect");
-  expect(redirect?.params).toEqual({ product: "lila" });
+  expect(redirect?.params).toEqual({ product: "lila", price: 490 });
 
   await page.getByRole("button", { name: "Оплатить" }).click();
   await expect(page).toHaveURL(/\/lila\/igra$/, { timeout: 30_000 });
   const fired = await names(page);
-  // Paid goals require consent plus SDK readiness; the HTTPS purchase-analytics suite covers that path.
+  // Paid goals wait for SDK readiness (getClientID). A bare ym stub does not signal it; the HTTPS suite covers that path.
   expect(fired.filter((goal) => goal === "lila_paid")).toHaveLength(0);
   expect(fired).toContain("lila_offer_click");
   await context.close();

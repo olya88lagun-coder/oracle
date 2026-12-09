@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { ReportOffer } from "@/components/matrix/ReportOffer";
 import { reachGoal } from "@/lib/analytics";
+import { paidParams } from "@/lib/paid-funnel";
 import { MATRIX_PATH } from "@/lib/arcana-paths";
 import { browserStorage, storeBirthDate } from "@/lib/birth-date-storage";
 import { offerState, type PaidReport } from "@/lib/report-offer";
@@ -53,7 +54,7 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
     setError(null);
     setDates({ a: toIsoDate(first), b: toIsoDate(second) });
     setCompat(calculateCompatibility(first, second));
-    reachGoal("compat_calculated");
+    reachGoal("compat_calculated", paidParams("compat"));
     requestAnimationFrame(() => headingRef.current?.focus());
   }
 

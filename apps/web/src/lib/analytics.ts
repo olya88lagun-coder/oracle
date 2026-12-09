@@ -1,20 +1,30 @@
-export { LOGIN_MARK } from "./login-mark";
+import { paidParams } from "./paid-funnel";
+import { LOGIN_MARK } from "./login-mark";
+import { SITE_URL } from "./site";
+
+export { LOGIN_MARK };
 
 // Номер счётчика и код Вебмастера видны в коде страницы любому, это не секреты.
 // Пока значений нет (null), Метрика не загружается и метатег не выводится
 export const METRIKA_ID: number | null = 113068094;
-// Пиксель VK Рекламы (top-fwz1.mail.ru): грузится вместе с Метрикой и только после «Принять»
+// Пиксель VK Рекламы (top-fwz1.mail.ru): грузится вместе с Метрикой, на том же адресе
 export const VK_PIXEL_ID: number | null = 3813448;
 export const YANDEX_VERIFICATION: string | null = "9512ea7a80f720a4";
 
 // План 1: вход и дата; план 2а: воронка матрицы судьбы; план 3а и 3б: Лила; план 5: совместимость; план 6: таро;
 // lila_offer_view, lila_login_click, checkout_redirect, checkout_error — аудит 4 октября: потери между предложением, входом и оплатой
-export const GOALS = ["login", "birth_date_saved", "matrix_calculated", "matrix_save_click", "matrix_share", "arcana_to_calculator", "report_offer_view", "report_offer_click", "report_sticky_click", "report_paid", "report_opened", "report_pdf_download", "lila_start", "lila_finish", "lila_save", "lila_offer_click", "lila_paid", "compat_calculated", "compat_share", "compat_pdf", "compat_offer_view", "compat_offer_click", "compat_sticky_click", "taro_draw", "taro_share", "lila_offer_view", "lila_login_click", "checkout_redirect", "checkout_error", "natal_calculated", "natal_save_click", "natal_share", "natal_to_calculator", "natal_offer_view", "natal_offer_click", "natal_paid", "natal_report_opened", "taro_spread", "taro_to_practice", "year_arcana_calculated", "year_arcana_save", "year_arcana_share", "year_arcana_offer_view", "year_arcana_to_matrix", "year_arcana_vk", "numerology_calculated", "numerology_to_matrix", "personal_year_calculated", "personal_year_to_arkan", "pythagoras_calculated", "pythagoras_to_matrix", "pythagoras_compat_calculated", "thread_calculated", "thread_poster", "thread_offer_view", "thread_offer_click", "thread_paid", "thread_report_opened", "moon_to_natal"] as const;
+export const GOALS = ["login", "birth_date_saved", "matrix_calculated", "matrix_save_click", "matrix_share", "arcana_to_calculator", "report_offer_view", "report_offer_click", "report_sticky_click", "report_paid", "report_opened", "report_pdf_download", "lila_start", "lila_finish", "lila_save", "lila_offer_click", "lila_paid", "compat_calculated", "compat_share", "compat_pdf", "compat_offer_view", "compat_offer_click", "compat_sticky_click", "taro_draw", "taro_share", "lila_offer_view", "lila_login_click", "vk_login_start", "checkout_redirect", "checkout_error", "natal_calculated", "natal_save_click", "natal_share", "natal_to_calculator", "natal_offer_view", "natal_offer_click", "natal_paid", "natal_report_opened", "taro_spread", "taro_to_practice", "year_arcana_calculated", "year_arcana_save", "year_arcana_share", "year_arcana_offer_view", "year_arcana_to_matrix", "year_arcana_vk", "numerology_calculated", "numerology_to_matrix", "personal_year_calculated", "personal_year_to_arkan", "pythagoras_calculated", "pythagoras_to_matrix", "pythagoras_compat_calculated", "thread_calculated", "thread_poster", "thread_offer_view", "thread_offer_click", "thread_paid", "thread_report_opened", "moon_to_natal"] as const;
 export type Goal = (typeof GOALS)[number];
 
 export const CONSENT_KEY = "oracle-cookie-consent";
 export const COOKIE_SETTINGS_EVENT = "oracle:cookie-settings";
 export type CookieChoice = "all" | "necessary";
+
+// Счётчик работает только на боевом домене по HTTPS: локальная разработка и сквозные тесты статистику не портят.
+// Исключение собственных визитов в кабинете Метрики этим не затрагивается.
+export function canLoadCounter(location: { protocol: string; origin: string }, siteUrl: string = SITE_URL, counterId: number | null = METRIKA_ID): boolean {
+  return counterId !== null && location.protocol === "https:" && location.origin === siteUrl;
+}
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 // localStorage бывает недоступен (приватный режим, запрет сайта) — тогда баннер просто спросит снова
@@ -81,7 +91,7 @@ export function sanitizeReferrer(referrer: string, origin: string): string | und
 
 type Ym = (id: number, method: string, ...args: unknown[]) => void;
 
-// true — цель поставлена в очередь счётчика. Без согласия на cookie счётчика нет, и цель честно не уходит
+// true — цель поставлена в очередь счётчика. Вне боевого домена счётчика нет, и цель честно не уходит
 export function reachGoal(goal: Goal, params?: Record<string, string | number>, counterId: number | null = METRIKA_ID): boolean {
   if (counterId === null) return false;
   const ym = (globalThis as { window?: { ym?: Ym } }).window?.ym;
@@ -93,7 +103,7 @@ export function reachGoal(goal: Goal, params?: Record<string, string | number>, 
 const NAVIGATE_FALLBACK_MS = 300;
 
 // Переход на оплату: Метрика отправляет цель асинхронно, и мгновенный уход со страницы мог её отменить.
-// Уходим по сигналу счётчика «цель отправлена» или через 300 мс, что наступит раньше; без счётчика (нет согласия) уходим сразу
+// Уходим по сигналу счётчика «цель отправлена» или через 300 мс, что наступит раньше; без счётчика уходим сразу
 export function reachGoalThenNavigate(goal: Goal, params: Record<string, string | number>, url: string, navigate: (url: string) => void, counterId: number | null = METRIKA_ID): void {
   const ym = (globalThis as { window?: { ym?: Ym } }).window?.ym;
   if (counterId === null || !ym) return navigate(url);
@@ -107,6 +117,6 @@ export function reachGoalThenNavigate(goal: Goal, params: Record<string, string 
   setTimeout(go, NAVIGATE_FALLBACK_MS);
 }
 
-// Параметры платёжных целей — закрытый список: продукт и безопасный код ошибки. Ни дат, ни почты, ни намерений, ни номеров покупок
+// Параметры платёжных целей — закрытый список: продукт, цена в рублях и безопасный код ошибки. Ни дат, ни почты, ни намерений, ни номеров покупок
 export type CheckoutProduct = "matrix" | "compat" | "lila" | "natal" | "thread";
-export const checkoutParams = (product: CheckoutProduct, error?: string): Record<string, string> => (error ? { product, error } : { product });
+export const checkoutParams = (product: CheckoutProduct, error?: string): Record<string, string | number> => (error ? { ...paidParams(product), error } : paidParams(product));

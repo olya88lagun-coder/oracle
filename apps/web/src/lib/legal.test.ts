@@ -20,7 +20,7 @@ describe("legal constants", () => {
     }
   });
 
-  test("Metrika and the VK Ads pixel are consented to in the cookie banner, not at login", () => {
+  test("Metrika and the VK Ads pixel stay out of the login consent", () => {
     expect(DATA_RECIPIENTS.map((recipient) => recipient.name)).toEqual(expect.arrayContaining(["Яндекс.Метрика", "VK Реклама (ООО «ВК»)"]));
     expect(LOGIN_CONSENT_RECIPIENTS.map((recipient) => recipient.name)).not.toContain("Яндекс.Метрика");
     expect(LOGIN_CONSENT_RECIPIENTS.map((recipient) => recipient.name)).not.toContain("VK Реклама (ООО «ВК»)");
