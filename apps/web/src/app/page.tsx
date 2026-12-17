@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRODUCT, THREAD_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRODUCT } from "@oracle/core";
 import { HomeDateStart } from "@/components/HomeDateStart";
+import { HomeArtwork } from "@/components/HomeArtwork";
 import { MoonTile } from "@/components/moon/MoonTile";
 import { ThreadPromo } from "@/components/numerology/ThreadPromo";
 import { YearPromo } from "@/components/year-arcana/YearPromo";
@@ -59,7 +60,7 @@ export default function HomePage() {
       </svg>
       <section className="hero">
         <div className="hero__art">
-          <Image src="/hero.webp" alt="" fill priority unoptimized sizes="100vw" />
+          <HomeArtwork src="/hero.webp" sizes="100vw" eager />
         </div>
         <div className="hero__text">
           {/* Бренд в первом экране: без шапки имя сайта всё ещё читается */}
@@ -95,11 +96,11 @@ export default function HomePage() {
             <p>{HOME_INTENTS_LEAD}</p>
           </div>
           <ul className="home-intents__list">
-            {HOME_INTENTS.map((intent) => (
+            {HOME_INTENTS.map((intent, index) => (
               <li key={intent.title}>
-                <Link className="home-intents__link" href={intent.href} aria-label={`Начать: ${intent.title.toLowerCase()}`}>
-                  <h3>{intent.title}</h3>
-                  <p>{intent.text}</p>
+                <Link className="home-intents__link" href={intent.href} aria-labelledby={`home-intent-title-${index}`} aria-describedby={`home-intent-description-${index}`}>
+                  <h3 id={`home-intent-title-${index}`}>{intent.title}</h3>
+                  <p id={`home-intent-description-${index}`}>{intent.text}</p>
                   <span className="home-intents__action" aria-hidden="true">
                     Начать
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false">
@@ -120,7 +121,7 @@ export default function HomePage() {
           <ul className="practice-grid">
             {OPEN.map((practice) => (
               <li key={practice.slug} className="practice-card practice-card--open">
-                <Image className="practice-card__art" src={`/practices/${practice.slug}.webp`} alt="" fill unoptimized sizes="(min-width: 760px) 50vw, 100vw" />
+                <HomeArtwork className="practice-card__art" src={`/practices/${practice.slug}.webp`} sizes="(min-width: 760px) 50vw, 100vw" />
                 <div className="practice-card__body">
                   <h3>
                     {practice.href ? (
@@ -177,7 +178,7 @@ export default function HomePage() {
 
         <section className="card card--accent card--portrait stack">
           <div className="card__art">
-            <Image src="/portrait.webp" alt="" fill unoptimized sizes="(min-width: 760px) 1360px, 100vw" />
+            <HomeArtwork src="/portrait.webp" sizes="(min-width: 760px) 1360px, 100vw" />
           </div>
           <p className="eyebrow">Мой портрет</p>
           <h2>Ваши сохранённые практики</h2>

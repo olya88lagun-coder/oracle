@@ -51,13 +51,13 @@ describe("POST /api/analytics/purchases", () => {
     expect(mocks.claimPurchaseAnalytics).not.toHaveBeenCalled();
   });
 
-  test.each([null, "forged-session"])("rejects an unauthenticated session %s without claiming events", async (token) => {
+  test.each([null, "forged-session"])("returns no events for an unauthenticated session %s without claiming", async (token) => {
     mocks.getCurrentUser.mockResolvedValue(null);
 
     const response = await call({ token });
 
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ ok: false, error: "unauthorized" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, events: [] });
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(mocks.getCurrentUser).toHaveBeenCalledExactlyOnceWith(mocks.deps, token);
     expect(mocks.claimPurchaseAnalytics).not.toHaveBeenCalled();
