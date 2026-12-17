@@ -1,3 +1,4 @@
+import "./weekday.css";
 import Link from "next/link";
 import { WEEKDAY_PATH, type WeekdayPlanet } from "@/lib/weekday-planets";
 import { PlanetGlyph } from "./PlanetGlyph";
