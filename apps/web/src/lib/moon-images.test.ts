@@ -2,20 +2,25 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PHASES } from "@oracle/core/moon/visual";
 import { describe, expect, test } from "vitest";
-import { LUNAR_DAY_IMAGES_READY, LUNAR_DAY_SLUGS, lunarDayImage, PHASE_IMAGE_PHASES, phaseImage, SIGN_IMAGE_SIGNS, signImage } from "./moon-images";
+import { LUNAR_DAY_IMAGES_READY, LUNAR_DAY_SLUGS, lunarDayImage, PHASE_IMAGE_PHASES, phaseImage, phaseThumbnailSrcSet, SIGN_IMAGE_SIGNS, signImage } from "./moon-images";
 
 // Папка public находится рядом с src: ищем от файла теста, а не от текущей папки, чтобы CI из корня репозитория находил картинки
 const onDisk = (url: string) => existsSync(fileURLToPath(new URL(`../../public${url}`, import.meta.url)));
 
 describe("phase pictures", () => {
   test("every listed phase has all three sizes on disk", () => {
-    for (const phase of PHASE_IMAGE_PHASES) for (const size of [960, 480, 160] as const) expect(onDisk(phaseImage(phase, size)!), `${phase} ${size}`).toBe(true);
+    for (const phase of PHASE_IMAGE_PHASES) for (const size of [960, 480, 320, 160, 96] as const) expect(onDisk(phaseImage(phase, size)!), `${phase} ${size}`).toBe(true);
   });
 
   test("the paths follow the pattern of the other pictures: the big one without a suffix", () => {
     expect(phaseImage("firstQuarter")).toBe("/luna/phases/firstQuarter.webp");
     expect(phaseImage("firstQuarter", 480)).toBe("/luna/phases/firstQuarter-480.webp");
     expect(phaseImage("firstQuarter", 160)).toBe("/luna/phases/firstQuarter-160.webp");
+  });
+
+  test("thumbnail candidates use existing sizes and omit unknown phases", () => {
+    expect(phaseThumbnailSrcSet("firstQuarter")).toBe([96, 160, 320, 480].map(size => `/luna/phases/firstQuarter-${size}.webp ${size}w`).join(", "));
+    expect(phaseThumbnailSrcSet("unknown" as never)).toBeNull();
   });
 
   test("all eight phases have a picture", () => {

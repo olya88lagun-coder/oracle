@@ -97,17 +97,19 @@ export default function HomePage() {
           </div>
           <ul className="home-intents__list">
             {HOME_INTENTS.map((intent, index) => (
-              <li key={intent.title}>
-                <Link className="home-intents__link" href={intent.href} aria-labelledby={`home-intent-title-${index}`} aria-describedby={`home-intent-description-${index}`}>
-                  <h3 id={`home-intent-title-${index}`}>{intent.title}</h3>
-                  <p id={`home-intent-description-${index}`}>{intent.text}</p>
-                  <span className="home-intents__action" aria-hidden="true">
-                    Начать
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false">
-                      <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </Link>
+              <li key={intent.title} className="home-intents__item">
+                <h3>
+                  <Link className="home-intents__link" href={intent.href} aria-describedby={`home-intent-description-${index}`}>
+                    {intent.title}
+                  </Link>
+                </h3>
+                <p id={`home-intent-description-${index}`}>{intent.text}</p>
+                <span className="home-intents__action" aria-hidden="true">
+                  Начать
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
               </li>
             ))}
           </ul>
