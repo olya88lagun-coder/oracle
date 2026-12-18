@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SIGN_NAMES } from "@/lib/lunar-calendar";
-import { phaseImage } from "@/lib/moon-images";
+import { phaseImage, phaseThumbnailSrcSet } from "@/lib/moon-images";
 import { MOON_PATH } from "@/lib/moon-paths";
 import type { MoonTileData } from "@/lib/moon-tile";
 import { MoonTileStreak } from "./MoonTileStreak";
@@ -14,7 +13,7 @@ export function MoonTile({ data }: { data: MoonTileData }) {
     <section id="moon-portal" className="moon-portal" aria-labelledby="moon-portal-title">
       <div className="moon-portal__halo" aria-hidden="true">
         <span className="moon-portal__orbit" />
-        {data.discImage && <Image src={data.discImage} alt="" width={122} height={122} unoptimized />}
+        {data.discImage && <img src={phaseImage(data.phase, 320) ?? data.discImage} srcSet={phaseThumbnailSrcSet(data.phase) ?? undefined} sizes="122px" alt="" width={122} height={122} loading="lazy" decoding="async" />}
       </div>
       <div className="moon-portal__body">
         <p className="moon-portal__eyebrow">Луна сегодня · {data.dateLabel}</p>
@@ -29,7 +28,7 @@ export function MoonTile({ data }: { data: MoonTileData }) {
         <ul className="moon-portal__week" aria-label="Фазы Луны на неделю">
           {data.week.map((day) => (
             <li key={day.date} className={`moon-portal__day${day.isToday ? " is-today" : ""}`}>
-              {phaseImage(day.phase, 160) && <Image src={phaseImage(day.phase, 160)!} alt="" width={44} height={44} unoptimized />}
+              {phaseImage(day.phase, 96) && <img src={phaseImage(day.phase, 96)!} srcSet={phaseThumbnailSrcSet(day.phase) ?? undefined} sizes="44px" alt="" width={44} height={44} loading="lazy" decoding="async" />}
               <span>{day.isToday ? "сегодня" : day.label}</span>
             </li>
           ))}

@@ -5,7 +5,8 @@ test("home intent links include their visible titles in accessible names", async
   for (const title of ["Понять себя", "Обсудить отношения", "Рассмотреть выбор", "Практика на сегодня"]) {
     const link = page.getByRole("link", { name: title, exact: true });
     await expect(link).toBeVisible();
-    await expect(link.getByRole("heading", { name: title })).toBeVisible();
+    await expect(link).toHaveText(title);
+    await expect(page.getByRole("heading", { name: title, exact: true }).getByRole("link", { name: title, exact: true })).toBeVisible();
   }
 });
 

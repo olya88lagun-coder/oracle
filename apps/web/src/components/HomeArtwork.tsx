@@ -4,7 +4,7 @@ import Image from "next/image";
 const WIDTHS: Record<string, readonly number[]> = {
   "/hero.webp": [480, 800, 1440, 2400],
   "/portrait.webp": [640, 1672],
-  ...Object.fromEntries(["compat", "lila", "matrix", "natal", "tarot"].map((slug) => [`/practices/${slug}.webp`, [480, 800, 1200]])),
+  ...Object.fromEntries(["compat", "lila", "matrix", "natal", "numerology", "tarot"].map((slug) => [`/practices/${slug}.webp`, [480, 800, 1200]])),
 };
 
 export function HomeArtwork({ src, sizes, className, eager = false }: {
