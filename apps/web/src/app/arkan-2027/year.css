@@ -37,8 +37,10 @@
 .year-page details p { color: var(--ink-soft); }
 .year-action { padding: 24px; border-left: 2px solid var(--accent); background: var(--surface); }
 .year-calculation { font-size: 14px; }
-.year-offer { margin-top: 64px; padding: 40px; border: 1px solid var(--line-strong); background: var(--surface); }
-.year-offer > p { max-width: 700px; }
+.year-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; margin-bottom: 32px; padding: 20px 24px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
+.year-offer h3 { margin: 0 0 4px; font-size: clamp(22px, 3vw, 28px); }
+.year-offer p { margin: 0; }
+.year-offer > .muted { grid-column: 1 / -1; }
 .year-offer .button { text-align: center; }
 .year-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 72px 0; }
 .year-guide p { color: var(--ink-soft); }
@@ -83,7 +85,7 @@
   .year-result__grid { grid-template-columns: 1fr; gap: 32px; }
   .year-share-card { max-width: 430px; margin-inline: auto; }
   .year-reading__pair { gap: 16px; }
-  .year-offer { padding: 28px 20px; margin-top: 36px; }
+  .year-offer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .year-guide { grid-template-columns: 1fr; gap: 32px; padding: 48px 0; }
   .year-method { padding-left: 20px; }
 }

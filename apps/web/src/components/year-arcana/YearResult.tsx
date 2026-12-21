@@ -26,14 +26,15 @@ function YearOffer({ iso }: { iso: string }) {
     observer.observe(ref.current);
     return () => { stop(); observer.disconnect(); };
   }, []);
-  return <aside className="year-offer stack" aria-labelledby="year-offer-title">
-    <p className="eyebrow">Следующий шаг</p>
-    <h2 id="year-offer-title" ref={ref}>Один аркан — начало.<br />В Матрице — целая картина.</h2>
-    <p>Посмотрите, как связаны ваши Личность, Центр и Задача. На странице Матрицы доступен полный разбор по дате рождения за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽.</p>
-    <p><Link className="button" href={MATRIX_PATH} prefetch={false} onClick={() => {
+  return <aside className="year-offer" aria-labelledby="year-offer-title">
+    <div>
+      <h3 id="year-offer-title" ref={ref}>Полный разбор Матрицы</h3>
+      <p>Как связаны ваши Личность, Центр и Задача.</p>
+    </div>
+    <Link className="button" href={MATRIX_PATH} prefetch={false} onClick={() => {
       prepareMatrixHandoff(sessionStore(), iso);
-      reachYearGoal("year_arcana_to_matrix");
-    }}>К Матрице и разбору за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link></p>
+      reachYearGoal("year_arcana_offer_click");
+    }}>К Матрице и разбору за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link>
     <p className="muted">Расчёт Матрицы бесплатный. Полный разбор — отдельная покупка, без годового прогноза. Дата перейдёт в Матрицу только в этой вкладке.</p>
   </aside>;
 }
@@ -51,6 +52,7 @@ export function YearResult({ result, arcanum, iso, day, month }: { result: YearA
       <h2 id="year-result-title" ref={heading} tabIndex={-1}>Аркан {arcanum.number} — {arcanum.name}</h2>
       <p className="lead">{arcanum.keywords.join(" · ")}</p>
     </div>
+    <YearOffer iso={iso} />
     <div className="year-result__grid">
       <div>
         <div className="year-share-card">
@@ -87,6 +89,5 @@ export function YearResult({ result, arcanum, iso, day, month }: { result: YearA
         <Link className="touch-link" href={arcanumPath(arcanum)}>Читать полное значение аркана {arcanum.number}</Link>
       </div>
     </div>
-    <YearOffer iso={iso} />
   </section>;
 }
