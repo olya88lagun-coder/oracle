@@ -26,10 +26,20 @@ test("the 2027 arcanum result bridges into the free matrix with the date handed 
   expect(page.url()).not.toContain("1988");
 });
 
-test("the bridge does not add horizontal scroll on a phone", async ({ page }) => {
+test("the paid offer is visible just after the arcanum is calculated on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/arkan-2027");
-  await page.getByRole("textbox", { name: "Дата рождения" }).fill("1988-11-18");
+  await page.getByLabel("Дата рождения", { exact: true }).fill("1988-11-18");
   await page.getByRole("button", { name: "Узнать мой аркан 2027" }).click();
+
+  const paidLink = page.getByRole("link", { name: "К Матрице и разбору за 390 ₽" });
+  await expect(paidLink).toHaveCount(1);
+  await expect(paidLink).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".year-bridge")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await paidLink.click();
+  await expect(page).toHaveURL(/\/matrica-sudby$/);
+  await expect(page.getByLabel("Дата рождения", { exact: true })).toHaveValue("1988-11-18");
 });
