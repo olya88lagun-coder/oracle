@@ -26,20 +26,33 @@ test("the 2027 arcanum result bridges into the free matrix with the date handed 
   expect(page.url()).not.toContain("1988");
 });
 
-test("the paid offer is visible just after the arcanum is calculated on a phone", async ({ page }) => {
+test("the paid offer and PDF sample are visible on a phone and the CTA opens the report details", async ({ page, request }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/arkan-2027");
   await page.getByLabel("Дата рождения", { exact: true }).fill("1988-11-18");
   await page.getByRole("button", { name: "Узнать мой аркан 2027" }).click();
 
-  const paidLink = page.getByRole("link", { name: "К Матрице и разбору за 390 ₽" });
-  await expect(paidLink).toHaveCount(1);
+  const offer = page.getByRole("complementary", { name: "Полный разбор Матрицы" });
+  await expect(offer).toContainText("Семь глав");
+  await expect(offer).toContainText("упражнение на 7 дней");
+  await expect(offer).toContainText("скачать в PDF");
+  const paidLink = offer.getByRole("link", { name: "Что входит в разбор за 390 ₽" });
   await expect(paidLink).toBeInViewport({ ratio: 1 });
+  const sample = offer.getByRole("link", { name: /Посмотреть пример PDF/ });
+  await expect(sample).toBeInViewport({ ratio: 1 });
+  await expect(sample).toHaveAttribute("href", "/examples/matrix.pdf");
+  await expect(sample).toHaveAttribute("target", "_blank");
+  const pdf = await request.head("/examples/matrix.pdf");
+  await expect(pdf).toBeOK();
+  expect(pdf.headers()["content-type"]).toMatch(/^application\/pdf\b/);
   await expect(page.locator(".year-bridge")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await paidLink.click();
-  await expect(page).toHaveURL(/\/matrica-sudby$/);
+  await expect(page).toHaveURL(/\/matrica-sudby#report-offer-title$/);
   await expect(page.getByLabel("Дата рождения", { exact: true })).toHaveValue("1988-11-18");
+  const heading = page.getByRole("heading", { name: "Разбор всей матрицы — 390 ₽" });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(heading).toBeFocused();
 });

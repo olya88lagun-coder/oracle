@@ -11,6 +11,7 @@ import { arcanumImage, arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { sessionStore } from "@/lib/matrix-save";
 import { prepareMatrixHandoff, yearArcanumPath } from "@/lib/year-arcana";
 import { yearAdvice } from "@/lib/year-arcana-advice";
+import { MATRIX_REPORT_TITLE_ID } from "../matrix/matrix-ids";
 import { YearCardActions } from "./YearCardActions";
 import { YearMatrixBridge } from "./YearMatrixBridge";
 
@@ -29,12 +30,17 @@ function YearOffer({ iso }: { iso: string }) {
   return <aside className="year-offer" aria-labelledby="year-offer-title">
     <div>
       <h3 id="year-offer-title" ref={ref}>Полный разбор Матрицы</h3>
-      <p>Как связаны ваши Личность, Центр и Задача.</p>
+      <p>Персональный разбор по вашей дате рождения. Семь глав, в том числе о личности, отношениях и деньгах. В конце — упражнение на 7 дней. Разбор можно скачать в PDF.</p>
     </div>
-    <Link className="button" href={MATRIX_PATH} prefetch={false} onClick={() => {
-      prepareMatrixHandoff(sessionStore(), iso);
-      reachYearGoal("year_arcana_offer_click");
-    }}>К Матрице и разбору за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link>
+    <div className="year-offer__actions">
+      <Link className="button" href={`${MATRIX_PATH}#${MATRIX_REPORT_TITLE_ID}`} prefetch={false} onClick={() => {
+        prepareMatrixHandoff(sessionStore(), iso);
+        reachYearGoal("year_arcana_offer_click");
+      }}>Что входит в разбор за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link>
+      <a className="touch-link" href="/examples/matrix.pdf" target="_blank" rel="noopener">
+        Посмотреть пример PDF<span className="visually-hidden"> (откроется в новой вкладке)</span>
+      </a>
+    </div>
     <p className="muted">Расчёт Матрицы бесплатный. Полный разбор — отдельная покупка, без годового прогноза. Дата перейдёт в Матрицу только в этой вкладке.</p>
   </aside>;
 }

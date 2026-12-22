@@ -13,6 +13,7 @@ import { chapterArcanaLabel, EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purc
 import { useOfferViewGoal } from "../useOfferViewGoal";
 import { REPORT_EXAMPLE_EXCERPTS } from "@/lib/report-example";
 import { chapterTeaser, QUESTION_TOPICS, type TeaserChapter } from "./chapter-teaser";
+import { MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 
 // compat — предложение под результатом совместимости: разбор покупается для собственной даты человека, а не для пары.
 // Цели у него свои, чтобы конверсия матрицы не смешивалась с совместимостью
@@ -168,10 +169,10 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
     return () => { sectionObserver.disconnect(); actionObserver.disconnect(); };
   }, [canSticky]);
   return (
-    <section ref={sectionRef} className="card card--accent report-offer" aria-labelledby="report-offer-title">
+    <section ref={sectionRef} className="card card--accent report-offer" aria-labelledby={MATRIX_REPORT_TITLE_ID}>
       <div className="stack report-offer__main">
         <p className="eyebrow">{compat ? `Разбор вашей матрицы · по дате ${compat.dateLabel}` : "Разбор всей матрицы"}</p>
-        <h2 ref={ref} id="report-offer-title" className="report-offer__title">
+        <h2 ref={ref} id={MATRIX_REPORT_TITLE_ID} className="report-offer__title" tabIndex={-1}>
           Разбор всей матрицы — <span className="nowrap">{PRICE}</span>
         </h2>
         <p className="lead">
