@@ -37,7 +37,7 @@ import {
 import { FREE_RESULT_PROMISE } from "@/lib/practices";
 import { offerState, type PaidReport } from "@/lib/report-offer";
 import { MatrixHeroLive } from "./MatrixHeroLive";
-import { MATRIX_DATE_ID, MATRIX_FORM_ID } from "./matrix-ids";
+import { MATRIX_DATE_ID, MATRIX_FORM_ID, MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 import { revealMatrixResult, scheduleMatrixHandoffReveal } from "./matrix-reveal";
 import { MatrixResult } from "./MatrixResult";
 import { ReportOffer } from "./ReportOffer";
@@ -134,10 +134,13 @@ export function MatrixCalculator({
       void save(picked.date);
   }, [initialProfileDate, signedIn, save]);
 
-  // С главной дата приходит уже готовой: после монтирования результата показываем его, а не повторную форму.
+  // Результат и предложение разбора появляются после применения даты из другой страницы.
   useEffect(() => {
     if (!date || yearHandoffRef.current !== date) return;
-    return scheduleMatrixHandoffReveal(headingRef.current, prefersReducedMotion());
+    const reportHeading = window.location.hash === `#${MATRIX_REPORT_TITLE_ID}`
+      ? document.getElementById(MATRIX_REPORT_TITLE_ID)
+      : null;
+    return scheduleMatrixHandoffReveal(reportHeading ?? headingRef.current, prefersReducedMotion());
   }, [date]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
