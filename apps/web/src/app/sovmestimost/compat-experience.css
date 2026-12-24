@@ -1,0 +1,148 @@
+/* Только /sovmestimost: первый экран и бесплатный результат. */
+.compat-experience {
+  --compat-panel: color-mix(in srgb, var(--surface) 92%, transparent);
+  --compat-hero-size: 660px;
+  --compat-copy: 640px;
+  --compat-warm-line: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+.compat-experience .compat-scene__art,
+.compat-experience::before { height: var(--compat-hero-size); }
+.compat-experience .compat-scene__art img { object-position: 78% 35%; }
+.compat-experience::before {
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 28%, color-mix(in srgb, var(--bg) 55%, transparent) 52%, transparent 82%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 24%);
+}
+.compat-experience > .compat-scene__content {
+  grid-template-rows: max-content max-content;
+  align-content: start;
+  row-gap: 0;
+}
+.compat-experience .compat-scene__content::before { min-height: var(--compat-hero-size); }
+.compat-experience .compat-scene__content > .compat-hero-intro {
+  max-width: var(--compat-copy);
+  padding-top: 48px;
+  gap: 0;
+}
+.compat-experience .compat-intro__availability {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.compat-experience .compat-hero-intro h1 {
+  min-height: 0;
+  font-size: clamp(48px, 5.25vw, 72px);
+  line-height: 1.05;
+  max-width: 100%;
+  text-wrap: balance;
+}
+body .compat-experience .compat-hero-intro > .lead {
+  font-size: 17px;
+  line-height: 1.6;
+  margin-top: 16px;
+  max-width: 34em;
+}
+.compat-experience .compat-scene__content > .compat-form {
+  width: 100%;
+  max-width: var(--compat-copy);
+  margin: 24px 0 32px;
+  padding: clamp(18px, 2.3vw, 28px);
+  border: 1px solid var(--compat-warm-line);
+  border-radius: 20px;
+  background: var(--compat-panel);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--bg) 55%, transparent);
+  gap: 18px;
+}
+.compat-experience .compat-form__head h2 { font-size: 26px; line-height: 1.2; }
+.compat-experience .compat-form__fields { align-items: end; }
+.compat-experience .compat-form__fields .field { min-width: 0; }
+.compat-experience .compat-form__fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  color-scheme: dark;
+}
+.compat-experience .compat-form__submit { justify-items: stretch; }
+.compat-experience .compat-form__submit > .button { width: 100%; }
+body .compat-experience .compat-form__submit .compat-form__privacy {
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.compat-experience .compat-help-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 16px 0 0;
+}
+.compat-experience .compat-help-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.compat-experience .compat-result { margin-top: 24px; gap: 28px; }
+.compat-experience .compat-result > h2 { margin: 0; }
+.compat-experience .compat-result > h2:not(:first-child) { margin-block-start: 32px; }
+.compat-experience .compat-pair {
+  border: 1px solid var(--compat-warm-line);
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 32px);
+  align-items: start;
+  gap: clamp(18px, 3vw, 32px);
+  background: linear-gradient(135deg, var(--surface-2), var(--surface));
+}
+.compat-experience .compat-pair__art {
+  width: 100%;
+  max-width: 380px;
+  justify-self: center;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.compat-experience .compat-pair__body { min-width: 0; gap: 16px; }
+.compat-experience .compat-pair__number { color: var(--accent); font-size: 14px; }
+.compat-experience .compat-pair__name { font-size: clamp(36px, 4.8vw, 60px); line-height: 1.05; overflow-wrap: anywhere; }
+.compat-experience .compat-pair__insights {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.compat-experience .compat-fact {
+  display: grid; gap: 8px; margin: 0; padding: 16px;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface);
+  font-size: 15px; line-height: 1.65;
+}
+.compat-experience .compat-fact--resource { border-top-color: var(--accent); }
+.compat-experience .compat-fact--attention { border-top-color: var(--lavender); }
+.compat-experience .compat-fact strong { color: var(--ink); font-size: 16px; }
+.compat-experience .compat-people { gap: 16px; align-items: stretch; }
+.compat-experience .compat-person { border-radius: 16px; padding: clamp(18px, 2.4vw, 28px); gap: 18px; }
+.compat-experience .compat-person h3 { font: 400 27px/1.2 var(--font-display); color: var(--accent); }
+.compat-experience .compat-person:nth-child(2) h3 { color: var(--lavender); }
+.compat-experience .compat-person__point { gap: 10px; }
+.compat-experience .compat-person__point > p { margin: 0; line-height: 1.65; }
+.compat-experience .compat-metric { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.compat-experience .compat-metric a { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; }
+.compat-experience .compat-summary { border-color: var(--compat-warm-line); border-radius: 16px; padding: clamp(18px, 2.4vw, 28px); }
+@media (min-width: 900px) {
+  .compat-experience .compat-pair { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.5fr); }
+}
+@media (max-width: 899px) {
+  .compat-experience { --compat-hero-size: 380px; }
+  .compat-experience .compat-scene__content::before { min-height: 0; }
+  .compat-experience .compat-scene__content > .compat-hero-intro { padding-top: 28px; }
+  .compat-experience .compat-hero-intro h1 { font-size: clamp(37px, 7vw, 56px); }
+  .compat-experience::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent), color-mix(in srgb, var(--bg) 60%, transparent)), linear-gradient(0deg, var(--bg), transparent 60%);
+  }
+  .compat-experience .compat-scene__art img { object-position: 75% 35%; }
+}
+@media (max-width: 599px) {
+  .compat-experience .compat-scene__content > .compat-hero-intro { padding-top: 24px; }
+  .compat-experience .compat-hero-intro h1 { font-size: clamp(34px, 9.2vw, 48px); }
+  .compat-experience .compat-intro__availability { margin-bottom: 8px; }
+  body .compat-experience .compat-hero-intro > .lead { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+  .compat-experience .compat-scene__content > .compat-form { margin-top: 18px; margin-bottom: 8px; padding: 16px; gap: 12px; }
+  .compat-experience .compat-form__head h2 { font-size: 22px; }
+  .compat-experience .compat-form__hint { display: none; }
+  .compat-experience .compat-form__fields { gap: 12px; }
+  .compat-experience .compat-form__fields input { min-height: 48px; }
+  .compat-experience .compat-form__submit > .button { min-height: 52px; padding-inline: 12px; }
+  .compat-experience .compat-pair__insights { grid-template-columns: minmax(0, 1fr); }
+  .compat-experience .compat-pair__art { max-width: 280px; }
+  .compat-experience .compat-help-links { gap: 0 8px; font-size: 14px; }
+}
