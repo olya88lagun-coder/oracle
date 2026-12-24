@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import { ARCANA } from "@oracle/content";
 import { ArcanaHubGrid, ArcanaHubGuide, arcanaHubJsonLd } from "@/components/matrix/ArcanaHub";
 import { CalculatorLink } from "@/components/CalculatorLink";
-import { ARCANA_HUB_PATH, MATRIX_PATH } from "@/lib/arcana-paths";
+import { ARCANA_HUB_PATH, MATRIX_PATH, arcanumImage } from "@/lib/arcana-paths";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = publicMetadata({
@@ -27,18 +29,19 @@ export default function ArcanaHubPage() {
           <div className="arcana-hub__hero-copy">
             <p className="arcana-hub__eyebrow">ПУТЕВОДИТЕЛЬ ПО МАТРИЦЕ СУДЬБЫ <span>·</span> 22 АРКАНА</p>
             <h1 className="display">22 аркана матрицы судьбы: значения и расшифровка</h1>
-          <p className="lead">
-            Все 22 аркана с расшифровкой: ключевые слова, суть образа и разделы о личности, центре, задаче, отношениях и деньгах. Выберите аркан или
-            узнайте свои по дате рождения. Без предсказаний — как зеркало для размышления.
-          </p>
-          <div className="arcana-hub__actions">
+            <p className="lead">
+              Все 22 аркана с расшифровкой: ключевые слова, суть образа и разделы о личности, центре, задаче, отношениях и деньгах. Выберите аркан или
+              узнайте свои по дате рождения. Без предсказаний — как зеркало для размышления.
+            </p>
+            <div className="arcana-hub__actions">
               <CalculatorLink className="button button--lavender">Рассчитать свою матрицу</CalculatorLink>
-              <a className="arcana-hub__text-link" href="#all-arcana">Выбрать аркан <span aria-hidden="true">↓</span></a>
+              <Link className="arcana-hub__text-link" href="#all-arcana">Выбрать аркан <span aria-hidden="true">↓</span></Link>
             </div>
           </div>
           <div className="arcana-hub__hero-art" aria-hidden="true">
             <span className="arcana-hub__hero-orbit arcana-hub__hero-orbit--outer" />
             <span className="arcana-hub__hero-orbit arcana-hub__hero-orbit--inner" />
+            <Image src={arcanumImage(ARCANA[0], "card")} alt="" fill priority unoptimized sizes="(min-width: 900px) 420px, 70vw" />
             <span className="arcana-hub__hero-mark">22</span>
             <span className="arcana-hub__hero-caption">АРХЕТИПЫ · СИМВОЛЫ · СМЫСЛЫ</span>
           </div>
