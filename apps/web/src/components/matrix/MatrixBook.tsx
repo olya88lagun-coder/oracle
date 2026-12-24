@@ -76,10 +76,11 @@ function preview(matrix: Matrix, chapter: ReportChapter) {
   return { art, labels, question, intro, body };
 }
 
-export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactNode}) {
+export function MatrixBook({matrix, children, price}: {matrix: Matrix; children: ReactNode; price?: string | undefined}) {
   const chapters = reportChapters(matrix);
   const [index, setIndex] = useState(2);
   const [contents, setContents] = useState(false);
+  const [ending, setEnding] = useState(false);
   const [leaf, setLeaf] = useState<{ index: number; back: boolean; offset: number } | null>(null);
   const tocButton = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<ChapterId[]>([]);
@@ -90,6 +91,7 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
   const page = preview(matrix, chapter);
   const marked = saved.includes(chapter.id);
   function open(i: number) {
+    setEnding(false);
     setIndex(i);
     setLeaf(null);
     setContents(false);
@@ -98,10 +100,18 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
     viewport.current?.scrollTo(0, 0);
   }
   function turn(step: number) {
+    if (ending) {
+      open(step < 0 ? chapters.length - 1 : 0);
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       setLeaf({ index, back: step < 0, offset: viewport.current?.scrollTop ?? 0 });
     }
     viewport.current?.scrollTo(0, 0);
+    if (step > 0 && index === chapters.length - 1) {
+      setEnding(true);
+      return;
+    }
     setIndex(i => (i + step + chapters.length) % chapters.length);
   }
   function chapterList(inside: boolean) {
@@ -119,10 +129,37 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
       </ol>
     );
   }
+  function finalPage() {
+    const focus = chapters.find(item => item.id === saved[0]) ?? chapters.find(item => item.id === "love") ?? chapter;
+    const topics: Record<ChapterId, string> = {
+      core: "Как первое впечатление о вас связано с тем, что даёт вам опору?",
+      task: "В каких ситуациях вам сложнее всего отстоять свой выбор?",
+      love: "Что помогает вам сближаться и в какие моменты вы отдаляетесь?",
+      money: "Какие ваши сильные стороны особенно заметны в работе?",
+      family: "Какие семейные привычки вы переносите в собственные решения?",
+      purpose: "Как связать то, что интересно вам, с тем, чем вы полезны другим?",
+      scenario: "Какой привычный выбор стоит попробовать изменить на этой неделе?",
+    };
+    return (
+      <div className={styles.spread}>
+        <div className={styles.art}>
+          <Image src={arcanumImage(arcanumByNumber(matrix.E), "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt="" unoptimized />
+          <span>{arcanumByNumber(matrix.E).name}</span>
+        </div>
+        <div className={`${styles.sheet} ${styles.ending}`}>
+          <p className="eyebrow">{saved.length ? "Из ваших закладок" : "Один из вопросов книги"} · {focus.title}</p>
+          <h3>{topics[focus.id]}</h3>
+          <p>В семи главах вы увидите, как связаны арканы вашей даты рождения. Можно начать с темы «{focus.title}», а затем проследить, как тот же мотив проявляется в других сферах жизни.</p>
+          <p>В конце — эксперимент на семь дней. Вы сможете проверить одну из идей на собственном опыте и скачать весь разбор в PDF.</p>
+          <small>{price ? "Разовая оплата · " : ""}Разбор сохранится в «Моём портрете»</small>
+        </div>
+      </div>
+    );
+  }
   function spread(chapter: ReportChapter, page = preview(matrix, chapter)) {
     return (
       <div className={styles.spread}>
-        <button type="button" className={styles.art} aria-label="Перелистнуть на следующую главу" onClick={() => turn(1)}>
+        <button type="button" className={styles.art} aria-label={chapter.id === "scenario" ? "Что входит в разбор" : "Перелистнуть на следующую главу"} onClick={() => turn(1)}>
           <Image src={arcanumImage(page.art, "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt={page.art.name} unoptimized loading="eager" />
           <span>{page.art.name}</span>
         </button>
@@ -132,7 +169,7 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
           <p className={styles.labels}>{page.labels}</p>
           <p>{page.intro}</p>
           <p>{page.body}</p>
-          <small>Нажмите на страницу, чтобы перелистнуть</small>
+          <small>{chapter.id === "scenario" ? "Нажмите, чтобы узнать, что входит в разбор" : "Нажмите на страницу, чтобы перелистнуть"}</small>
         </div>
       </div>
     );
@@ -155,7 +192,7 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
       {children}
       <p className="eyebrow">Выберите главу для знакомства</p>
       {chapterList(false)}
-      <dialog className={styles.reader} ref={dialog} onClose={() => { setContents(false); setLeaf(null); }} aria-label="Фрагменты глав Матрицы"
+      <dialog className={styles.reader} ref={dialog} onClose={() => { setContents(false); setEnding(false); setLeaf(null); }} aria-label="Фрагменты глав Матрицы"
         onKeyDown={e => {
           if (contents) return;
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); turn(e.key === "ArrowRight" ? 1 : -1); }
@@ -164,8 +201,8 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
           <button type="button" ref={tocButton} aria-expanded={contents} onClick={() => {
             setLeaf(null);
             setContents(!contents);
-          }}>{contents ? "К чтению" : "Все главы"}</button>
-          {!contents && <button type="button" aria-pressed={marked} onClick={() => setSaved(list => marked ? list.filter(id => id !== chapter.id) : [...list, chapter.id])}>{marked ? "★ В закладках" : "☆ В закладки"}</button>}
+          }}>{contents ? (ending ? "К итогу" : "К чтению") : "Все главы"}</button>
+          {!contents && !ending && <button type="button" aria-pressed={marked} onClick={() => setSaved(list => marked ? list.filter(id => id !== chapter.id) : [...list, chapter.id])}>{marked ? "★ В закладках" : "☆ В закладки"}</button>}
           <button type="button" aria-label="Закрыть книгу" onClick={() => dialog.current?.close()}>✕</button>
         </div>
         {contents ? (
@@ -175,14 +212,14 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
           </nav>
         ) : (
           <div className={styles.stage}>
-            <div ref={viewport} className={styles.viewport} key={chapter.id}
+            <div ref={viewport} className={styles.viewport} key={ending ? "end" : chapter.id}
               onTouchStart={e => { const t = e.touches[0]; start.current = t ? {x:t.clientX, y:t.clientY} : null; }}
               onTouchEnd={e => {
                 const t = e.changedTouches[0], from = start.current;
                 start.current = null;
                 if (t && from && Math.abs(t.clientX-from.x)>60 && Math.abs(t.clientY-from.y)<40) turn(t.clientX < from.x ? 1 : -1);
               }}>
-              {spread(chapter, page)}
+              {ending ? finalPage() : spread(chapter, page)}
             </div>
             {leaf && (
               <div key={leaf.index} inert className={styles.leaf} data-back={leaf.back}
@@ -197,11 +234,11 @@ export function MatrixBook({matrix, children}: {matrix: Matrix; children: ReactN
         {!contents && (
         <div className={styles.tools}>
           <button type="button" onClick={() => turn(-1)}>‹ Назад</button>
-          <span aria-live="polite">Глава {index+1} из {chapters.length}</span>
-          <button type="button" onClick={() => turn(1)}>Дальше ›</button>
+          <span aria-live="polite">{ending ? "Итог" : `Глава ${index+1} из ${chapters.length}`}</span>
+          <button type="button" onClick={() => turn(1)}>{ending ? "С начала ›" : index === chapters.length - 1 ? "Итог ›" : "Дальше ›"}</button>
         </div>
         )}
-        <a className={styles.returnLink} href="#report-offer-action" onClick={() => dialog.current?.close()}>К полному разбору</a>
+        <a className={styles.returnLink} href="#report-offer-action" onClick={() => dialog.current?.close()}>{price ? `К оформлению разбора · ${price}` : "К полному разбору"}</a>
       </dialog>
     </>
   );

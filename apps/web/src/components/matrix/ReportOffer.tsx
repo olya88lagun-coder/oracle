@@ -200,7 +200,7 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
             {purchase}
             <div className="report-offer__purchase-notes stack">{purchaseNotes}</div>
           </div>
-          <MatrixBook matrix={matrix}>{null}</MatrixBook>
+          <MatrixBook matrix={matrix} price={canSticky ? PRICE : undefined}>{null}</MatrixBook>
         </div>
       ) : (
       <>
