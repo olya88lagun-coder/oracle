@@ -26,7 +26,13 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer }: 
       </h2>
 
       <div className="matrix-result__top">
-        <MatrixDiagram matrix={matrix} selected={selected} onSelect={(point) => isKeyPoint(point) && setSelected(point)} />
+        <div className="matrix-result__visual stack">
+          <div className="matrix-result__visual-heading">
+            <p className="eyebrow">ВАША СХЕМА</p>
+            <p>Выберите одну из трёх выделенных точек, чтобы увидеть её краткую расшифровку.</p>
+          </div>
+          <MatrixDiagram matrix={matrix} selected={selected} onSelect={(point) => isKeyPoint(point) && setSelected(point)} />
+        </div>
         <div className="matrix-result__side stack">
           <MatrixFocus matrix={matrix} selected={selected} onSelect={setSelected} />
           {/* Ruling 1: a visible compact list of positions next to the diagram (A–E plus the love/money line) */}
@@ -41,6 +47,12 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer }: 
         </div>
       </div>
 
+      <section className="matrix-result__key-section stack" aria-labelledby="matrix-key-title">
+      <div className="matrix-result__section-heading">
+        <p className="eyebrow">ПЕРВОЕ ЗНАКОМСТВО С РЕЗУЛЬТАТОМ</p>
+        <h3 id="matrix-key-title">Три ключевые точки вашей матрицы</h3>
+        <p>Краткие значения основных позиций. Нажмите на иллюстрацию или название аркана, чтобы перейти к подробному разбору.</p>
+      </div>
       <ul className="matrix-keys" aria-label="Ключевые точки">
         {KEY_POINTS.map(({ point, key, label }) => {
           const arcanum = arcanumByNumber(matrix[point]);
@@ -73,6 +85,7 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer }: 
           );
         })}
       </ul>
+      </section>
 
       {/* Главный коммерческий блок — сразу после трёх бесплатных ключевых карточек, пока интерес самый горячий */}
       {offer}

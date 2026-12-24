@@ -9065,3 +9065,51 @@ main:has(> .natal-intro)::before {
 @media (max-width: 899px) {
   .arcana-hub__bottom-grid { gap: 14px; }
 }
+
+
+/* Matrix result — editorial hierarchy for diagram, selected focus and three key readings */
+.matrix-result { gap: clamp(22px, 3vw, 34px); }
+.matrix-result__top { gap: clamp(18px, 2.5vw, 28px); }
+.matrix-result__visual { min-width: 0; padding: clamp(14px, 2vw, 24px); border: 1px solid var(--accent-line); border-radius: 22px; background: radial-gradient(ellipse at 50% 40%, rgba(203,166,118,.075), transparent 58%), linear-gradient(145deg, var(--surface-2), var(--surface)); }
+.matrix-result__visual-heading { display: grid; gap: 5px; }
+.matrix-result__visual-heading p { margin: 0; }
+.matrix-result__visual-heading p:last-child { color: var(--ink-soft); font-size: 13px; line-height: 1.55; }
+.matrix-result__visual .matrix-diagram { width: 100%; }
+.matrix-result__side { gap: 14px; }
+.matrix-focus { padding: clamp(16px, 2vw, 22px); border-color: var(--accent-line); background: linear-gradient(145deg, var(--surface-2), var(--surface)); }
+.matrix-focus__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.matrix-focus__tab { min-height: 42px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-soft); font-size: 13px; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.matrix-focus__tab[aria-pressed="true"] { border-color: var(--accent); background: rgba(203,166,118,.12); color: var(--accent-hover); }
+.matrix-focus__body { gap: 10px; }
+.matrix-focus__name { display: flex; align-items: center; gap: 10px; font: 400 clamp(24px, 3vw, 32px)/1.2 var(--font-display); }
+.matrix-focus__number { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid var(--accent-line); border-radius: 50%; color: var(--accent-hover); font-size: 20px; }
+.matrix-focus__body > p:not(.eyebrow):not(.matrix-focus__name) { color: var(--ink-soft); line-height: 1.7; }
+.matrix-positions { padding: 18px 20px; }
+.matrix-positions__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.matrix-positions__list li { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.018); line-height: 1.4; }
+.matrix-result__key-section { gap: 16px; }
+.matrix-result__section-heading { display: grid; gap: 7px; max-width: 720px; }
+.matrix-result__section-heading p, .matrix-result__section-heading h3 { margin: 0; }
+.matrix-result__section-heading h3 { font: 400 clamp(28px, 3.5vw, 40px)/1.15 var(--font-display); }
+.matrix-result__section-heading p:last-child { color: var(--ink-soft); line-height: 1.65; }
+.matrix-key { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(155deg, var(--surface-2), var(--surface) 72%); transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.matrix-key.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(203,166,118,.12), 0 14px 38px rgba(0,0,0,.18); }
+.matrix-key__art { aspect-ratio: 16 / 9; }
+.matrix-key__head { align-items: center; }
+.matrix-key__head .eyebrow { color: var(--accent-hover); }
+.matrix-key > p { color: var(--ink-soft); line-height: 1.7; }
+.matrix-key .touch-link { margin-top: auto; }
+.matrix-today > .card { min-width: 0; padding: clamp(18px, 2vw, 26px); border-color: var(--line); background: linear-gradient(145deg, var(--surface-2), var(--surface)); }
+.matrix-today .arcanum-question { font: 400 clamp(20px, 2.5vw, 26px)/1.45 var(--font-display); color: var(--ink); }
+.matrix-purposes > .matrix-purpose { min-width: 0; border-color: var(--line); background: linear-gradient(145deg, var(--surface-2), var(--surface)); }
+@media (min-width: 900px) {
+ .matrix-result__top { grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); }
+}
+@media (max-width: 759px) {
+ .matrix-result__visual { padding: 12px; }
+ .matrix-positions__list { grid-template-columns: 1fr 1fr; }
+ .matrix-key__art { aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .matrix-focus__tab, .matrix-key { transition: none; }
+}
