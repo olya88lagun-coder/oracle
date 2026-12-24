@@ -89,11 +89,13 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
           )}
         </form>
       ) : (
-        <Link className="button button--lavender" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
-          Войти и начать — {PRICE}
-          <Icon name="arrow-up-right" />
-        </Link>
-        <p className="hint">После входа укажите e-mail для чека и подтвердите оплату. Вход сам по себе ничего не списывает.</p>
+        <>
+          <Link className="button button--lavender" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
+            Войти и начать — {PRICE}
+            <Icon name="arrow-up-right" />
+          </Link>
+          <p className="hint">После входа укажите e-mail для чека и подтвердите оплату. Вход сам по себе ничего не списывает.</p>
+        </>
       )}
       {!free && <p className="privacy"><span className="nowrap">{PRICE}</span> за одну новую партию. Оплата до начала игры. Вход через VK ID нужен для партии с проводником.</p>}
     </section>
