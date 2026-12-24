@@ -2,6 +2,8 @@
 
 import { MATRIX_REPORT_PRICE_KOPECKS, reportChapters, type Matrix } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
+import { MatrixBook } from "./MatrixBook";
+import bookStyles from "./MatrixBook.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -168,8 +170,33 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
     actionObserver.observe(action);
     return () => { sectionObserver.disconnect(); actionObserver.disconnect(); };
   }, [canSticky]);
+  const purchase = (
+    <div ref={actionRef} id="report-offer-action" className="stack report-offer__action">
+      <OfferAction state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
+      {/* Тот же пример, что и ниже, но у кнопки: сомневающийся видит его до решения. Текст другой, чтобы имена ссылок не совпадали */}
+      <p>
+        <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>
+      </p>
+      <p className="muted">
+        Разовая оплата за разбор одной даты. Готов за несколько минут, хранится в «Моём портрете», пока вы не удалите свои данные, и скачивается в PDF.
+      </p>
+      <p className="muted">Текст готовится автоматически с помощью ИИ на основе описаний арканов вашей матрицы.</p>
+    </div>
+  );
   return (
     <section ref={sectionRef} className="card card--accent report-offer" aria-labelledby={MATRIX_REPORT_TITLE_ID}>
+      {!compat ? (
+        <div className={`stack ${bookStyles.main}`}>
+          <h2 ref={ref} id={MATRIX_REPORT_TITLE_ID} className="report-offer__title" tabIndex={-1}>
+            Разбор всей матрицы — <span className="nowrap">{PRICE}</span>
+          </h2>
+          <MatrixBook matrix={matrix}>
+            <p className="lead">Семь глав по вашей дате рождения. Узнайте, как связаны ваши арканы в отношениях, работе и семье. В конце — вопрос для себя и эксперимент на неделю.</p>
+            {purchase}
+          </MatrixBook>
+        </div>
+      ) : (
+      <>
       <div className="stack report-offer__main">
         <p className="eyebrow">{compat ? `Разбор вашей матрицы · по дате ${compat.dateLabel}` : "Разбор всей матрицы"}</p>
         <h2 ref={ref} id={MATRIX_REPORT_TITLE_ID} className="report-offer__title" tabIndex={-1}>
@@ -180,17 +207,7 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
             ? "Личный разбор по вашей дате рождения. Внутри семь глав вашей матрицы и эксперимент на 7 дней. Отдельный платный разбор пары здесь не предлагается."
             : "Получите семь глав по вашей матрице: о личности и центре, задаче, отношениях, деньгах и деле, роде, предназначениях и вашем сценарии. В итоговой главе есть эксперимент на 7 дней и вопрос для себя."}
         </p>
-        <div ref={actionRef} id="report-offer-action" className="stack report-offer__action">
-          <OfferAction state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
-          {/* Тот же пример, что и ниже, но у кнопки: сомневающийся видит его до решения. Текст другой, чтобы имена ссылок не совпадали */}
-          <p>
-            <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>
-          </p>
-          <p className="muted">
-            Разовая оплата за разбор одной даты. Готов за несколько минут, хранится в «Моём портрете», пока вы не удалите свои данные, и скачивается в PDF.
-          </p>
-          <p className="muted">Текст готовится автоматически с помощью ИИ на основе описаний арканов вашей матрицы.</p>
-        </div>
+        {purchase}
         <ChapterList matrix={matrix} topic={topic} />
       </div>
       <div className="stack report-offer__side">
@@ -243,6 +260,8 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
           <Link className="text-link" href="/matrica-sudby/primer">Посмотреть полный пример и PDF</Link>
         </div>
       </div>
+      </>
+      )}
       {/* Другое имя, чтобы не дублировать «Купить разбор — …» / «Войти и купить разбор — …»: настоящая кнопка и форма остаются в блоке выше */}
       {showSticky && (
         <div className="report-offer__sticky">
