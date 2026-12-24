@@ -13,6 +13,7 @@ import { ExpandAll } from "@/components/detail/ExpandAll";
 import { ImageZoom } from "@/components/detail/ImageZoom";
 import { ARCANA_HUB_PATH, arcanumFromParam, arcanumImage, arcanumJsonLd, arcanumParam, arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { BLOG_PATH } from "@/lib/blog";
+import { compatArcanumPath } from "@/lib/compat";
 import { breadcrumbJsonLd, jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { ARCANA_EDITORIAL_UPDATED, arcanumEditorial, firstCompleteSentence } from "../arcana-seo";
@@ -186,6 +187,7 @@ export default async function ArcanumPage({ params }: Params) {
                   </Link>
                 </li>
               ))}
+              <li><Link href={compatArcanumPath(arcanum)} prefetch={false}><span>{arcanum.number} аркан в совместимости пары</span><span aria-hidden="true">›</span></Link></li>
             </ul>
           </nav>
         </div>
