@@ -7,6 +7,13 @@ describe("the shipped Lila texts", () => {
     expect(checkLilaCells(LILA_CELLS)).toEqual([]);
   });
 
+  test("keeps search-focused explanations substantial on four queried cells", () => {
+    for (const number of [4, 6, 8, 68]) {
+      const words = lilaCellByNumber(number).about.trim().split(/\s+/);
+      expect(words.length, `cell ${number}`).toBeGreaterThanOrEqual(55);
+    }
+  });
+
   test("explains that the arrow from cell 20 arrives at cell 32", () => {
     expect(lilaCellByNumber(32).about).toContain("На клетку 32 приходит стрела с клетки 20");
   });
