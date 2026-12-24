@@ -2,7 +2,7 @@ import { findStopPhrases } from "@oracle/content";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { HowToPlayLila } from "@/components/blog/HowToPlayLila";
+import { HowToPlayLila, LILA_RULES_FAQ, lilaRulesFaqJsonLd } from "@/components/blog/HowToPlayLila";
 import { LilaIntention } from "@/components/blog/LilaIntention";
 import { LilaSnakesArrows } from "@/components/blog/LilaSnakesArrows";
 import { WhatIsMatrix } from "@/components/blog/WhatIsMatrix";
@@ -58,6 +58,16 @@ describe("article texts", () => {
     expect(html.match(/<tr>/g)?.length).toBe(22);
     expect(html).toContain("/lila/kletki/12-zavist");
     expect(html).toContain("/lila/kletki/68-kosmicheskoe-soznanie");
+  });
+});
+
+describe("Lila rules FAQ", () => {
+  test("shows useful rule answers and publishes exactly the same FAQ questions", () => {
+    const html = renderToStaticMarkup(createElement(HowToPlayLila));
+    for (const item of LILA_RULES_FAQ) expect(html).toContain(item.question);
+    const entities = (lilaRulesFaqJsonLd().mainEntity as { name: string }[]).map((entity) => entity.name);
+    expect(entities).toEqual(LILA_RULES_FAQ.map((item) => item.question));
+    expect(entities).toHaveLength(5);
   });
 });
 

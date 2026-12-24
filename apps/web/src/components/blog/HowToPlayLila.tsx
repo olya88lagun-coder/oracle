@@ -5,6 +5,26 @@ import { blogPath, blogPostBySlug } from "@/lib/blog";
 const intentionPost = blogPostBySlug("kak-sformulirovat-namerenie-dlya-lily")!;
 const snakesPost = blogPostBySlug("zmei-i-strely-lily")!;
 
+export const LILA_RULES_FAQ = [
+  { question: "Как начать играть в Лилу?", answer: "Сформулируйте один личный вопрос и бросайте кубик. Чтобы войти на поле нашей версии игры, нужно выбросить шестёрку: фишка встанет на клетку 1 «Рождение»." },
+  { question: "Что происходит, если до входа выпала не шестёрка?", answer: "Фишка остаётся на позиции 0, клетка не открывается. Вход в нашей версии поля происходит только после шестёрки." },
+  { question: "Что делают змеи и стрелы в Лиле?", answer: "Если ход приводит на клетку, с которой начинается змея или стрела, фишка сразу переходит на конечную клетку этого перехода. На поле нашей версии десять змей и десять стрел." },
+  { question: "Как попасть на клетку 68 и когда заканчивается игра?", answer: "Клетка 68 — цель поля. На неё можно прийти точным броском или по стреле с клетки 54. Также партию можно завершить начиная с десятого хода, если вы решили, что пройденного пути достаточно; всего допускается не более 120 ходов." },
+  { question: "Сохраняется ли партия в Лиле?", answer: "Партия после входа через VK ID сохраняется в «Моём портрете». Гостевая партия хранится только в браузере на устройстве, где вы играете." },
+] as const;
+
+export function lilaRulesFaqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: LILA_RULES_FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
 export function HowToPlayLila() {
   return (
     <>
@@ -99,6 +119,15 @@ export function HowToPlayLila() {
         </li>
       </ul>
       <p>Лила — инструмент самопознания, а не предсказание. Мы не обещаем, что игра «скажет, что будет».</p>
+      <h2>Частые вопросы о правилах Лилы</h2>
+      <dl className="lila-rules-faq">
+        {LILA_RULES_FAQ.map((item) => (
+          <div key={item.question}>
+            <dt><strong>{item.question}</strong></dt>
+            <dd>{item.answer}</dd>
+          </div>
+        ))}
+      </dl>
       <p>Перед партией можно <Link href={`${LILA_PATH}#field`}>посмотреть поле Лилы и все 72 клетки</Link> или попробовать первый бросок без сохранения.</p>
       <p>
         <Link className="button button--lavender" href={LILA_GAME_PATH}>
