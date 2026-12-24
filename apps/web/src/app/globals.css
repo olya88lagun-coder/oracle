@@ -9048,3 +9048,20 @@ main:has(> .natal-intro)::before {
 @media (prefers-reduced-motion: reduce) {
   .matrix-form .input, .matrix-form .button { transition: none; }
 }
+
+
+/* Arcana hub lower content: reading guide and FAQ share one desktop row */
+.arcana-hub__bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 20px; }
+.arcana-hub__bottom-grid > .arcana-hub__how,
+.arcana-hub__bottom-grid > .arcana-hub__faq { width: 100%; max-width: none; min-width: 0; margin-top: 0; align-content: start; }
+.arcana-hub__bottom-grid > .arcana-hub__how { padding: clamp(20px, 2vw, 28px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.arcana-hub__bottom-grid > .arcana-hub__faq { padding: clamp(20px, 2vw, 28px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.arcana-hub__bottom-grid .matrix-faq__list { display: grid; gap: 8px; }
+.arcana-hub__bottom-grid .matrix-faq__list details { min-width: 0; }
+.arcana-hub__bottom-grid .arcana-hub__how p { line-height: 1.65; }
+@media (min-width: 900px) {
+  .arcana-hub__bottom-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 899px) {
+  .arcana-hub__bottom-grid { gap: 14px; }
+}
