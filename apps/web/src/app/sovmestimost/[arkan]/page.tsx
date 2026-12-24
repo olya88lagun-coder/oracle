@@ -10,11 +10,13 @@ import { DetailPager } from "@/components/detail/DetailPager";
 import { DetailToc } from "@/components/detail/DetailToc";
 import { ExpandAll } from "@/components/detail/ExpandAll";
 import { ImageZoom } from "@/components/detail/ImageZoom";
-import { arcanumFromParam, arcanumImage, arcanumParam, arcanumPath, shortDescription } from "@/lib/arcana-paths";
+import { arcanumFromParam, arcanumImage, arcanumParam, arcanumPath } from "@/lib/arcana-paths";
 import { BLOG_PATH } from "@/lib/blog";
 import { COMPAT_PATH, compatArcanumPath } from "@/lib/compat";
 import { breadcrumbJsonLd, jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { COMPAT_ARCANA_EDITORIAL_UPDATED, compatArcanaEditorial } from "../compat-arcana-seo";
+import "./compat-arcana-editorial.css";
 
 type Params = { params: Promise<{ arkan: string }> };
 
@@ -27,9 +29,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const arcanum = arcanumFromParam((await params).arkan);
   if (!arcanum) return {};
+  const { title, description } = compatArcanaEditorial(arcanum);
   return publicMetadata({
-    title: `${arcanum.number} аркан в совместимости: ${arcanum.name} в паре — значение`,
-    description: shortDescription(compatUnionByNumber(arcanum.number).essence),
+    title,
+    description,
     path: compatArcanumPath(arcanum),
     image: { url: arcanumImage(arcanum), alt: `Аркан ${arcanum.number} «${arcanum.name}»` },
   });
@@ -40,8 +43,8 @@ const neighbour = (number: number) => arcanumByNumber(((number - 1 + ARCANA.leng
 type SectionKey = "gives" | "attention" | "more" | "question";
 const SECTIONS: readonly SectionKey[] = ["gives", "attention", "more", "question"];
 const TITLES: Readonly<Record<SectionKey, string>> = {
-  gives: "Что даёт союзу",
-  attention: "Где стоит присмотреться",
+  gives: "В плюсе: что даёт союзу",
+  attention: "В минусе: где стоит присмотреться",
   more: "В повседневной жизни пары",
   question: "Вопрос для двоих",
 };
@@ -53,11 +56,12 @@ function SectionBody({ union, sectionKey }: { union: CompatUnion; sectionKey: Se
   return <p>{union[sectionKey]}</p>;
 }
 
-const pageJsonLd = (arcanum: Arcanum, union: CompatUnion) => ({
+const pageJsonLd = (arcanum: Arcanum, description: string) => ({
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: `Аркан ${arcanum.number} «${arcanum.name}» в совместимости`,
-  description: shortDescription(union.essence),
+  headline: `${arcanum.number} аркан в совместимости — ${arcanum.name}`,
+  description,
+  dateModified: COMPAT_ARCANA_EDITORIAL_UPDATED,
   inLanguage: "ru",
   mainEntityOfPage: `${SITE_URL}${compatArcanumPath(arcanum)}`,
   image: `${SITE_URL}${arcanumImage(arcanum)}`,
@@ -69,26 +73,52 @@ export default async function CompatArcanumPage({ params }: Params) {
   const union = compatUnionByNumber(arcanum.number);
   const previous = neighbour(arcanum.number - 1);
   const next = neighbour(arcanum.number + 1);
-  const toc = SECTIONS.map((key) => ({ id: sectionId(key), title: TITLES[key] }));
+  const editorial = compatArcanaEditorial(arcanum);
+  const faq = editorial.faq;
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })),
+  };
+  const toc = [...SECTIONS.map((key) => ({ id: sectionId(key), title: TITLES[key] })),
+    { id: "compat-pair-how", title: "Как получается аркан пары" },
+    { id: "compat-arcana-faq", title: "Частые вопросы" },
+  ];
   const crumbs = breadcrumbJsonLd([
     { name: "Совместимость", path: COMPAT_PATH },
     { name: `Аркан ${arcanum.number} в совместимости`, path: compatArcanumPath(arcanum) },
   ]);
 
   return (
-    <main className="detail-page arcanum-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(arcanum, union)) }} />
+    <main className="detail-page arcanum-page arcanum-editorial compat-arcana-editorial">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(arcanum, editorial.description)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }} />
       <nav aria-label="Навигация" className="detail-crumbs">
         <Link className="touch-link" href={COMPAT_PATH}>
           Совместимость
-        </Link>{" "}
-        › Аркан {arcanum.number}
+        </Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Аркан {arcanum.number}</span>
       </nav>
 
       <div className="detail-grid">
+        <header className="detail-head arcanum-intro">
+          <h1 className={`display detail-title${arcanum.name.length > 14 ? " detail-title--long" : ""}`}>
+            {arcanum.number} аркан в совместимости — {arcanum.name}
+          </h1>
+          <p className="detail-note arcanum-lead">{editorial.summary}</p>
+          <div className="detail-actions">
+            <Link className="button button--lavender" href={COMPAT_PATH}>
+              Рассчитать аркан своей пары
+            </Link>
+            <a className="matrix-link" href="#arcana-index">
+              Все арканы пары
+            </a>
+          </div>
+        </header>
         <aside className="detail-side">
-          <figure className="detail-media">
+          <figure className="detail-media arcanum-artwork">
             <ImageZoom src={arcanumImage(arcanum, "card")} fullSrc={arcanumImage(arcanum)} alt={`Аркан ${arcanum.number} «${arcanum.name}»`} width={440} height={440} priority />
             <figcaption>
               Аркан пары {arcanum.number} · {arcanum.name}
@@ -98,20 +128,7 @@ export default async function CompatArcanumPage({ params }: Params) {
         </aside>
 
         <div className="detail-main">
-          <header className="detail-head stack">
-            <h1 className={`display detail-title${arcanum.name.length > 14 ? " detail-title--long" : ""}`}>
-              {arcanum.name} <span>в совместимости</span>
-            </h1>
-            <p className="lead">{union.essence}</p>
-            <div className="detail-actions">
-              <Link className="button button--lavender" href={COMPAT_PATH}>
-                Рассчитать аркан своей пары
-              </Link>
-              <a className="matrix-link" href="#arcana-index">
-                Все арканы пары
-              </a>
-            </div>
-          </header>
+          <p className="lead compat-detail-essence">{union.essence}</p>
 
           <ExpandAll selector="details.arcanum-section" />
           <div className="detail-sections">
@@ -129,18 +146,28 @@ export default async function CompatArcanumPage({ params }: Params) {
               сумма больше 22, её цифры складываются ещё раз. Например, центры 8 и 15 дают 23, а 2 + 3 = 5: аркан такой пары — пятый. Если у вашей
               пары получился аркан {arcanum.number}, общая тема союза — та, что описана на этой странице.
             </p>
-            <p>
-              Подробно расчёт разобран в статье{" "}
-              <Link href={`${BLOG_PATH}/kak-schitaetsya-matritsa-sovmestimosti`}>о том, как считается матрица совместимости</Link>, а как читать
-              остальные блоки результата — в статье <Link href={`${BLOG_PATH}/matritsa-sovmestimosti-rasshifrovka`}>о расшифровке совместимости</Link>.
-              Значение этого аркана для одного человека — личность, центр, отношения, деньги — на странице{" "}
-              <Link href={arcanumPath(arcanum)}>
-                аркана {arcanum.number} «{arcanum.name}» в матрице судьбы
-              </Link>
-              .
-            </p>
             <p className="muted">Аркан пары — тема для разговора, а не оценка отношений и не предсказание того, как сложится союз.</p>
           </section>
+
+          <section className="stack detail-faq" aria-labelledby="compat-arcana-faq">
+            <h2 id="compat-arcana-faq">Частые вопросы о {arcanum.number} аркане в совместимости</h2>
+            {faq.map((item) => (
+              <div key={item.question} className="stack">
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
+              </div>
+            ))}
+          </section>
+
+          <nav className="arcanum-reading-links" aria-labelledby="compat-reading-title">
+            <h2 id="compat-reading-title">Как читать матрицу совместимости</h2>
+            <ul>
+              <li><Link href={`${BLOG_PATH}/kak-schitaetsya-matritsa-sovmestimosti`} prefetch={false}><span>Как считается матрица совместимости</span><span aria-hidden="true">›</span></Link></li>
+              <li><Link href={`${BLOG_PATH}/matritsa-sovmestimosti-rasshifrovka`} prefetch={false}><span>Как читать расшифровку результата</span><span aria-hidden="true">›</span></Link></li>
+              <li><Link href={arcanumPath(arcanum)} prefetch={false}><span>{arcanum.number} аркан в личной матрице судьбы</span><span aria-hidden="true">›</span></Link></li>
+              <li><Link href={COMPAT_PATH} prefetch={false}><span>Рассчитать совместимость по дате рождения</span><span aria-hidden="true">›</span></Link></li>
+            </ul>
+          </nav>
         </div>
       </div>
 
