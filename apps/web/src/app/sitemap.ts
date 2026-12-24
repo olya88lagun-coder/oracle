@@ -2,7 +2,7 @@ import { ARCANA } from "@oracle/content";
 import type { MetadataRoute } from "next";
 import { arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { BLOG_PATH, BLOG_POSTS, blogPath } from "@/lib/blog";
-import { COMPAT_PATH } from "@/lib/compat";
+import { COMPAT_PATH, compatArcanumPath } from "@/lib/compat";
 import { DOCUMENT_PATHS, NOINDEX_DOCUMENT_PATHS } from "@/lib/legal";
 import { THREAD_PATH } from "@/lib/life-thread";
 import { LILA_PATH } from "@/lib/lila-paths";
@@ -16,6 +16,7 @@ import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { TARO_DAY_PATH, TARO_PATH, taroCardPathsForSitemap } from "@/lib/taro-paths";
 import { ARCANA_EDITORIAL_UPDATED } from "./matrica-sudby/arcana-seo";
+import { COMPAT_ARCANA_EDITORIAL_UPDATED } from "./sovmestimost/compat-arcana-seo";
 
 // Приоритет — подсказка, а не команда (Google его не учитывает, Яндекс учитывает как намёк), но разведём виды страниц:
 // входы в практики выше, справочные и юридические страницы ниже, остальные (значения арканов, карт, клеток, знаков) — посередине
@@ -42,7 +43,10 @@ const priorityOf = (path: string): number => {
 // lastmod только там, где есть настоящая дата: статьи и публичные страницы арканов после редакторской правки.
 // Не используем время сборки: неизменившиеся страницы не должны сигнализировать обновление.
 const PUBLISHED = new Map(BLOG_POSTS.map((post) => [blogPath(post), new Date(post.updated ?? post.published)]));
-for (const arcanum of ARCANA) PUBLISHED.set(arcanumPath(arcanum), new Date(ARCANA_EDITORIAL_UPDATED));
+for (const arcanum of ARCANA) {
+  PUBLISHED.set(arcanumPath(arcanum), new Date(ARCANA_EDITORIAL_UPDATED));
+  PUBLISHED.set(compatArcanumPath(arcanum), new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
+}
 
 const noindexLegal = new Set<string>(NOINDEX_DOCUMENT_PATHS);
 const tarotCardPrefix = `${TARO_PATH}/karty/`;
