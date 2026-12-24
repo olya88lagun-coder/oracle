@@ -114,6 +114,13 @@ export function NatalReportOffer({ state, chart, input, choice, free = false }: 
         {OFFER_TITLE} — <span className="nowrap">{PRICE}</span>
       </h3>
       <p className="lead">{OFFER_LEAD}</p>
+      {state.kind !== "no_time" && (
+        <p>
+          <Link className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
+            {OFFER_EXAMPLE_LINK}
+          </Link>
+        </p>
+      )}
       {state.kind === "no_time" && <p className="natal-offer__note">{OFFER_NO_TIME}</p>}
       {state.kind === "guest" && (
         <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH)} onClick={() => { reachGoal("natal_offer_click", paidParams("natal")); reachGoal("vk_login_start", paidParams("natal")); rememberPaidLogin("natal"); }}>
@@ -154,13 +161,6 @@ export function NatalReportOffer({ state, chart, input, choice, free = false }: 
             </li>
           ))}
         </ol>
-      )}
-      {state.kind !== "no_time" && (
-        <p>
-          <Link className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
-            {OFFER_EXAMPLE_LINK}
-          </Link>
-        </p>
       )}
     </section>
   );

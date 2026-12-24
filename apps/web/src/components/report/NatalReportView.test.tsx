@@ -57,6 +57,9 @@ describe("NatalReportView as a demo", () => {
   test("still shows the chapters, the scenario and the disclaimer", () => {
     expect(demo).toContain("Второй абзац ядра.");
     expect(demo).toContain("Эксперимент-текст.");
+    expect(demo).toContain('href="/natalnaya-karta/primer/pdf"');
+    expect(demo).toContain("Закладка · Ядро");
+    expect(demo).toContain("Мои семь дней");
     expect(demo).toContain(DISCLAIMER);
   });
 });
