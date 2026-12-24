@@ -86,7 +86,7 @@ export function ArcanaHubGrid() {
 
 export function ArcanaHubGuide() {
   return (
-    <>
+    <div className="arcana-hub__bottom-grid">
       <section className="arcana-hub__how" aria-labelledby="hub-how">
         <h2 id="hub-how">Как читать значение аркана</h2>
         <p>
@@ -116,6 +116,6 @@ export function ArcanaHubGuide() {
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }
