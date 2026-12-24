@@ -9,7 +9,7 @@ describe("the shipped Lila texts", () => {
 
   test("keeps search-focused explanations substantial on four queried cells", () => {
     for (const number of [4, 6, 8, 68]) {
-      const words = lilaCellByNumber(number).about.trim().split(/\\s+/);
+      const words = lilaCellByNumber(number).about.trim().split(/\s+/);
       expect(words.length, `cell ${number}`).toBeGreaterThanOrEqual(55);
     }
   });
