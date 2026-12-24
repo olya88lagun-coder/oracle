@@ -11,6 +11,8 @@ describe("/matrica-sudby/[arkan]", () => {
     for (const arcanum of ARCANA) {
       const description = String((await generateMetadata(params(arcanumParam(arcanum)))).description);
       expect(description, arcanum.slug).toMatch(new RegExp(`^Число ${arcanum.number} в матрице судьбы — аркан `));
+      const title = String((await generateMetadata(params(arcanumParam(arcanum)))).title);
+      expect(title, arcanum.slug).toContain(`${arcanum.number} аркан в матрице судьбы: значение ${arcanum.name}`);
       expect(description.length, arcanum.slug).toBeLessThanOrEqual(160);
     }
   });
@@ -18,6 +20,7 @@ describe("/matrica-sudby/[arkan]", () => {
   test("the page answers «what does number N mean» and publishes the same questions as FAQPage", async () => {
     const html = renderToStaticMarkup(await Page(params("arkan-6-vlyublennye")));
     expect(html).toContain("Число 6 в матрице судьбы — это аркан Влюблённые");
+    expect(html).toContain("6 аркан — Влюблённые: значение в матрице судьбы");
     const questions = [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
     expect(questions).toEqual(["Что значит число 6 в матрице судьбы?", "Что значит 6 в личности?", "Что значит 6 в центре матрицы?"]);
     const faq = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((match) => match[1]!).find((json) => json.includes("FAQPage"))!);
