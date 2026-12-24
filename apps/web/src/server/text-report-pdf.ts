@@ -43,7 +43,7 @@ export type TextReportInput = {
 };
 
 // pdfkit при cover масштабирует картинку, но не обрезает: лишнее убирает область отсечения
-function drawCroppedImage(doc: Doc, path: string, x: number, y: number, width: number, height: number): void {
+export function drawCroppedImage(doc: Doc, path: string, x: number, y: number, width: number, height: number): void {
   doc.save();
   doc.rect(x, y, width, height).clip();
   doc.image(path, x, y, { cover: [width, height], align: "center", valign: "center" });
@@ -56,7 +56,7 @@ export function drawFramedImage(doc: Doc, path: string, x: number, y: number, si
   doc.rect(x, y, size, size).lineWidth(0.8).stroke(COLORS.gold);
 }
 
-function drawCover(doc: Doc, input: TextReportInput) {
+export function drawCover(doc: Doc, input: TextReportInput) {
   const width = PAGE.width - 2 * 80;
   doc.rect(0, 0, PAGE.width, PAGE.height).fill(COLORS.coverBg);
   if (input.coverImage) {

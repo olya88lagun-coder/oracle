@@ -21,6 +21,7 @@ describe("natal report PDF", () => {
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
     // Обложка (картинка + три гравюры), по гравюре на каждую точку глав и вставка сценария
     expect(images(pdf)).toBeGreaterThanOrEqual(8);
+    expect(pdf.toString("latin1").match(/\/Subtype \/Link\b/g)).toHaveLength(11);
   });
 
   test("still builds without the chart (birth data erased)", async () => {

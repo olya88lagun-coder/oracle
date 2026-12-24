@@ -4,16 +4,19 @@ import type { StoredNatalChapter } from "@oracle/db";
 import type { NatalReportChart } from "@/components/report/NatalReportView";
 import { formatBirthMeta, REPORT_PAGE_LEAD, REPORT_PAGE_TITLE } from "@/lib/natal-copy";
 import { pointLabel } from "@/lib/natal-report-offer";
+import { SCENARIO_FIELDS, SCENARIO_TITLES } from "@oracle/core";
+import { natalQuestions } from "@/lib/natal-questions";
+import { drawField, drawJournal, label, rule } from "./pdf-journal";
 import { formatIsoDate } from "@/lib/report-offer";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { drawNatalWheel, WHEEL_PALETTE } from "./pdf-natal-wheel";
-import { PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, PDF_PAGE as PAGE, type PdfDoc as Doc } from "./pdf-common";
-import { buildTextReportPdf, drawFramedImage, type GalleryImage, type TextReportChapter } from "./text-report-pdf";
+import { createPdfDoc, drawFooters, ensureSpace, newPage, paintPagesLight, registerPdfFonts, PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, PDF_PAGE as PAGE, type PdfDoc as Doc } from "./pdf-common";
+import { drawCover, drawCroppedImage, drawFramedImage, type GalleryImage } from "./text-report-pdf";
 
 const COVER_GRAVURE = 118;
 const COVER_GRAVURE_GAP = 22;
-const PANEL_TOP = 128;
+
 const LEGEND = "Знаки зодиака идут по внешнему кольцу, цифры внутри — дома. Зелёные хорды — трины, лавандовые — квадраты и оппозиции, пунктир — секстили.";
 
 const natalImage = (assetsDir: string, name: string): string => path.join(/*turbopackIgnore: true*/ assetsDir, "natal", `${name}.jpg`);
@@ -37,17 +40,14 @@ function outlinesOf(chart: NatalReportChart["chart"] | undefined): Map<string, N
 
 // Три главные гравюры карты (Солнце, Луна, асцендент) на обложке
 function drawBigThree(doc: Doc, assetsDir: string, outline: NatalChapterOutline | undefined) {
-  const items = (outline?.points ?? []).flatMap((point) => {
-    const file = natalImage(assetsDir, natalPageSlug(point.body, point.sign));
-    return existsSync(file) ? [{ file, caption: pointLabel(point) }] : [];
-  });
+  const items = galleryOf(assetsDir, outline);
   if (items.length === 0) return;
   const total = items.length * COVER_GRAVURE + (items.length - 1) * COVER_GRAVURE_GAP;
   const left = (PAGE.width - total) / 2;
   const top = 566;
   for (const [index, item] of items.entries()) {
     const x = left + index * (COVER_GRAVURE + COVER_GRAVURE_GAP);
-    drawFramedImage(doc, item.file, x, top, COVER_GRAVURE);
+    drawFramedImage(doc, item.path, x, top, COVER_GRAVURE);
     doc.font("bodyBold").fontSize(9).fillColor(COLORS.coverInk).text(item.caption, x - 6, top + COVER_GRAVURE + 10, { width: COVER_GRAVURE + 12, align: "center", lineGap: 1 });
   }
 }
@@ -56,35 +56,118 @@ function drawBigThree(doc: Doc, assetsDir: string, outline: NatalChapterOutline 
 function drawWheelPage(doc: Doc, chartData: NatalReportChart) {
   doc.font("display").fontSize(26).fillColor(COLORS.ink).text("Ваша карта", MARGIN.left, MARGIN.top);
   doc.font("body").fontSize(10.5).fillColor(COLORS.muted).text(formatBirthMeta(chartData.birth), MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH });
-  doc.rect(MARGIN.left, PANEL_TOP, CONTENT_WIDTH, CONTENT_WIDTH).fill(WHEEL_PALETTE.panel);
+  const panelTop = Math.max(128, doc.y + 16);
+  doc.rect(MARGIN.left, panelTop, CONTENT_WIDTH, CONTENT_WIDTH).fill(WHEEL_PALETTE.panel);
   const padding = 14;
-  drawNatalWheel(doc, chartData.chart, MARGIN.left + padding, PANEL_TOP + padding, CONTENT_WIDTH - 2 * padding);
-  doc.font("body").fontSize(9.5).fillColor(COLORS.muted).text(LEGEND, MARGIN.left, PANEL_TOP + CONTENT_WIDTH + 16, { width: CONTENT_WIDTH, lineGap: 2.5 });
+  drawNatalWheel(doc, chartData.chart, MARGIN.left + padding, panelTop + padding, CONTENT_WIDTH - 2 * padding);
+  doc.font("body").fontSize(9.5).fillColor(COLORS.muted).text(LEGEND, MARGIN.left, panelTop + CONTENT_WIDTH + 16, { width: CONTENT_WIDTH, lineGap: 2.5 });
 }
 
-export type NatalPdfInput = { chapters: readonly StoredNatalChapter[]; date: string; placeName: string | null; chartData: NatalReportChart | null; assetsDir: string };
+export type NatalPdfInput = { demo?: boolean; chapters: readonly StoredNatalChapter[]; date: string; placeName: string | null; chartData: NatalReportChart | null; assetsDir: string };
 
-export function buildNatalReportPdf({ chapters, date, placeName, chartData, assetsDir }: NatalPdfInput): Promise<Buffer> {
-  const outlines = outlinesOf(chartData?.chart);
-  const ordered = NATAL_CHAPTER_IDS.flatMap((id) => chapters.filter((chapter) => chapter.id === id));
-  const content: TextReportChapter[] = ordered.map((chapter) => {
-    const outline = outlines.get(chapter.id);
-    return {
-      title: NATAL_CHAPTER_TITLES[chapter.id],
-      gallery: galleryOf(assetsDir, outline),
-      banner: chapter.id === "scenario" ? natalImage(assetsDir, "scenario") : undefined,
-      blocks: [{ paragraphs: chapter.paragraphs ?? [] }],
-      scenario: chapter.scenario,
-    };
+const left = MARGIN.left;
+const right = PAGE.width - MARGIN.right;
+const ink = "#251A30";
+type Entry = { title: string; subtitle: string; key: string; page: number };
+
+function contents(doc: Doc, entries: Entry[]) {
+  doc.switchToPage(1);
+  doc.font("display").fontSize(30).fillColor(ink).text("Оглавление", left, 42);
+  doc.font("body").fontSize(11).fillColor(COLORS.muted).text("Выберите главу, чтобы перейти к ней.", left, 96);
+  entries.forEach(({ key, title, subtitle, page }, i) => {
+    const y = 128 + i * 58;
+    rule(doc, y);
+    doc.font("bodyBold").fontSize(13).fillColor(ink).text(title, left, y + 7);
+    doc.font("body").fontSize(10).fillColor(COLORS.muted).text(subtitle, left, y + 29, { width: CONTENT_WIDTH - 36 });
+    doc.font("display").fontSize(16).fillColor(ink).text(String(page), right - 32, y + 14, { width: 32, align: "right" });
+    doc.goTo(left, y, CONTENT_WIDTH, 58, key);
   });
-  return buildTextReportPdf({
-    title: REPORT_PAGE_TITLE,
-    eyebrow: `${REPORT_PAGE_TITLE} · по дате ${formatIsoDate(date)}${placeName ? `, ${placeName}` : ""}`,
-    lead: REPORT_PAGE_LEAD,
-    chapters: content,
-    assetsDir,
-    coverImage: natalImage(assetsDir, "hero"),
-    coverExtra: chartData ? (doc) => drawBigThree(doc, assetsDir, outlines.get("core")) : undefined,
-    intro: chartData ? (doc) => drawWheelPage(doc, chartData) : undefined,
+}
+
+function chapterPage(doc: Doc, chapter: StoredNatalChapter, index: number, gallery: GalleryImage[], assetsDir: string) {
+  label(doc, "ГЛАВА  " + String(index + 1).padStart(2, "0"), left, MARGIN.top);
+  doc.font("display").fontSize(27).fillColor(ink).text(NATAL_CHAPTER_TITLES[chapter.id], left, doc.y + 5);
+  doc.font("body").fontSize(12).fillColor(COLORS.muted).text(natalQuestions[chapter.id], left, doc.y + 8, { width: CONTENT_WIDTH, lineGap: 2 });
+  const y = doc.y + 16;
+  if (gallery.length) {
+    const width = CONTENT_WIDTH / gallery.length;
+    gallery.forEach((item, i) => {
+      const x = left + i * width;
+      drawFramedImage(doc, item.path, x + (width - 92) / 2, y, 92);
+      doc.font("bodyBold").fontSize(9).fillColor(COLORS.muted).text(item.caption, x, y + 99, { width, align: "center" });
+    });
+    doc.y = y + 135;
+  } else if (chapter.id === "scenario") {
+    drawCroppedImage(doc, natalImage(assetsDir, "scenario"), left, y, CONTENT_WIDTH, 112);
+    doc.y = y + 132;
+  } else {
+    rule(doc, y);
+    doc.y = y + 16;
+  }
+
+  const paragraphs = chapter.paragraphs ?? [];
+  const options = { width: CONTENT_WIDTH, lineGap: paragraphs.length > 5 ? 2 : 3 };
+  const size = [12, 11.5, 11].find((value) => {
+    doc.font("body").fontSize(value);
+    return paragraphs.reduce((h, p) => h + doc.heightOfString(p, options) + 10, -10) <= PAGE.height - MARGIN.bottom - doc.y;
+  }) ?? 12;
+  for (const paragraph of paragraphs) {
+    doc.font("body").fontSize(size);
+    const height = doc.heightOfString(paragraph, options);
+    ensureSpace(doc, height <= 210 ? height : 70);
+    doc.fillColor(ink).text(paragraph, left, doc.y, options);
+    doc.y += 10;
+  }
+  if (chapter.scenario) {
+    for (const field of SCENARIO_FIELDS) {
+      if (field === "experiment" || field === "question") continue;
+      drawField(doc, SCENARIO_TITLES[field], chapter.scenario[field] ?? "", field === "turningPoint");
+    }
+  }
+}
+
+export function buildNatalReportPdf({ chapters, date, placeName, chartData, assetsDir, demo }: NatalPdfInput): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const outlines = outlinesOf(chartData?.chart);
+    const byId = new Map(chapters.map((chapter) => [chapter.id, chapter]));
+    const eyebrow = (demo ? "Пример · " : "Твой оракул · ") + formatIsoDate(date);
+    const doc = createPdfDoc({ Title: REPORT_PAGE_TITLE, Subject: placeName ? eyebrow + ", " + placeName : eyebrow });
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+    registerPdfFonts(doc, assetsDir);
+    drawCover(doc, {
+      title: "Натальная карта", eyebrow, assetsDir, chapters: [],
+      lead: demo ? "Пример на вымышленных данных, подготовленный с помощью ИИ. Девять глав и дневник на неделю." : REPORT_PAGE_LEAD,
+      coverImage: natalImage(assetsDir, "hero"),
+      coverExtra: chartData ? (page) => drawBigThree(page, assetsDir, outlines.get("core")) : undefined,
+    });
+    paintPagesLight(doc);
+    newPage(doc);
+    doc.outline.addItem("Оглавление");
+    const entries: Entry[] = [];
+    function begin(key: string, title: string, subtitle: string) {
+      newPage(doc);
+      doc.addNamedDestination(key, "Fit");
+      doc.outline.addItem(title);
+      entries.push({ key, title, subtitle, page: doc.bufferedPageRange().count });
+    }
+    if (chartData) {
+      begin("wheel", "Ваша карта", "Планеты, знаки и дома");
+      drawWheelPage(doc, chartData);
+    }
+    let index = 0;
+    for (const id of NATAL_CHAPTER_IDS) {
+      const chapter = byId.get(id);
+      if (!chapter) continue;
+      begin(id, NATAL_CHAPTER_TITLES[id], natalQuestions[id]);
+      chapterPage(doc, chapter, index++, galleryOf(assetsDir, outlines.get(id)), assetsDir);
+    }
+    begin("journal", "Дневник на неделю", "Эксперимент и вопрос для себя");
+    drawJournal(doc, byId.get("scenario")?.scenario);
+    contents(doc, entries);
+    drawFooters(doc);
+    doc.end();
   });
 }

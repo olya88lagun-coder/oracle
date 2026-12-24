@@ -15,15 +15,16 @@ describe("the demo natal report", () => {
     expect(DEMO_NATAL_REPORT.find((chapter) => chapter.id === "scenario")?.scenario?.pattern).toBeTruthy();
   });
 
-  test("is a real AI report snapshot: every chapter written by the model, no filler phrases, scenario fields on one line", () => {
+  test("is an edited AI example with all chapters, no filler phrases, scenario fields on one line", () => {
     expect(DEMO_NATAL_REPORT.every((chapter) => chapter.source === "ai")).toBe(true);
+    for (const chapter of DEMO_NATAL_REPORT) if (chapter.id !== "scenario") expect(chapter.paragraphs?.length).toBeGreaterThanOrEqual(4);
     const text = DEMO_NATAL_REPORT.flatMap((chapter) => [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})]).join("\n");
     for (const filler of ["Стоит заметить", "Следует отметить", "Важно отметить", "Таким образом"]) expect(text, filler).not.toContain(filler);
     for (const value of Object.values(DEMO_NATAL_REPORT.find((chapter) => chapter.id === "scenario")?.scenario ?? {})) expect(value).not.toContain("\n");
     expect(DEMO_NATAL_REPORT.find((chapter) => chapter.id === "aspects")?.paragraphs?.join("").length).toBeGreaterThan(2000);
   });
 
-  test("the snapshot and the wheel describe the same demo moment (Moscow, 12:25)", () => {
+  test("the example and the wheel describe the same demo moment (Moscow, 12:25)", () => {
     expect(DEMO_NATAL_CHART_DATA.birth).toMatchObject({ city: "Москва", date: "1990-03-07", time: "12:25" });
     expect(DEMO_NATAL_REPORT.find((chapter) => chapter.id === "core")?.paragraphs?.join(" ")).toContain("Асцендент в Раке");
   });

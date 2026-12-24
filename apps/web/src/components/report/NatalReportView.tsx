@@ -1,3 +1,7 @@
+import { natalPageSlug } from "@oracle/content/natal";
+import { natalQuestions } from "@/lib/natal-questions";
+import { Bookmark, ReadingProvider, Resume, Week } from "./ReadingTools";
+import styles from "./Edition.module.css";
 import { NATAL_CHAPTER_IDS, NATAL_CHAPTER_TITLES, natalChapterOutline, type NatalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
 import type { StoredNatalChapter } from "@oracle/db";
@@ -41,101 +45,120 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
   const ordered = NATAL_CHAPTER_IDS.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const outlines = new Map(outlineOf(chartData?.chart).map((outline) => [outline.id, outline]));
   const summary = chartData ? sunMoonAscSummary(chartData.chart) : null;
+  const storageKey = "oracle:natal:reading:" + (purchaseId ?? "demo");
+  const links = ordered.map(({ id }) => ({ anchor: "natal-chapter-" + id, title: NATAL_CHAPTER_TITLES[id] }));
   return (
-    <article className="report natal-report stack">
-      <header className="stack natal-report__head">
-        <p className="eyebrow">
-          {demo ? `Демонстрационные данные: ${formatIsoDate(date)}` : `${REPORT_PAGE_TITLE} · по дате ${formatIsoDate(date)}`}
-          {placeName ? `, ${placeName}` : ""}
-        </p>
-        <h1 className="display">{demo ? EXAMPLE_TITLE : REPORT_PAGE_TITLE}</h1>
-        <p className="lead">{REPORT_PAGE_LEAD}</p>
-        {demo && <p className="muted">{EXAMPLE_NOTE}</p>}
-        {purchaseId && (
-          <p>
-            <ReportPdfLink purchaseId={purchaseId} />
+    <ReadingProvider key={storageKey} storageKey={storageKey}>
+      <article className="report natal-report stack">
+        <header className="stack natal-report__head">
+          <p className="eyebrow">
+            {demo ? `Демонстрационные данные: ${formatIsoDate(date)}` : `${REPORT_PAGE_TITLE} · по дате ${formatIsoDate(date)}`}
+            {placeName ? `, ${placeName}` : ""}
           </p>
-        )}
-        {chartData && summary && (
-          <div className="natal-report__cover">
-            <NatalSprite />
-            <div className="natal-report__wheel">
-              <NatalWheel chart={chartData.chart} birth={chartData.birth} />
-            </div>
-            <div className="natal-summary natal-report__big-three" role="group" aria-label="Главные положения карты">
-              <div className="natal-summary__item natal-report__big-three-item">
-                <NatalGlyph id="sun" />
-                <span>{summary.sun}</span>
+          <h1 className="display">{demo ? EXAMPLE_TITLE : REPORT_PAGE_TITLE}</h1>
+          <p className="lead">{REPORT_PAGE_LEAD}</p>
+          {demo && <p className="muted">{EXAMPLE_NOTE}</p>}
+          <div className={styles.navigation}>
+            <Resume links={links} />
+            {demo && <a href={NATAL_PATH + "/primer/pdf"} download>Скачать пример PDF</a>}
+            {purchaseId && <ReportPdfLink purchaseId={purchaseId} />}
+          </div>
+          {chartData && summary && (
+            <div className="natal-report__cover">
+              <NatalSprite />
+              <div className="natal-report__wheel">
+                <NatalWheel chart={chartData.chart} birth={chartData.birth} />
               </div>
-              <div className="natal-summary__item natal-report__big-three-item">
-                <NatalGlyph id="moon" />
-                <span>{summary.moon}</span>
-              </div>
-              {chartData.chart.timeKnown && chartData.chart.ascendant && (
+              <div className="natal-summary natal-report__big-three" role="group" aria-label="Главные положения карты">
                 <div className="natal-summary__item natal-report__big-three-item">
-                  <span className="natal-summary__axis" aria-hidden="true">
-                    AC
+                  <NatalGlyph id="sun" />
+                  <span>{summary.sun}</span>
+                </div>
+                <div className="natal-summary__item natal-report__big-three-item">
+                  <NatalGlyph id="moon" />
+                  <span>{summary.moon}</span>
+                </div>
+                {chartData.chart.timeKnown && chartData.chart.ascendant && (
+                  <div className="natal-summary__item natal-report__big-three-item">
+                    <span className="natal-summary__axis" aria-hidden="true">
+                      AC
+                    </span>
+                    <span>{summary.ascendant}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          <nav className="card report-contents" aria-labelledby="natal-report-contents">
+            <h2 id="natal-report-contents">Оглавление</h2>
+            <ol className="report-toc">
+              {ordered.map((chapter, index) => (
+                <li key={chapter.id}>
+                  <span className="report-toc__number" aria-hidden="true">
+                    {index + 1}
                   </span>
-                  <span>{summary.ascendant}</span>
+                  <a className="report-toc__title" href={`#natal-chapter-${chapter.id}`}>
+                    {NATAL_CHAPTER_TITLES[chapter.id]}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
+
+        {ordered.map((chapter, index) => {
+          const outline = outlines.get(chapter.id);
+          const placements = placementsOf(outline);
+          const point = outline?.points[0];
+          const ruler = outline?.houseDetails.find(({ house }) => house === 10);
+          const slug = point ? natalPageSlug(point.body, point.sign) : ruler ? natalPageSlug(ruler.ruler, ruler.rulerSign) : null;
+          const image = slug ? "/natal/" + slug + ".webp" : chapter.id === "scenario" ? "/images/natal/report-scenario.webp" : "/images/natal/natal-hero-960.webp";
+          const next = links[index + 1];
+          const paragraphs = chapter.paragraphs ?? [];
+          const lastIndex = paragraphs.length - 1;
+          return (
+            <section key={chapter.id} id={`natal-chapter-${chapter.id}`} className="report-chapter natal-report__chapter stack" aria-labelledby={`natal-chapter-${chapter.id}-title`}>
+              <div className={chartData ? styles.opener : undefined}>
+                {chartData && <Image src={image} alt="" width={960} height={960} sizes="(max-width: 740px) 92vw, 310px" unoptimized />}
+                <div>
+                  <p className="eyebrow">Глава {index + 1}</p>
+                  <h2 id={`natal-chapter-${chapter.id}-title`}>{NATAL_CHAPTER_TITLES[chapter.id]}</h2>
+                  <p className={styles.question}>{natalQuestions[chapter.id]}</p>
+                  <Bookmark anchor={"natal-chapter-" + chapter.id} title={NATAL_CHAPTER_TITLES[chapter.id]} />
+                </div>
+              </div>
+              {placements.length > 0 && (
+                <ul className="natal-report__placements" aria-label="Положения в этой главе">
+                  {placements.map((placement) => (
+                    <li key={placement.key} className="natal-report__placement">
+                      {placement.glyph && <NatalGlyph id={placement.glyph} />}
+                      <span>{placement.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {paragraphs.map((paragraph, position) => (
+                <p key={position} className={["report-text", position === 0 && "natal-report__lead", lastIndex >= 2 && position === lastIndex && "natal-report__takeaway"].filter(Boolean).join(" ")}>
+                  {paragraph}
+                </p>
+              ))}
+              {chapter.scenario && (
+                <div className="natal-report__scenario">
+                  <Scenario chapter={chapter} />
                 </div>
               )}
-            </div>
-          </div>
-        )}
-        <nav className="card report-contents" aria-labelledby="natal-report-contents">
-          <h2 id="natal-report-contents">Оглавление</h2>
-          <ol className="report-toc">
-            {ordered.map((chapter, index) => (
-              <li key={chapter.id}>
-                <span className="report-toc__number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <a className="report-toc__title" href={`#natal-chapter-${chapter.id}`}>
-                  {NATAL_CHAPTER_TITLES[chapter.id]}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </header>
+              {chapter.scenario?.experiment && <Week />}
+              <nav className={styles.navigation} aria-label={"Переходы из главы " + (index + 1)}>
+                <a href="#natal-report-contents">↑ Оглавление</a>
+                {next && <a href={"#" + next.anchor}>{next.title} →</a>}
+              </nav>
+            </section>
+          );
+        })}
 
-      {ordered.map((chapter, index) => {
-        const placements = placementsOf(outlines.get(chapter.id));
-        const paragraphs = chapter.paragraphs ?? [];
-        const lastIndex = paragraphs.length - 1;
-        return (
-          <section key={chapter.id} id={`natal-chapter-${chapter.id}`} className="report-chapter natal-report__chapter stack" aria-labelledby={`natal-chapter-${chapter.id}-title`}>
-            {chapter.id === "scenario" && (
-              <Image className="natal-report__interlude" src="/images/natal/report-scenario.webp" alt="" width={1440} height={960} sizes="(min-width: 960px) 816px, calc(100vw - 32px)" unoptimized />
-            )}
-            <p className="eyebrow">Глава {index + 1}</p>
-            <h2 id={`natal-chapter-${chapter.id}-title`}>{NATAL_CHAPTER_TITLES[chapter.id]}</h2>
-            {placements.length > 0 && (
-              <ul className="natal-report__placements" aria-label="Положения в этой главе">
-                {placements.map((placement) => (
-                  <li key={placement.key} className="natal-report__placement">
-                    {placement.glyph && <NatalGlyph id={placement.glyph} />}
-                    <span>{placement.label}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {paragraphs.map((paragraph, position) => (
-              <p key={position} className={["report-text", position === 0 && "natal-report__lead", lastIndex >= 2 && position === lastIndex && "natal-report__takeaway"].filter(Boolean).join(" ")}>
-                {paragraph}
-              </p>
-            ))}
-            {chapter.scenario && (
-              <div className="natal-report__scenario">
-                <Scenario chapter={chapter} />
-              </div>
-            )}
-          </section>
-        );
-      })}
-
-      <p className="muted">{DISCLAIMER}</p>
-      <p>{demo ? <Link href={NATAL_PATH}>{EXAMPLE_CALCULATE}</Link> : <Link href="/portret">← Мой портрет</Link>}</p>
-    </article>
+        <p className="muted">{DISCLAIMER}</p>
+        <p>{demo ? <Link href={NATAL_PATH}>{EXAMPLE_CALCULATE}</Link> : <Link href="/portret">← Мой портрет</Link>}</p>
+      </article>
+    </ReadingProvider>
   );
 }

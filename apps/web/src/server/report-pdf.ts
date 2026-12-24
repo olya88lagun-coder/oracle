@@ -1,7 +1,7 @@
 import { reportChapters, SCENARIO_FIELDS, SCENARIO_TITLES, type Matrix } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
 import type { StoredChapter } from "@oracle/db";
-import { DISCLAIMER } from "@/lib/legal";
+import { drawField, drawJournal, label, rule } from "./pdf-journal";
 import { chapterArcanaLabel, formatIsoDate, orderedChapters } from "@/lib/report-offer";
 import { pdfArcanumImagePath } from "./pdf-assets";
 import {
@@ -28,14 +28,6 @@ const gold = "#DFBF89";
 const end = PAGE.height - MARGIN.bottom;
 
 type Entry = { id: string; title: string; subtitle: string; image?: string; page: number };
-
-function rule(doc: Doc, y: number) {
-  doc.moveTo(left, y).lineTo(right, y).lineWidth(0.65).stroke(COLORS.line);
-}
-
-function label(doc: Doc, text: string, x: number, y: number) {
-  doc.font("bodyBold").fontSize(9).fillColor(violet).text(text, x, y, { width: right - x, characterSpacing: 1.4 });
-}
 
 function portrait(doc: Doc, file: string, x: number, y: number, size: number) {
   const r = size / 2;
@@ -97,20 +89,6 @@ function beginPage(doc: Doc, entries: Entry[], entry: Omit<Entry, "page">) {
   entries.push({ ...entry, page: doc.bufferedPageRange().count });
 }
 
-function drawField(doc: Doc, title: string, text: string, highlight = false) {
-  const inset = highlight ? 15 : 0;
-  const options = { width: CONTENT_WIDTH - 2 * inset, lineGap: 3 };
-  const height = doc.font("body").fontSize(11.5).heightOfString(text, options) + 21 + 2 * inset;
-  ensureSpace(doc, Math.min(height, end - MARGIN.top));
-  const y = doc.y;
-  if (highlight && y + height <= end) {
-    doc.roundedRect(left, y, CONTENT_WIDTH, height, 8).fill("#EFE6EF");
-  }
-  label(doc, title.toUpperCase(), left + inset, y + inset);
-  doc.font("body").fontSize(11.5).fillColor(plum).text(text, left + inset, y + inset + 21, options);
-  doc.y += inset + 14;
-}
-
 function drawChapter(doc: Doc, chapter: StoredChapter, entry: Omit<Entry, "page">, number: number) {
   if (entry.image) portrait(doc, entry.image, left, 50, 114);
   const x = left + 137;
@@ -142,25 +120,6 @@ function drawChapter(doc: Doc, chapter: StoredChapter, entry: Omit<Entry, "page"
       drawField(doc, SCENARIO_TITLES[field], chapter.scenario[field] ?? "", field === "turningPoint");
     }
   }
-}
-
-function drawJournal(doc: Doc, scenario: StoredChapter["scenario"]) {
-  doc.font("display").fontSize(29).fillColor(plum).text("Дневник на неделю", left, 48);
-  doc.y += 20;
-  if (scenario?.experiment) drawField(doc, SCENARIO_TITLES.experiment, scenario.experiment, true);
-  ensureSpace(doc, 7 * 37 + 12);
-  const start = doc.y;
-  for (let i = 0; i < 7; i++) {
-    label(doc, "ДЕНЬ " + (i + 1), left, start + 37 * i + 8);
-    rule(doc, start + 37 * (i + 1));
-  }
-  doc.y = start + 7 * 37 + 22;
-  const question = scenario?.question ?? "Какая мысль из разбора запомнилась вам больше всего?";
-  ensureSpace(doc, Math.min(130 + doc.font("body").fontSize(11.5).heightOfString(question, { width: CONTENT_WIDTH, lineGap: 3 }), end - MARGIN.top));
-  drawField(doc, SCENARIO_TITLES.question, question);
-  ensureSpace(doc, 70);
-  for (let y = doc.y + 16; y < end - 62; y += 28) rule(doc, y);
-  doc.font("body").fontSize(9).fillColor(COLORS.muted).text(DISCLAIMER, left, end - 46, { width: CONTENT_WIDTH, lineGap: 2 });
 }
 
 export function buildReportPdf(input: ReportPdfInput): Promise<Buffer> {
