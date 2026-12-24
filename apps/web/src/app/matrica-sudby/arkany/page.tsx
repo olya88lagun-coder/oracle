@@ -41,7 +41,7 @@ export default function ArcanaHubPage() {
           <div className="arcana-hub__hero-art" aria-hidden="true">
             <span className="arcana-hub__hero-orbit arcana-hub__hero-orbit--outer" />
             <span className="arcana-hub__hero-orbit arcana-hub__hero-orbit--inner" />
-            <Image src={arcanumImage(ARCANA[0], "card")} alt="" fill priority unoptimized sizes="(min-width: 900px) 420px, 70vw" />
+            <span className="arcana-hub__hero-image"><Image src={arcanumImage(ARCANA.find((arcanum) => arcanum.number === 1)!, "card")} alt="" fill priority unoptimized sizes="(min-width: 900px) 300px, 70vw" /></span>
             <span className="arcana-hub__hero-mark">22</span>
             <span className="arcana-hub__hero-caption">АРХЕТИПЫ · СИМВОЛЫ · СМЫСЛЫ</span>
           </div>
