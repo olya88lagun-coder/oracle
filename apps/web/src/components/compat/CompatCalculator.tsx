@@ -96,6 +96,7 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
     setCompat(null);
     setB("");
     setError(null);
+    bRef.current?.focus();
   }
 
   // Предложение разбора — для собственной даты (первое поле), а не для пары: даты партнёра сервер так и не получает
@@ -104,10 +105,10 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
 
   return (
     <>
-      <form id={COMPAT_CALC_ID} className="card compat-form" aria-labelledby="compat-calc-title" onSubmit={calculate} noValidate>
+      <form id={COMPAT_CALC_ID} className="card compat-form" aria-labelledby="compat-calc-title" onSubmit={calculate} noValidate aria-describedby="compat-form-privacy">
         <div className="compat-form__head stack">
           <h2 id="compat-calc-title">Рассчитать общий аркан</h2>
-          <p className="muted">Расчёт — в браузере. Даты отправляются на сервер только при создании PDF.</p>
+          <p className="muted compat-form__hint">Достаточно двух дат — время и место рождения не нужны.</p>
         </div>
         <div className="compat-form__fields">
           <div className="field">
@@ -123,6 +124,7 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
           <button type="submit" className="button button--lavender">
             Рассчитать совместимость
           </button>
+          <p id="compat-form-privacy" className="muted compat-form__privacy">Расчёт — в браузере. Даты отправляются на сервер только при создании PDF.</p>
         </div>
         {error && (
           <p className="error compat-form__error" role="alert">
