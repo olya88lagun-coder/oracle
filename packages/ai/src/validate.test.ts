@@ -112,6 +112,14 @@ describe("validateChapter", () => {
 });
 
 describe("buildPrompt", () => {
+  test("gives each chapter a different writing task while preserving the input", () => {
+    const chapters = buildChapterInputs(EXAMPLE_MATRIX);
+    const prompts = chapters.map(input => buildPrompt(input));
+    expect(new Set(prompts.map(p => p.system)).size).toBe(chapters.length);
+    expect(prompts.map(p => JSON.parse(p.user))).toEqual(chapters);
+    expect(buildPrompt(scenario).system).toContain("каждый день в течение недели");
+  });
+
   test("sends the rules in system and only the chapter input in user", () => {
     const prompt = buildPrompt(core);
 

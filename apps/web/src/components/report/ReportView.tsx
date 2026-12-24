@@ -47,12 +47,12 @@ export function ReportView({ matrix, birthDate, chapters, purchaseId, demo = fal
         <div className="stack">
           <p className="eyebrow">{demo ? "Демонстрационная дата" : "Разбор матрицы судьбы · по дате"} {formatIsoDate(birthDate)}</p>
           <h1 className="display report-cover__title">{demo ? "Пример полного разбора" : "Ваша книга Матрицы"}</h1>
-          {demo && <p className="muted">Вымышленный пример, семь глав. Главы написал ИИ по вымышленной дате, текст приведён как есть. Ваш разбор будет другим: он строится на вашей дате. Пример не использует вашу дату и не является отзывом.</p>}
+          {demo && <p className="muted">Семь глав на вымышленную дату. Этот пример подготовлен с помощью ИИ. Для вашего разбора используются арканы вашей даты рождения.</p>}
           <p className={styles.center}>Аркан центра · {center.number} {center.name}</p>
           <p className="lead">Начните с вопроса, который сейчас ближе всего. Вспомните конкретный разговор или решение и посмотрите, что в описании совпадает с вашим опытом.</p>
           <Resume links={links} />
           <p>
-            {demo ? <a className="button button--ghost" href="/examples/matrix.pdf" download>Скачать пример PDF</a> : <ReportPdfLink purchaseId={purchaseId!} />}
+            {demo ? <a className="button button--ghost" href="/matrica-sudby/primer/pdf" download>Скачать пример PDF</a> : <ReportPdfLink purchaseId={purchaseId!} />}
           </p>
           {!demo && (
             <p className="row report-cover__share">
@@ -84,7 +84,7 @@ export function ReportView({ matrix, birthDate, chapters, purchaseId, demo = fal
         const arcana = chapter.id === "scenario" ? [] : (arcanaOf.get(chapter.id) ?? []);
         const art = arcanumByNumber(arcana[0] ?? matrix.E);
         return (
-          <section key={chapter.id} id={chapterAnchor(chapter.id)} className="report-chapter stack" aria-labelledby={`${chapterAnchor(chapter.id)}-title`}>
+          <section key={chapter.id} id={chapterAnchor(chapter.id)} className={`report-chapter stack ${styles.chapter}`} aria-labelledby={`${chapterAnchor(chapter.id)}-title`}>
             <div className={styles.opener}>
               <Image src={arcanumImage(art, "page")} width={960} height={960} unoptimized alt="" />
               <div>
@@ -109,7 +109,7 @@ export function ReportView({ matrix, birthDate, chapters, purchaseId, demo = fal
               </ul>
             )}
             {chapter.paragraphs?.map((paragraph, index) => (
-              <p key={index} className="report-text">
+              <p key={index} className={`report-text ${styles.paragraph}`}>
                 {paragraph}
               </p>
             ))}

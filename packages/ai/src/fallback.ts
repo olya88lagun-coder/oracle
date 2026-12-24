@@ -12,7 +12,7 @@ function arcanumParagraphs(arcanum: ChapterArcanum, labelled: boolean): string[]
   const fresh = Object.entries(arcanum.blocks).filter(([title]) => !arcanum.seen?.[title]);
   const earlier = Object.values(arcanum.seen ?? {})[0];
   if (earlier && fresh.length === 0) {
-    return [`${label} Этот аркан уже разобран выше, в позиции «${earlier}»: смысл образа тот же. Здесь важно, как он работает в роли «${arcanum.role}»: чем она отличается от первой и какой вопрос задаёт именно вам.`];
+    return [`${label} Вы уже встречали этот образ в позиции «${earlier}». Вспомните поступок, который пришёл тогда на ум. Что в нём видится иначе, если смотреть с позиции «${arcanum.role}»?`];
   }
   const paragraphs = fresh.flatMap(([title, texts]) => (LIST_TITLES.has(title) ? [`${title}: ${texts.join(", ")}.`] : [...texts]));
   // В главах с несколькими арканами читателю нужно видеть, о какой точке абзац
@@ -35,7 +35,7 @@ function scenario(input: ChapterInput): GeneratedChapter {
       resource: `На что можно опереться: ${resource.join(", ")}.`,
       blindSpot: `Легко не замечать, как перекос становится нормой. Например: «${distortion[1] ?? distortion[0] ?? ""}».`,
       turningPoint: `Точка изменения — заметить момент, когда появляется «${distortion[0] ?? ""}», и сделать один шаг к опоре: «${resource[0] ?? ""}».`,
-      experiment: `Каждый вечер в 21:00, за столом, запишите одну строку: ${(block(center, SECTION_TITLES.action)[0] ?? "что сегодня получилось сделать иначе").slice(0, 240)}`,
+      experiment: `${block(center, SECTION_TITLES.action)[0] ?? "Попробуйте изменить один привычный шаг."} Каждый вечер в 21:00 за столом запишите, что вы попробовали и что изменилось.`,
       question: block(center, SECTION_TITLES.question)[0] ?? "Что для вас сейчас важнее всего?",
     },
   };
