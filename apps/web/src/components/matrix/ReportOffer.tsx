@@ -170,6 +170,14 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
     actionObserver.observe(action);
     return () => { sectionObserver.disconnect(); actionObserver.disconnect(); };
   }, [canSticky]);
+  const purchaseNotes = (
+    <>
+      <p className="muted">
+        Разовая оплата за разбор одной даты. Готов за несколько минут, хранится в «Моём портрете», пока вы не удалите свои данные, и скачивается в PDF.
+      </p>
+      <p className="muted">Текст готовится автоматически с помощью ИИ на основе описаний арканов вашей матрицы.</p>
+    </>
+  );
   const purchase = (
     <div ref={actionRef} id="report-offer-action" className="stack report-offer__action">
       <OfferAction state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
@@ -177,10 +185,7 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
       <p>
         <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>
       </p>
-      <p className="muted">
-        Разовая оплата за разбор одной даты. Готов за несколько минут, хранится в «Моём портрете», пока вы не удалите свои данные, и скачивается в PDF.
-      </p>
-      <p className="muted">Текст готовится автоматически с помощью ИИ на основе описаний арканов вашей матрицы.</p>
+      {compat && purchaseNotes}
     </div>
   );
   return (
@@ -190,10 +195,12 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
           <h2 ref={ref} id={MATRIX_REPORT_TITLE_ID} className="report-offer__title" tabIndex={-1}>
             Разбор всей матрицы — <span className="nowrap">{PRICE}</span>
           </h2>
-          <MatrixBook matrix={matrix}>
-            <p className="lead">Семь глав по вашей дате рождения. Узнайте, как связаны ваши арканы в отношениях, работе и семье. В конце — вопрос для себя и эксперимент на неделю.</p>
+          <div className="report-offer__purchase-entry">
+            <p className="lead report-offer__purchase-lead">Семь глав по вашей дате рождения. Узнайте, как связаны ваши арканы в отношениях, работе и семье. В конце — вопрос для себя и эксперимент на неделю.</p>
             {purchase}
-          </MatrixBook>
+            <div className="report-offer__purchase-notes stack">{purchaseNotes}</div>
+          </div>
+          <MatrixBook matrix={matrix}>{null}</MatrixBook>
         </div>
       ) : (
       <>
