@@ -28,7 +28,17 @@ export type LilaImageSize = keyof typeof IMAGE_SUFFIX;
 export const lilaImageFile = (cell: CellRef, size: LilaImageSize = "page"): string => `${lilaParam(cell)}${IMAGE_SUFFIX[size]}.webp`;
 export const lilaCellImage = (cell: CellRef, size: LilaImageSize = "page"): string => `/lila/${lilaImageFile(cell, size)}`;
 
-export const lilaCellDescription = (cell: LilaCell): string => shortDescription(cell.about);
+// Search snippets should identify the exact cell and the game before its interpretation.
+// This makes each of the 72 descriptions useful outside the context of the board.
+export const lilaCellDescription = (cell: LilaCell): string => {
+  const prefix = `Клетка ${cell.number} «${cell.name}» в игре Лила: `;
+  const remaining = 160 - prefix.length;
+  const summary = cell.about.trim();
+  if (summary.length <= remaining) return prefix + summary;
+  const cut = summary.slice(0, remaining - 1);
+  const boundary = cut.lastIndexOf(" ");
+  return prefix + cut.slice(0, boundary > 0 ? boundary : remaining - 1) + "…";
+};
 
 export function lilaCellJsonLd(cell: LilaCell, siteUrl: string): Record<string, unknown> {
   return {
