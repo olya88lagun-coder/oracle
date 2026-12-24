@@ -11,7 +11,8 @@ import { DetailPager } from "@/components/detail/DetailPager";
 import { DetailToc } from "@/components/detail/DetailToc";
 import { ExpandAll } from "@/components/detail/ExpandAll";
 import { ImageZoom } from "@/components/detail/ImageZoom";
-import { arcanumFromParam, arcanumImage, arcanumJsonLd, arcanumParam, arcanumPath, MATRIX_PATH, shortDescription } from "@/lib/arcana-paths";
+import { ARCANA_HUB_PATH, arcanumFromParam, arcanumImage, arcanumJsonLd, arcanumParam, arcanumPath, MATRIX_PATH, shortDescription } from "@/lib/arcana-paths";
+import { BLOG_PATH } from "@/lib/blog";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -47,6 +48,13 @@ type SectionKey = "essence" | "personality" | "center" | "task" | "love" | "mone
 // Порядок разделов страницы: те же десять, что и прежде
 const SECTIONS: readonly SectionKey[] = ["essence", "personality", "center", "task", "love", "money", "resource", "distortion", "action", "question"];
 const sectionId = (key: SectionKey) => `razdel-${key}`;
+
+const POSITION_GUIDES = [
+  { slug: "lichnost-i-tsentr-v-matritse-sudby", label: "Личность и центр" },
+  { slug: "zadacha-v-matritse-sudby", label: "Задача в матрице судьбы" },
+  { slug: "liniya-lyubvi-v-matritse-sudby", label: "Линия любви" },
+  { slug: "liniya-deneg-v-matritse-sudby", label: "Линия денег" },
+] as const;
 // На странице — словами из поисковых запросов («аркан в плюсе / в минусе»). Общие SECTION_TITLES не меняем: их читает ИИ-разбор
 const PAGE_SECTION_TITLES: Readonly<Record<SectionKey, string>> = { ...SECTION_TITLES, resource: "В плюсе: ресурс", distortion: "В минусе: перекос" };
 
@@ -95,8 +103,11 @@ export default async function ArcanumPage({ params }: Params) {
       <nav aria-label="Навигация" className="detail-crumbs">
         <Link className="touch-link" href={MATRIX_PATH}>
           Матрица судьбы
-        </Link>{" "}
-        › Аркан {arcanum.number}
+        </Link>
+        <span aria-hidden="true">›</span>
+        <Link className="touch-link" href={ARCANA_HUB_PATH}>Все 22 аркана</Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Аркан {arcanum.number}</span>
       </nav>
 
       <div className="detail-grid">
@@ -151,6 +162,18 @@ export default async function ArcanumPage({ params }: Params) {
               </div>
             ))}
           </section>
+          <nav className="arcanum-reading-links" aria-labelledby="arcanum-reading-title">
+            <h2 id="arcanum-reading-title">Как читать аркан в своей матрице</h2>
+            <ul>
+              {POSITION_GUIDES.map(({ slug, label }) => (
+                <li key={slug}>
+                  <Link href={`${BLOG_PATH}/${slug}`} prefetch={false}>
+                    <span>{label}</span><span aria-hidden="true">›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
 
@@ -160,7 +183,7 @@ export default async function ArcanumPage({ params }: Params) {
         next={{ href: arcanumPath(next), label: `${next.number} · ${next.name}`, image: arcanumImage(next, "thumb"), imageSize: 64 }}
       />
 
-      <div id="arcana-index" className="detail-index">
+      <div className="detail-index">
         <ArcanaIndex current={arcanum.number} />
       </div>
       <ArcanumSectionsExpander />
