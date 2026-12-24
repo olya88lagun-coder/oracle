@@ -11,7 +11,7 @@ import { HowToPlayLila, lilaRulesFaqJsonLd } from "@/components/blog/HowToPlayLi
 import { LilaIntention } from "@/components/blog/LilaIntention";
 import { LilaSnakesArrows } from "@/components/blog/LilaSnakesArrows";
 import { WhatIsMatrix } from "@/components/blog/WhatIsMatrix";
-import { MATRIX_PATH } from "@/lib/arcana-paths";
+import { ARCANA_HUB_PATH, MATRIX_PATH } from "@/lib/arcana-paths";
 import { COMPAT_PATH } from "@/lib/compat";
 import { LILA_PATH } from "@/lib/lila-paths";
 import { NATAL_PATH } from "@/lib/natal-paths";
@@ -107,6 +107,9 @@ export default async function BlogPostPage({ params }: Params) {
           <Link className="matrix-link" href={PRACTICE_BY_TOPIC[post.topic].href}>
             Перейти
           </Link>
+          {post.topic === "matrix" && (
+            <p><Link className="matrix-link touch-link" href={ARCANA_HUB_PATH}>Справочник: значения всех 22 арканов</Link></p>
+          )}
         </aside>
       </article>
 

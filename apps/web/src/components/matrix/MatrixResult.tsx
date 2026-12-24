@@ -1,6 +1,6 @@
 "use client";
 
-import type { Matrix } from "@oracle/core";
+import type { Matrix, MatrixPoint } from "@oracle/core";
 import { arcanumByNumber, SECTION_TITLES } from "@oracle/content";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +13,11 @@ import { matrixPosterSpec } from "./poster-spec";
 import { MatrixDiagram } from "./MatrixDiagram";
 import { MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 import { FIRST_KEY_POINT, isKeyPoint, MatrixFocus } from "./MatrixFocus";
+
+// Каждая позиция ведёт в соответствующую бесплатную трактовку; для B и C — суть образа.
+const POSITION_SECTIONS: Partial<Record<MatrixPoint, string>> = {
+  A: "personality", D: "task", E: "center", love: "love", money: "money",
+};
 
 type Props = { matrix: Matrix; dateLabel: string; headingRef?: Ref<HTMLHeadingElement>; actions?: ReactNode; offer?: ReactNode; showOfferLink?: boolean };
 
@@ -29,7 +34,7 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer, sh
       <div className="matrix-result__top">
         <div className="matrix-result__visual stack">
           <p className="matrix-result__diagram-instruction">
-            Нажмите на одну из трёх золотых точек или выберите позицию рядом со схемой.
+            Нажмите на одну из трёх золотых точек или выберите вкладку, чтобы увидеть краткую расшифровку.
           </p>
           <MatrixDiagram matrix={matrix} selected={selected} onSelect={(point) => isKeyPoint(point) && setSelected(point)} />
         </div>
@@ -41,8 +46,11 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer, sh
             <ul className="matrix-positions__list">
               {positionRows(matrix).map((row) => (
                 <li key={row.point} data-selected={row.point === selected ? "true" : undefined}>
-                  <span className="matrix-position__label">{row.label}:{" "}</span>
-                  <span className="matrix-position__value"><strong>{row.value}</strong>, {row.name}</span>
+                  <Link className="matrix-position__link" href={`${arcanumPath(arcanumByNumber(row.value))}#razdel-${POSITION_SECTIONS[row.point] ?? "essence"}`} prefetch={false}>
+                    <span className="matrix-position__label">{row.label}:{" "}</span>
+                    <span className="matrix-position__value"><strong>{row.value}</strong>, {row.name}</span>
+                    <span className="matrix-position__arrow" aria-hidden="true">›</span>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -137,6 +137,8 @@ export function MatrixGuide() {
               делах. Родовой квадрат собирает в одну картину темы семьи и корней: что вы переняли, что хочется сохранить, а что — пересмотреть.
               В разных школах эти линии трактуют по-разному, поэтому читайте их как вопросы, а не как оценку.
             </p>
+            <p>Подробнее: <Link className="matrix-link" href={`${BLOG_PATH}/skhema-matritsy-sudby`}>схема матрицы</Link> и{" "}
+              <Link className="matrix-link" href={`${BLOG_PATH}/rodovoj-kvadrat-v-matritse-sudby`}>родовой квадрат</Link>.</p>
           </article>
           <article>
             <h3>С чего начать чтение результата</h3>
@@ -146,6 +148,7 @@ export function MatrixGuide() {
               <li>Не ищите «плохие» арканы: у каждого образа есть светлая и сложная стороны, и обе — повод для размышления.</li>
               <li>Если трактовка не откликается, это тоже ответ. Возьмите из неё то, что полезно, и оставьте остальное.</li>
             </ol>
+            <Link className="matrix-link" href={`${BLOG_PATH}/rasshifrovka-matritsy-sudby`}>Пошаговая расшифровка матрицы судьбы</Link>
           </article>
           <article>
             <h3>Три вопроса после расчёта</h3>
@@ -181,6 +184,8 @@ export function MatrixGuide() {
                 <strong>Задача.</strong> Выберите один небольшой шаг в её сторону, а не большое решение: это тема, к которой стоит присмотреться.
               </li>
             </ul>
+            <p>Читайте также: <Link className="matrix-link" href={`${BLOG_PATH}/lichnost-i-tsentr-v-matritse-sudby`}>личность и центр</Link> и{" "}
+              <Link className="matrix-link" href={`${BLOG_PATH}/zadacha-v-matritse-sudby`}>задача в матрице судьбы</Link>.</p>
           </article>
           <article>
             <h3>Вопросы по линиям отношений и денег</h3>
@@ -189,6 +194,8 @@ export function MatrixGuide() {
               денег: на что вы опираетесь, когда принимаете решения о деле и заработке, какие привычки в работе вам помогают, а какие мешают.
             </p>
             <p>Это вопросы для размышления. Трактовки не заменяют консультацию психолога, юриста или финансового специалиста.</p>
+            <p>Подробнее о позициях: <Link className="matrix-link" href={`${BLOG_PATH}/liniya-lyubvi-v-matritse-sudby`}>линия любви</Link> и{" "}
+              <Link className="matrix-link" href={`${BLOG_PATH}/liniya-deneg-v-matritse-sudby`}>линия денег</Link>.</p>
           </article>
           <article>
             <h3>Частые ошибки при чтении матрицы</h3>
@@ -232,6 +239,7 @@ export function MatrixGuide() {
               четырёх — центр матрицы. Дальше по тем же правилам считаются точки родового квадрата, внутренние точки, линии отношений и денег,
               небо и земля.
             </p>
+            <Link className="matrix-link" href={`${BLOG_PATH}/kak-rasschitat-matritsu-sudby`}>Как рассчитать матрицу: пример по шагам</Link>
           </article>
           <article className="matrix-read__scheme">
             <h3>О схеме расчёта</h3>

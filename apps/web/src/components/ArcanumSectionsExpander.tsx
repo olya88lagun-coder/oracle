@@ -22,9 +22,22 @@ export function ArcanumSectionsExpander() {
         }
       }
     };
+    // Прямой переход из результата к конкретной трактовке открывает её и на телефоне.
+    const openLinkedSection = () => {
+      const id = window.location.hash.slice(1);
+      const section = document.getElementById(id);
+      if (section instanceof HTMLDetailsElement && section.matches("details.arcanum-section")) {
+        section.open = true;
+      }
+    };
     apply();
+    openLinkedSection();
     media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    window.addEventListener("hashchange", openLinkedSection);
+    return () => {
+      media.removeEventListener("change", apply);
+      window.removeEventListener("hashchange", openLinkedSection);
+    };
   }, []);
   return null;
 }
