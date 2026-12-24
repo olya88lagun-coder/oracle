@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
 
 // `next build` запускается из apps/web (pnpm --filter), корень монорепо — на два уровня выше
 const nextConfig: NextConfig = {
@@ -14,6 +15,7 @@ const nextConfig: NextConfig = {
   // SEO: статья от 09.10 повторяла материал от 07.10 — сохраняем старые входящие ссылки.
   async redirects() {
     return [
+      ...LEGACY_REDIRECTS,
       { source: "/blog/pole-igry-lila", destination: "/blog/kletki-lily-znachenie", statusCode: 301 },
     ];
   },
