@@ -8941,7 +8941,8 @@ main:has(> .natal-intro)::before {
 .arcana-hub__text-link span { font-size: 20px; transition: transform .2s ease; }
 .arcana-hub__text-link:hover span { transform: translateY(3px); }
 .arcana-hub__hero-art { position: relative; display: grid; place-items: center; justify-self: center; width: min(100%, 300px); aspect-ratio: 1; isolation: isolate; }
-.arcana-hub__hero-art img { position: absolute; z-index: 1; width: 74%; height: 74%; inset: 13%; border: 1px solid var(--accent-line); border-radius: 50%; object-fit: cover; box-shadow: 0 0 55px rgba(203,166,118,.2), 0 20px 60px rgba(0,0,0,.4); mask-image: radial-gradient(circle, #000 58%, transparent 76%); }
+.arcana-hub__hero-image { position: absolute; z-index: 1; inset: 13%; overflow: hidden; border: 1px solid var(--accent-line); border-radius: 50%; box-shadow: 0 0 55px rgba(203,166,118,.2), 0 20px 60px rgba(0,0,0,.4); mask-image: radial-gradient(circle, #000 58%, transparent 76%); }
+.arcana-hub__hero-image img { object-fit: cover; }
 .arcana-hub__hero-orbit { position: absolute; border: 1px solid var(--accent-line); border-radius: 50%; }
 .arcana-hub__hero-orbit--outer { inset: 2%; transform: rotate(-22deg) scaleY(.82); }
 .arcana-hub__hero-orbit--inner { inset: 10%; border-style: dashed; opacity: .6; transform: rotate(34deg) scaleY(.82); }
