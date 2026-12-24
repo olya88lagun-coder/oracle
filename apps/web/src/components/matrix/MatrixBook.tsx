@@ -6,6 +6,7 @@ import { arcanumByNumber } from "@oracle/content";
 import { reportChapters, type ChapterId, type Matrix, type ReportChapter } from "@oracle/core";
 import { arcanumImage, ARCANUM_IMAGE_SIZE } from "@/lib/arcana-paths";
 import { chapterArcanaLabel } from "@/lib/report-offer";
+import { chapterQuestions } from "./chapter-questions";
 import styles from "./MatrixBook.module.css";
 
 const questions: Record<ChapterId, string> = {
@@ -131,24 +132,16 @@ export function MatrixBook({matrix, children, price}: {matrix: Matrix; children:
   }
   function finalPage() {
     const focus = chapters.find(item => item.id === saved[0]) ?? chapters.find(item => item.id === "love") ?? chapter;
-    const topics: Record<ChapterId, string> = {
-      core: "Как первое впечатление о вас связано с тем, что даёт вам опору?",
-      task: "В каких ситуациях вам сложнее всего отстоять свой выбор?",
-      love: "Что помогает вам сближаться и в какие моменты вы отдаляетесь?",
-      money: "Какие ваши сильные стороны особенно заметны в работе?",
-      family: "Какие семейные привычки вы переносите в собственные решения?",
-      purpose: "Как связать то, что интересно вам, с тем, чем вы полезны другим?",
-      scenario: "Какой привычный выбор стоит попробовать изменить на этой неделе?",
-    };
+    const illustration = arcanumByNumber(focus.arcana[0] ?? matrix.E);
     return (
       <div className={styles.spread}>
         <div className={styles.art}>
-          <Image src={arcanumImage(arcanumByNumber(matrix.E), "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt="" unoptimized />
-          <span>{arcanumByNumber(matrix.E).name}</span>
+          <Image src={arcanumImage(illustration, "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt="" unoptimized />
+          <span>{illustration.name}</span>
         </div>
         <div className={`${styles.sheet} ${styles.ending}`}>
           <p className="eyebrow">{saved.length ? "Из ваших закладок" : "Один из вопросов книги"} · {focus.title}</p>
-          <h3>{topics[focus.id]}</h3>
+          <h3>{chapterQuestions[focus.id]}</h3>
           <p>В семи главах вы увидите, как связаны арканы вашей даты рождения. Можно начать с темы «{focus.title}», а затем проследить, как тот же мотив проявляется в других сферах жизни.</p>
           <p>В конце — эксперимент на семь дней. Вы сможете проверить одну из идей на собственном опыте и скачать весь разбор в PDF.</p>
           <small>{price ? "Разовая оплата · " : ""}Разбор сохранится в «Моём портрете»</small>
