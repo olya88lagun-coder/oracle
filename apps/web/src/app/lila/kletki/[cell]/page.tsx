@@ -106,6 +106,9 @@ export default async function LilaCellPage({ params }: Params) {
             <p className="detail-note">
               Впервые на поле? <Link className="touch-link" href={`${LILA_PATH}#how`}>Правила игры Лила онлайн</Link>: как начать с шестёрки и пройти путь по 72 клеткам.
             </p>
+            <p className="detail-note">
+              Ищете другую клетку? Откройте <Link className="touch-link" href="/blog/kletki-lily-znachenie">справочник значений всех 72 клеток</Link>.
+            </p>
           </header>
 
           <div className="detail-sections">

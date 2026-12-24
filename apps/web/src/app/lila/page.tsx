@@ -129,6 +129,7 @@ export default function LilaPage() {
 
       <section className="card stack" aria-labelledby="cells">
         <h2 id="cells">72 клетки</h2>
+        <p>Хотите разобраться в устройстве поля и значениях клеток? Откройте <Link className="text-link" href="/blog/kletki-lily-znachenie">справочник всех 72 клеток Лилы</Link>: как читать их темы, вопросы, змей и стрел.</p>
         <LilaCellSearch
           cells={LILA_CELLS.map((cell) => ({
             number: cell.number,
