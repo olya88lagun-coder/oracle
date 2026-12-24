@@ -49,6 +49,7 @@ export function IntentionForm({ busy, error, onStart, guided = null, guest = fal
   return (
     <div className="intention-column">
       <form
+        id="intention-form"
         className="intention-form"
         noValidate
         onSubmit={(event) => {
@@ -101,8 +102,8 @@ export function IntentionForm({ busy, error, onStart, guided = null, guest = fal
         </button>
         {guest && <p className="hint">Партия хранится только в этом браузере.</p>}
       </form>
-      <LilaPassport guest={guest} />
       {guided && <GuidedOffer intention={text} signedIn={guided.signedIn} free={guided.free} />}
+      <LilaPassport guest={guest} />
     </div>
   );
 }
