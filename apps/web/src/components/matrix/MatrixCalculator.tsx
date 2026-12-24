@@ -251,6 +251,7 @@ export function MatrixCalculator({
             matrix={matrix}
             dateLabel={formatBirthDateRu(parsed)}
             headingRef={headingRef}
+            showOfferLink={paidReports}
             offer={
               <OfferSlot
                 state={offerState({
