@@ -7,6 +7,10 @@ describe("the shipped Lila texts", () => {
     expect(checkLilaCells(LILA_CELLS)).toEqual([]);
   });
 
+  test("explains that the arrow from cell 20 arrives at cell 32", () => {
+    expect(lilaCellByNumber(32).about).toContain("На клетку 32 приходит стрела с клетки 20");
+  });
+
   test("are found by number and by slug", () => {
     expect(lilaCellByNumber(12).name).toBe("Зависть");
     expect(lilaCellBySlug(lilaCellByNumber(12).slug)?.number).toBe(12);
