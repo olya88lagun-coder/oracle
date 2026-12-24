@@ -9246,3 +9246,40 @@ body .report-offer__purchase-entry .report-offer__action > * { margin: 0; }
   .matrix-result .matrix-key__intro { grid-template-columns: minmax(0, 86px) minmax(0, 1fr); }
   .matrix-result .matrix-positions__list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Contextual reading links — only the matrix result and the individual arcanum pages. */
+.matrix-result .matrix-positions__list li { padding: 0; }
+.matrix-result .matrix-position__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 6px;
+  align-items: center;
+  min-height: 44px;
+  height: 100%;
+  padding: 8px 10px;
+  text-decoration: none;
+  border-radius: 9px;
+}
+.matrix-position__link .matrix-position__label { grid-column: 1 / -1; }
+.matrix-position__link .matrix-position__value { margin-top: 0; }
+.matrix-position__link .matrix-position__arrow { color: var(--accent-hover); font-size: 20px; line-height: 1; }
+.matrix-position__link:hover .matrix-position__value,
+.matrix-position__link:focus-visible .matrix-position__value { text-decoration: underline; text-underline-offset: 3px; }
+.matrix-position__link:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+.arcanum-editorial .arcanum-reading-links { margin-top: 24px; padding: clamp(16px, 2.3vw, 24px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.arcanum-reading-links h2 { margin: 0 0 12px; font-size: clamp(23px, 2.5vw, 30px); }
+.arcanum-reading-links ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 12px; list-style: none; padding: 0; margin: 0; }
+.arcanum-reading-links li { min-width: 0; margin: 0; }
+.arcanum-reading-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; height: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent-hover); font-size: 15px; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+.arcanum-reading-links a:hover { border-color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.arcanum-reading-links a:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+.arcanum-editorial details.arcanum-section { scroll-margin-top: 88px; }
+@media (max-width: 759px) {
+  .matrix-result .matrix-position__link { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .matrix-position__link .matrix-position__arrow { display: none; }
+  .matrix-position__link .matrix-position__value { text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+}
+@media (min-width: 560px) {
+  .arcanum-reading-links ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
