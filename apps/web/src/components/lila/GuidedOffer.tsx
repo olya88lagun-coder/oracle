@@ -61,7 +61,7 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
   }
 
   return (
-    <section className="guided-offer" aria-labelledby="lila-offer-title">
+    <section id="guided-offer" className="guided-offer" aria-labelledby="lila-offer-title">
       <h3 ref={titleRef} id="lila-offer-title">
         С проводником — <span className="nowrap">{PRICE}</span>
       </h3>
