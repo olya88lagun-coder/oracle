@@ -67,7 +67,9 @@ export function ArcanaHubGrid() {
         <li key={arcanum.number}>
           <Link className="arcana-hub__card" href={arcanumPath(arcanum)}>
             <span className="arcana-hub__art">
-              <Image src={arcanumImage(arcanum, "card")} alt="" fill unoptimized sizes="(min-width: 900px) 220px, 40vw" />
+              <Image src={arcanumImage(arcanum, "card")} alt="" fill unoptimized sizes="(min-width: 1100px) 260px, (min-width: 700px) 30vw, 45vw" />
+              <span className="arcana-hub__art-number">{String(arcanum.number).padStart(2, "0")}</span>
+              <span className="arcana-hub__art-open" aria-hidden="true">↗</span>
             </span>
             <span className="arcana-hub__head">
               <b>{String(arcanum.number).padStart(2, "0")}</b>
