@@ -6,7 +6,7 @@
 .copy .labels,.sheet .labels { color:var(--lavender); }
 .read,.cover,.chapters button,.reader button { cursor:pointer; border:0; background:none; padding:0; min-height:44px; font:inherit; color:inherit; }
 .read { justify-self:start; color:var(--ink); background:var(--lavender-glow); border:1px solid var(--lavender); padding:11px 22px; border-radius:999px; }
-.cover { width:min(100%,390px); aspect-ratio:1; justify-self:center; position:relative; filter:drop-shadow(8px 12px 16px var(--bg)); }
+.cover { width:min(100%,490px); aspect-ratio:1; justify-self:center; position:relative; filter:drop-shadow(8px 12px 16px var(--bg)); }
 .cover img { width:100%; height:100%; display:block; clip-path:inset(2.3% 16% 6% 16.2% round 2%); }
 .cover span { position:absolute; inset:81% 21% auto 23%; height:9%; display:grid; place-items:center; background:var(--surface-2); border-block:1px solid var(--accent-line); color:var(--accent-hover); font:400 clamp(14px,1.3vw,18px)/1.1 var(--font-display); }
 .chapters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; padding:0; column-gap:30px; margin:0; }
@@ -18,14 +18,19 @@
 .main button:hover,.reader button:hover { color:var(--lavender-hover); }
 .main button:focus-visible,.reader button:focus-visible,.returnLink:focus-visible { outline:2px solid var(--lavender); outline-offset:2px; }
 .reader { width:min(1000px,96vw); max-width:96vw; max-height:96dvh; margin:auto; padding:0; background:var(--surface); color:var(--ink); border:1px solid var(--accent-line); border-radius:var(--radius); box-shadow:var(--shadow); overscroll-behavior:contain; }
-.reader[open] { display:flex; flex-direction:column; }
+.reader[open] { position:fixed; inset:0; margin:auto; height:min(696px,94dvh); display:flex; flex-direction:column; }
 .reader::backdrop { background:var(--scrim); }
 :global(body):has(.reader[open]) { overflow:hidden; }
 .tools { display:flex; flex:none; justify-content:space-between; align-items:center; padding:6px 16px; gap:4px; font-size:15px; }
 .tools button { min-width:44px; color:var(--accent-hover); }
 .reader .tools button[aria-pressed=true] { color:var(--lavender); }
-.viewport { overflow:auto; min-height:0; perspective:1600px; overscroll-behavior:contain; }
-.spread { display:grid; grid-template-columns:minmax(0,45fr) minmax(0,55fr); position:relative; isolation:isolate; }
+.contents,.stage { flex:1; min-height:0; }
+.contents { overflow:auto; padding:12px clamp(16px,4vw,42px); overscroll-behavior:contain; }
+.contents h3 { margin:0 0 16px; font:400 30px/1.2 var(--font-display); }
+.contents button[aria-current] { color:var(--lavender); }
+.stage { position:relative; overflow:hidden; perspective:1600px; }
+.viewport { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; }
+.spread { min-height:100%; display:grid; grid-template-columns:minmax(0,45fr) minmax(0,55fr); position:relative; isolation:isolate; }
 .reader .art { position:relative; min-height:420px; background:var(--surface-3); }
 .art img { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover; }
 .art span { position:absolute; inset:auto 0 0; background:linear-gradient(transparent,var(--scrim)); padding:56px 12px 22px; color:var(--ink); font:400 28px/1.2 var(--font-display); }
@@ -36,24 +41,56 @@
 @media (max-width:740px) {
   .preview,.chapters,.spread { grid-template-columns:minmax(0,1fr); }
   .preview { gap:10px; }
-  .cover { grid-row:1; width:min(234px,100%); }
+  .cover { grid-row:1; width:min(264px,100%); }
   .copy { gap:12px; }
   .copy h3 { font-size:27px; }
   .sheet { gap:12px; padding:20px; }
+  .reader[open] { height:96dvh; }
   .tools { padding:3px 9px; font-size:14px; }
-  .reader .art { min-height:clamp(124px,23dvh,200px); }
+  .reader .art { min-height:clamp(180px,32dvh,300px); }
   .art img { object-position:50% 35%; }
   .art span { font-size:23px; padding-bottom:12px; }
   .chapters button { gap:9px; }
 }
+.leaf { display:none; }
 @media (prefers-reduced-motion:no-preference) {
   .cover { transition:transform .4s; }
   .cover:hover { transform:perspective(900px) rotateY(-7deg); }
-  .spread::after { content:""; position:absolute; inset:0 0 0 45%; pointer-events:none; background:linear-gradient(105deg,var(--surface-3),var(--surface),var(--line-strong)); transform-origin:left center; animation:turn .55s ease-in-out both; }
-  .spread[data-back=true]::after { inset:0 55% 0 0; transform-origin:right center; animation-name:reverseTurn; }
-  @keyframes turn { from { transform:rotateY(0); } 70% { opacity:.9; } to { transform:rotateY(-179deg); opacity:0; } }
-  @keyframes reverseTurn { from { transform:rotateY(0); } 70% { opacity:.9; } to { transform:rotateY(179deg); opacity:0; } }
+  /* Turn the outgoing page around the spine, retaining its scroll position. */
+  .leaf {
+    --angle:-1;
+    display:block;
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    transform-origin:45% center;
+    clip-path:inset(0 0 0 45%);
+    background:var(--surface);
+    animation:turn .62s ease-in-out both;
+  }
+  .leaf > div { height:100%; }
+  .leaf[data-back=true] { --angle:1; clip-path:inset(0 55% 0 0); }
+  .leaf::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,transparent 30%,rgba(0,0,0,.48) 44%,rgba(255,231,208,.23) 51%,transparent 65%);
+    background-size:200% 100%;
+    animation:shade .62s ease-in-out both;
+  }
+  .leaf[data-back=true]::after { animation-direction:reverse; }
+  @keyframes turn {
+    from { transform:rotateY(0); }
+    45% { transform:rotateY(calc(76deg * var(--angle))) skewY(calc(4deg * var(--angle))); border-radius:10% / 5%; }
+    50% { transform:rotateY(calc(90deg * var(--angle))); }
+    to { transform:rotateY(calc(177deg * var(--angle))); opacity:0; }
+  }
+  .leaf > div { animation:face .62s steps(1,end) both; }
+  @keyframes face { 0% { opacity:1; } 50%,100% { opacity:0; } }
+  @keyframes shade { from { background-position:0% 0; } to { background-position:100% 0; } }
   @media(max-width:740px) {
-    .spread::after,.spread[data-back=true]::after { inset:0; }
+    .leaf,.leaf[data-back=true] { clip-path:none; transform-origin:left center; }
+    .leaf[data-back=true] { transform-origin:right center; }
   }
 }
