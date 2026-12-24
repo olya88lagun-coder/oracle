@@ -65,7 +65,7 @@ const MANUAL_POSTS: readonly BlogPost[] = [
     published: "2026-09-30",
     image: blogCoverFor("lila", "kak-igrat-v-lilu-onlain"),
     topic: "lila",
-    readingMinutes: 3,
+    readingMinutes: 4,
   },
   {
     slug: "zmei-i-strely-lily",
