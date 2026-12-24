@@ -1,6 +1,8 @@
 import { ARCANA } from "@oracle/content";
 import { describe, expect, test } from "vitest";
 import { arcanumPath } from "@/lib/arcana-paths";
+import { compatArcanumPath } from "@/lib/compat";
+import { COMPAT_ARCANA_EDITORIAL_UPDATED } from "./sovmestimost/compat-arcana-seo";
 import { ARCANA_EDITORIAL_UPDATED } from "./matrica-sudby/arcana-seo";
 import { BLOG_POSTS, blogPath } from "@/lib/blog";
 import { NOINDEX_DOCUMENT_PATHS } from "@/lib/legal";
@@ -34,6 +36,7 @@ describe("sitemap.xml", () => {
   test("an article carries its edit date, or else its publication date, as lastmod; pages without a reliable date carry none", () => {
     for (const post of BLOG_POSTS) expect(entry(blogPath(post))?.lastModified, post.slug).toEqual(new Date(post.updated ?? post.published));
     for (const arcanum of ARCANA) expect(entry(arcanumPath(arcanum))?.lastModified).toEqual(new Date(ARCANA_EDITORIAL_UPDATED));
+    for (const arcanum of ARCANA) expect(entry(compatArcanumPath(arcanum))?.lastModified).toEqual(new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
     expect(entry("/lila")?.lastModified).toBeUndefined();
     expect(entry("/")?.lastModified).toBeUndefined();
   });
