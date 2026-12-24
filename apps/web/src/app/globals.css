@@ -8999,3 +8999,52 @@ main:has(> .natal-intro)::before {
   .arcana-hub__card, .arcana-hub__art img, .arcana-hub__art-open, .arcana-hub__text-link span { transition: none; }
   .arcana-hub__card:hover { transform: none; }
 }
+
+
+/* Matrix calculator — clear two-column first screen and focused date-entry panel */
+.matrix-hero { min-height: 620px; display: flex; align-items: center; overflow: clip; }
+.matrix-hero__art img { opacity: .42; object-position: 58% 42%; }
+.matrix-hero::after { background: linear-gradient(90deg, rgba(11,10,14,.94) 0%, rgba(11,10,14,.78) 43%, rgba(11,10,14,.32) 100%), linear-gradient(0deg, var(--bg), transparent 22%); }
+.matrix-hero__inner { width: min(1200px, calc(100% - 48px)); padding-block: 64px 58px; }
+.matrix-hero__copy { max-width: 760px; }
+.matrix-intro { gap: 20px; }
+.matrix-intro h1 { max-width: 12ch; font-size: clamp(48px, 6.2vw, 76px); letter-spacing: -.035em; }
+.matrix-intro h1 span { max-width: 18ch; margin-top: 12px; font-size: .38em; letter-spacing: -.01em; }
+.matrix-intro .lead { max-width: 42em; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.75; }
+.matrix-live { width: min(100%, 580px); margin-inline: auto; }
+.matrix-form { max-width: 590px; margin-top: 32px; padding: 24px; border: 1px solid rgba(203,166,118,.28); border-radius: 20px; background: linear-gradient(145deg, rgba(23,21,27,.88), rgba(12,11,15,.92)); box-shadow: 0 20px 60px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.04); backdrop-filter: blur(12px); }
+.matrix-form .field { gap: 12px; }
+.matrix-form label { color: rgba(245,239,230,.88); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.matrix-form__row { grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 10px; }
+.matrix-form .input { min-width: 0; min-height: 58px; padding-inline: 16px; border: 1px solid rgba(203,166,118,.3); border-radius: 12px; background: rgba(8,7,10,.8); color: var(--ink); color-scheme: dark; font-size: 16px; }
+.matrix-form .input:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; border-color: var(--accent); }
+.matrix-form .button { min-height: 58px; padding-inline: 22px; border-radius: 12px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.24); }
+.matrix-form__promise { margin-top: 16px; color: var(--ink); font-size: 14px; }
+.matrix-form__note { color: rgba(235,228,218,.64); font-size: 13px; }
+.matrix-band__list { gap: 22px; padding-block: 22px; }
+.matrix-band__list li { padding-left: 20px; }
+.matrix-band__list strong { font-size: 15px; }
+.matrix-band__list span { line-height: 1.5; }
+@media (min-width: 900px) {
+  .matrix-hero__inner { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(340px, .96fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
+  .matrix-hero__copy { max-width: 680px; }
+  .matrix-live { width: min(100%, 540px); }
+}
+@media (min-width: 1200px) {
+  .matrix-hero { min-height: 700px; }
+  .matrix-hero__inner { grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr); }
+}
+@media (max-width: 620px) {
+  .matrix-hero { min-height: 0; }
+  .matrix-hero__inner { width: min(100% - 32px, 560px); padding-block: 42px 30px; }
+  .matrix-intro h1 { font-size: clamp(43px, 12vw, 58px); }
+  .matrix-form { margin-top: 24px; padding: 18px 16px; border-radius: 16px; }
+  .matrix-form__row { grid-template-columns: minmax(0, 1fr); }
+  .matrix-form .button { width: 100%; }
+  .matrix-band__list { grid-template-columns: 1fr; gap: 0; padding-block: 8px; }
+  .matrix-band__list li, .matrix-band__list li:first-child { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: baseline; gap: 8px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); }
+  .matrix-band__list li:last-child { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-form .input, .matrix-form .button { transition: none; }
+}
