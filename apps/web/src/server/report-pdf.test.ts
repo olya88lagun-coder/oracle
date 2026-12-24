@@ -25,7 +25,9 @@ describe("buildReportPdf", () => {
     const pdf = await buildReportPdf({ matrix: MATRIX, birthDate: "1988-11-18", chapters, assetsDir });
 
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
-    expect(pages(pdf)).toBeGreaterThanOrEqual(4);
+    // Обложка, оглавление, семь коротких глав и дневник.
+    expect(pages(pdf)).toBe(10);
+    expect(pdf.toString("latin1").match(/\/Subtype \/Link\b/g)).toHaveLength(8);
   });
 
   test("continues long chapters on the next pages instead of cutting them", async () => {
