@@ -11,10 +11,11 @@ import { DetailPager } from "@/components/detail/DetailPager";
 import { DetailToc } from "@/components/detail/DetailToc";
 import { ExpandAll } from "@/components/detail/ExpandAll";
 import { ImageZoom } from "@/components/detail/ImageZoom";
-import { ARCANA_HUB_PATH, arcanumFromParam, arcanumImage, arcanumJsonLd, arcanumParam, arcanumPath, MATRIX_PATH, shortDescription } from "@/lib/arcana-paths";
+import { ARCANA_HUB_PATH, arcanumFromParam, arcanumImage, arcanumJsonLd, arcanumParam, arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { BLOG_PATH } from "@/lib/blog";
-import { jsonLdScript, publicMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { ARCANA_EDITORIAL_UPDATED, arcanumEditorial, firstCompleteSentence } from "../arcana-seo";
 
 type Params = { params: Promise<{ arkan: string }> };
 
@@ -27,19 +28,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const arcanum = arcanumFromParam((await params).arkan);
   if (!arcanum) return {};
+  const { title, description } = arcanumEditorial(arcanum);
   return publicMetadata({
-    title: `${arcanum.number} аркан в матрице судьбы: значение ${arcanum.name} в плюсе и минусе`,
-    description: shortDescription(`Число ${arcanum.number} в матрице судьбы — аркан ${arcanum.name}. ${arcanum.essence[0] ?? ""}`),
+    title,
+    description,
     path: arcanumPath(arcanum),
     image: { url: arcanumImage(arcanum), alt: `Аркан ${arcanum.number} «${arcanum.name}»` },
   });
 }
 
-// Люди ищут «6 в матрице судьбы» без слова «аркан»: отвечаем на это прямо, тексты берём из разделов аркана
-const numberFaq = (arcanum: Arcanum) => [
-  { question: `Что значит число ${arcanum.number} в матрице судьбы?`, answer: shortDescription(`Число ${arcanum.number} в матрице судьбы — это аркан «${arcanum.name}». ${arcanum.essence[0] ?? ""}`) },
-  { question: `Что значит ${arcanum.number} в личности?`, answer: shortDescription(arcanum.personality[0] ?? "") },
-  { question: `Что значит ${arcanum.number} в центре матрицы?`, answer: shortDescription(arcanum.center[0] ?? "") },
+// Вопросы отвечают на запросы о числе и позициях. Видимые полные ответы совпадают с FAQPage.
+const numberFaq = (arcanum: Arcanum, example: string) => [
+  { question: `Что значит число ${arcanum.number} в матрице судьбы?`, answer: `Число ${arcanum.number} в матрице судьбы — это аркан «${arcanum.name}». ${arcanum.essence[0] ?? ""}` },
+  { question: `Что значит ${arcanum.number} в личности?`, answer: firstCompleteSentence(arcanum.personality[0] ?? "") },
+  { question: `Что значит ${arcanum.number} в центре матрицы?`, answer: firstCompleteSentence(arcanum.center[0] ?? "") },
+  { question: `Как отличить проявления ${arcanum.number} аркана в плюсе и минусе?`, answer: example },
 ];
 
 const neighbour = (number: number) => arcanumByNumber(((number - 1 + ARCANA.length) % ARCANA.length) + 1);
@@ -87,8 +90,18 @@ export default async function ArcanumPage({ params }: Params) {
   if (!arcanum) notFound();
   const previous = neighbour(arcanum.number - 1);
   const next = neighbour(arcanum.number + 1);
-  const jsonLd = JSON.stringify(arcanumJsonLd(arcanum, SITE_URL)).replace(/</g, "\\u003c");
-  const faq = numberFaq(arcanum);
+  const editorial = arcanumEditorial(arcanum);
+  const articleJsonLd = {
+    ...arcanumJsonLd(arcanum, SITE_URL),
+    description: editorial.description,
+    dateModified: ARCANA_EDITORIAL_UPDATED,
+  };
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "Матрица судьбы", path: MATRIX_PATH },
+    { name: "Все 22 аркана", path: ARCANA_HUB_PATH },
+    { name: `Аркан ${arcanum.number}`, path: arcanumPath(arcanum) },
+  ]);
+  const faq = numberFaq(arcanum, editorial.example);
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -98,8 +111,9 @@ export default async function ArcanumPage({ params }: Params) {
 
   return (
     <main className="detail-page arcanum-page arcanum-editorial">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumb) }} />
       <nav aria-label="Навигация" className="detail-crumbs">
         <Link className="touch-link" href={MATRIX_PATH}>
           Матрица судьбы
@@ -131,7 +145,7 @@ export default async function ArcanumPage({ params }: Params) {
               ))}
             </ul>
             <p className="detail-note arcanum-lead">
-              Число {arcanum.number} в матрице судьбы — это аркан {arcanum.name}. Разберём его значение в личности, центре, задачах, отношениях и денежных сценариях — с сильными сторонами и возможными перекосами.
+              {editorial.description}
             </p>
             <div className="detail-actions">
               <CalculatorLink className="button button--lavender">Рассчитать свою матрицу</CalculatorLink>
