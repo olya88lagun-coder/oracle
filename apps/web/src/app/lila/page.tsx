@@ -19,7 +19,7 @@ import { DEMO_INTENTION } from "@/server/product-demos";
 
 export const metadata: Metadata = publicMetadata({
   title: "Игра Лила онлайн — играть бесплатно, поле из 72 клеток",
-  description: "Играйте в Лилу онлайн бесплатно и без регистрации: сформулируйте намерение, бросайте кубик и проходите 72 клетки, у каждой тема, вопрос и ваша запись.",
+  description: "Играйте в Лилу онлайн бесплатно, одному и без регистрации: выберите намерение, бросайте кубик и проходите 72 клетки с вопросами для размышления.",
   path: LILA_PATH,
   absoluteTitle: true,
   image: SITE_PREVIEW_IMAGE,
