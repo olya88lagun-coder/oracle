@@ -1,0 +1,106 @@
+/* The report header becomes display:contents on wide screens.
+   Keep the reading controls with the introduction above the sticky index. */
+.actions { min-width: 0; }
+.actions > p { margin: 12px 0 0; font-size: 14px; line-height: 1.6; }
+.actions > div { margin-top: 14px; align-items: center; }
+.actions a { min-height: 48px; }
+.actions a:global(.report-pdf) { margin: 8px 0; }
+
+@media screen and (min-width: 960px) {
+  .actions { grid-column: 1 / -1; grid-row: 4; width: 49%; }
+  article:not(:has(:global(.natal-report__cover))) header .actions { width: min(100%, 760px); margin-bottom: 36px; }
+}
+
+@media screen and (max-width: 959px) {
+  article:global(.natal-report) header nav.contents {
+    position: static;
+    padding-block: 18px 8px;
+    margin-top: 20px;
+  }
+  article:global(.natal-report) header nav.contents > ol:global(.report-toc) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 10px;
+    gap: 0 16px;
+    padding: 0;
+    overflow: visible;
+  }
+  article:global(.natal-report) header nav.contents ol li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 4px;
+    border-top: 1px solid var(--line);
+  }
+  article:global(.natal-report) header nav.contents ol li a:global(.report-toc__title) {
+    align-items: center;
+    white-space: normal;
+    line-height: 1.35;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    min-height: 48px;
+    height: 100%;
+  }
+  article:global(.natal-report):has(.contents) > section:global(.natal-report__chapter) { scroll-margin-top: 16px; }
+  article > p:last-child a.calculate { width: 100%; }
+}
+@media screen and (max-width: 350px) {
+  article:global(.natal-report) header nav.contents > ol:global(.report-toc) { grid-template-columns: minmax(0, 1fr); }
+}
+
+article:global(.natal-report) > p:last-child a.calculate:global(.button) {
+  margin-top: 12px;
+  padding: 15px 26px;
+  color: var(--accent-ink);
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.book { max-width: 1120px; margin: 0 auto 10px; }
+.book summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 48px;
+  color: var(--accent-hover);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.book summary::-webkit-details-marker { display: none; }
+.book summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.book[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.book summary:hover span + span { text-decoration: underline; }
+.book :global(.book) { margin-top: 12px; }
+.book :global(.book__page):has(> :global(.book__cover)) {
+  background: radial-gradient(ellipse at 50% 34%, var(--surface-3), var(--bg) 74%);
+  border-color: var(--accent-line);
+  outline: 1px solid var(--accent-line);
+  outline-offset: -9px;
+  box-shadow: inset 5px 0 var(--surface-3), inset 6px 0 var(--accent-line);
+}
+.book :global(.book__cover) img {
+  width: min(92%, 35svh, 310px);
+  border-radius: 50%;
+  padding: 5px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--accent-line);
+  margin-bottom: 12px;
+}
+.book :global(.book__cover) :global(.book__title) {
+  font: 400 clamp(30px, 5vw, 48px)/1.14 var(--font-display);
+  color: var(--ink);
+}
+@media print {
+  .book, .actions, .calculate { display: none; }
+}

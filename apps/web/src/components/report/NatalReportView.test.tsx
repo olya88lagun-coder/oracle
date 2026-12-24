@@ -14,6 +14,15 @@ const CHAPTERS: StoredNatalChapter[] = [
 describe("NatalReportView", () => {
   const markup = renderToStaticMarkup(<NatalReportView chapters={CHAPTERS} date="1990-03-07" placeName="Москва" />);
 
+  test("keeps the paid reading controls together in the header before the contents", () => {
+    const paid = renderToStaticMarkup(<NatalReportView purchaseId="order-1" chapters={CHAPTERS} date="1990-03-07" placeName={null} />);
+    const actions = paid.split('aria-label="Чтение и PDF"')[1]?.split("</div>")[0];
+    expect(actions).toContain("Начать чтение");
+    expect(actions).toContain('href="/api/reports/order-1/pdf"');
+    expect(paid.indexOf("Чтение и PDF")).toBeLessThan(paid.indexOf("Оглавление"));
+    expect(paid).not.toContain("/primer/pdf");
+  });
+
   test("has one h1, the date and the place, and the disclaimer", () => {
     expect(markup.match(/<h1/g)).toHaveLength(1);
     expect(markup).toContain("по дате 07.03.1990, Москва");
@@ -51,7 +60,7 @@ describe("NatalReportView as a demo", () => {
   test("leads to the calculator instead of the portrait", () => {
     expect(demo).not.toContain('href="/portret"');
     expect(demo).toContain('href="/natalnaya-karta"');
-    expect(demo).toContain("Рассчитать свою карту");
+    expect(demo).toMatch(/<a [^>]*class="button [^"]*"[^>]*>Рассчитать свою карту<\/a>/);
   });
 
   test("still shows the chapters, the scenario and the disclaimer", () => {
