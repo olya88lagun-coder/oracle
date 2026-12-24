@@ -32,7 +32,10 @@ describe("cell addresses", () => {
   });
 
   test("describe a cell for search and structured data", () => {
-    expect(lilaCellDescription(cell12).length).toBeLessThanOrEqual(160);
+    const description = lilaCellDescription(cell12);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description.startsWith('Клетка 12 «Зависть» в игре Лила:')).toBe(true);
+    expect(new Set(LILA_CELLS.map(lilaCellDescription)).size).toBe(72);
     const ld = lilaCellJsonLd(cell12, "https://oracle.test");
     expect(ld).toMatchObject({ "@type": "Article", mainEntityOfPage: "https://oracle.test/lila/kletki/12-zavist", image: "https://oracle.test/lila/12-zavist.webp" });
   });

@@ -74,8 +74,9 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
         <form className="guided-offer__form" onSubmit={buy} noValidate>
           {!free && (
             <>
-              <label htmlFor="lila-receipt-email">E-mail для чека</label>
-              <input ref={emailRef} id="lila-receipt-email" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
+              <label htmlFor="lila-receipt-email">E-mail для чека <span aria-hidden="true">*</span></label>
+              <input ref={emailRef} id="lila-receipt-email" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" required aria-describedby="lila-receipt-hint" />
+              <p id="lila-receipt-hint" className="hint">На этот адрес придёт чек. Укажите почту, к которой у вас есть доступ.</p>
             </>
           )}
           <button type="submit" className="button button--ghost" disabled={busy || !ready}>
@@ -88,10 +89,13 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
           )}
         </form>
       ) : (
-        <Link className="text-link" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
-          Войти и начать с проводником
-          <Icon name="arrow-up-right" />
-        </Link>
+        <>
+          <Link className="button button--lavender" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
+            Войти и начать — {PRICE}
+            <Icon name="arrow-up-right" />
+          </Link>
+          <p className="hint">После входа укажите e-mail для чека и подтвердите оплату. Вход сам по себе ничего не списывает.</p>
+        </>
       )}
       {!free && <p className="privacy"><span className="nowrap">{PRICE}</span> за одну новую партию. Оплата до начала игры. Вход через VK ID нужен для партии с проводником.</p>}
     </section>
