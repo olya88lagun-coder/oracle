@@ -75,17 +75,19 @@ export function CompatResult({ compat, headingRef, actions }: Props) {
       <div className="card stack compat-pair">
         <Image className="compat-pair__art" src={arcanumImage(arcanum, "card")} alt="" width={480} height={480} unoptimized />
         <div className="stack compat-pair__body">
-          <p className="eyebrow">Аркан {arcanum.number}</p>
+          <p className="eyebrow compat-pair__number">Аркан {arcanum.number}</p>
           <p className="display compat-pair__name">{arcanum.name}</p>
           <p>{union.essence}</p>
-          <p className="compat-fact">
-            <strong>Что даёт: </strong>
-            {union.gives}
-          </p>
-          <p className="compat-fact">
-            <strong>Где стоит присмотреться: </strong>
-            {union.attention}
-          </p>
+          <div className="compat-pair__insights">
+            <p className="compat-fact compat-fact--resource">
+              <strong>Что даёт: </strong>
+              {union.gives}
+            </p>
+            <p className="compat-fact compat-fact--attention">
+              <strong>Где стоит присмотреться: </strong>
+              {union.attention}
+            </p>
+          </div>
           <p className="lila-turn__question">
             <strong>Вопрос для двоих:</strong> {union.question}
           </p>
@@ -106,7 +108,7 @@ export function CompatResult({ compat, headingRef, actions }: Props) {
         <Person title="Партнёр" person={compat.people[1]} />
       </div>
 
-      <section className="card stack" aria-labelledby="compat-summary-title">
+      <section className="card stack compat-summary" aria-labelledby="compat-summary-title">
         <h2 id="compat-summary-title">Где вы похожи и где различаетесь</h2>
         {compatSummary(compat, nameOf).map((line) => (
           <p key={line}>{line}</p>

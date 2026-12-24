@@ -16,6 +16,7 @@ import { salesEnabled } from "@/server/payments-deps";
 import { loadPortrait } from "@/server/profile-service";
 import { isOwnerUser } from "@/server/owner";
 import { currentUser } from "@/server/viewer";
+import "./compat-experience.css";
 
 export const metadata: Metadata = publicMetadata({
   title: "Матрица совместимости по дате рождения онлайн",
@@ -41,7 +42,7 @@ export default async function CompatibilityPage() {
   const profileDate = portrait?.birthDate ? toIsoDate(portrait.birthDate) : null;
   const paid = user ? (await listPaidPurchases(getDb(), user.id)).filter((purchase) => purchase.product === "matrix_report").map((purchase) => ({ birthDate: purchase.birthDate, purchaseId: purchase.id })) : [];
   return (
-    <main className="compat-scene">
+    <main className="compat-scene compat-experience">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(compatFaqJsonLd()) }} />
       <div className="compat-scene__art">
@@ -49,24 +50,22 @@ export default async function CompatibilityPage() {
       </div>
       <div className="compat-scene__content page page--wide stack">
         <section className="compat-hero-intro stack" aria-labelledby="compat-title">
-          <p className="eyebrow eyebrow--line">Практика · совместимость</p>
+          <p className="compat-intro__availability">Бесплатно · без регистрации</p>
           <h1 id="compat-title" className="display">
             Совместимость <br />
             по дате рождения
           </h1>
-          <p className="lead">Две даты — один общий аркан: как ваши матрицы судьбы разговаривают друг с другом. Без предсказаний — как повод для разговора.</p>
+          <p className="lead">Узнайте общий аркан вашей пары, сравните ключевые точки двух матриц судьбы и найдите темы для разговора. Без оценок и предсказаний.</p>
         </section>
         <CompatCalculator profileDate={profileDate} signedIn={Boolean(user)} paidReports={salesEnabled()} paid={paid} ownerFree={user ? await isOwnerUser(user.id) : false} />
         <p className="compat-help-links">
           <Link className="text-link" href={`${BLOG_PATH}/matritsa-sovmestimosti-rasshifrovka`}>
             Посмотреть пример результата
           </Link>
-          {" · "}
           <Link className="text-link" href={`${BLOG_PATH}/kak-schitaetsya-matritsa-sovmestimosti`}>
             Проверить формулу расчёта
           </Link>
           {acceptedPairPaths().length > 0 && <>
-            {" · "}
             <Link className="text-link" href={acceptedPairPaths()[0]!}>Совместимость по квадрату Пифагора</Link>
           </>}
         </p>
