@@ -53,11 +53,14 @@ const PAGE_SECTION_TITLES: Readonly<Record<SectionKey, string>> = { ...SECTION_T
 function SectionBody({ arcanum, sectionKey }: { arcanum: Arcanum; sectionKey: SectionKey }) {
   if (sectionKey === "resource" || sectionKey === "distortion") {
     return (
-      <ul>
-        {arcanum[sectionKey].map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <div className={`arcanum-points arcanum-points--${sectionKey}`}>
+        <p className="arcanum-points__label">{sectionKey === "resource" ? "Сильные проявления" : "На что обратить внимание"}</p>
+        <ul>
+          {arcanum[sectionKey].map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
     );
   }
   if (sectionKey === "action") return <p>{arcanum.action}</p>;
@@ -86,7 +89,7 @@ export default async function ArcanumPage({ params }: Params) {
   const toc = [...SECTIONS.map((key) => ({ id: sectionId(key), title: PAGE_SECTION_TITLES[key] })), { id: "arcanum-example", title: "Учебный пример" }];
 
   return (
-    <main className="detail-page arcanum-page">
+    <main className="detail-page arcanum-page arcanum-editorial">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }} />
       <nav aria-label="Навигация" className="detail-crumbs">
@@ -98,7 +101,7 @@ export default async function ArcanumPage({ params }: Params) {
 
       <div className="detail-grid">
         <aside className="detail-side">
-          <figure className="detail-media">
+          <figure className="detail-media arcanum-artwork">
             <ImageZoom src={arcanumImage(arcanum, "card")} fullSrc={arcanumImage(arcanum)} alt={`Аркан ${arcanum.number} «${arcanum.name}»`} width={440} height={440} priority />
             <figcaption>
               Аркан {arcanum.number} · {arcanum.name}
@@ -108,16 +111,16 @@ export default async function ArcanumPage({ params }: Params) {
         </aside>
 
         <div className="detail-main">
-          <header className="detail-head">
+          <header className="detail-head arcanum-intro">
+            <p className="arcanum-kicker">АРКАН {String(arcanum.number).padStart(2, "0")} <span>•</span> МАТРИЦА СУДЬБЫ</p>
             <h1 className={`display detail-title${arcanum.name.length > 14 ? " detail-title--long" : ""}`}>{arcanum.number} аркан — {arcanum.name}: значение в матрице судьбы</h1>
             <ul className="detail-tags" aria-label="Ключевые слова">
               {arcanum.keywords.map((keyword) => (
                 <li key={keyword}>{keyword}</li>
               ))}
             </ul>
-            <p className="detail-note">
-              Число {arcanum.number} в матрице судьбы — это аркан {arcanum.name}. Оно может стоять в личности, в центре, в задаче или на линиях
-              матрицы; ниже — значение для каждой позиции.
+            <p className="detail-note arcanum-lead">
+              Число {arcanum.number} в матрице судьбы — это аркан {arcanum.name}. Разберём его значение в личности, центре, задачах, отношениях и денежных сценариях — с сильными сторонами и возможными перекосами.
             </p>
             <div className="detail-actions">
               <CalculatorLink className="button button--lavender">Рассчитать свою матрицу</CalculatorLink>
