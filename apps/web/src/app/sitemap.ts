@@ -1,5 +1,6 @@
+import { ARCANA } from "@oracle/content";
 import type { MetadataRoute } from "next";
-import { MATRIX_PATH } from "@/lib/arcana-paths";
+import { arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { BLOG_PATH, BLOG_POSTS, blogPath } from "@/lib/blog";
 import { COMPAT_PATH } from "@/lib/compat";
 import { DOCUMENT_PATHS, NOINDEX_DOCUMENT_PATHS } from "@/lib/legal";
@@ -14,6 +15,7 @@ import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
 import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { TARO_DAY_PATH, TARO_PATH, taroCardPathsForSitemap } from "@/lib/taro-paths";
+import { ARCANA_EDITORIAL_UPDATED } from "./matrica-sudby/arcana-seo";
 
 // Приоритет — подсказка, а не команда (Google его не учитывает, Яндекс учитывает как намёк), но разведём виды страниц:
 // входы в практики выше, справочные и юридические страницы ниже, остальные (значения арканов, карт, клеток, знаков) — посередине
@@ -37,9 +39,10 @@ const priorityOf = (path: string): number => {
   return REFERENCE_PATHS.has(path) ? 0.3 : 0.5;
 };
 
-// lastmod только там, где есть настоящая дата: у статей это день выхода или последней правки (поле updated). У остальных страниц даты правки у нас нет,
-// а выдуманная (например, время сборки) заставила бы поисковик пересканировать неизменившееся и со временем перестать верить файлу
+// lastmod только там, где есть настоящая дата: статьи и публичные страницы арканов после редакторской правки.
+// Не используем время сборки: неизменившиеся страницы не должны сигнализировать обновление.
 const PUBLISHED = new Map(BLOG_POSTS.map((post) => [blogPath(post), new Date(post.updated ?? post.published)]));
+for (const arcanum of ARCANA) PUBLISHED.set(arcanumPath(arcanum), new Date(ARCANA_EDITORIAL_UPDATED));
 
 const noindexLegal = new Set<string>(NOINDEX_DOCUMENT_PATHS);
 const tarotCardPrefix = `${TARO_PATH}/karty/`;
