@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ArticleStudyFigure } from "@/components/blog/ArticleStudyFigure";
 import { ArticleBody } from "@/components/blog/ArticleBody";
 import { ArticleToc } from "@/components/blog/ArticleToc";
-import { HowToPlayLila } from "@/components/blog/HowToPlayLila";
+import { HowToPlayLila, lilaRulesFaqJsonLd } from "@/components/blog/HowToPlayLila";
 import { LilaIntention } from "@/components/blog/LilaIntention";
 import { LilaSnakesArrows } from "@/components/blog/LilaSnakesArrows";
 import { WhatIsMatrix } from "@/components/blog/WhatIsMatrix";
@@ -67,6 +67,7 @@ export default async function BlogPostPage({ params }: Params) {
     <main className="blog-article-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(blogPostJsonLd(post)) }} />
       {article && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleFaqJsonLd(article)) }} />}
+      {post.slug === "kak-igrat-v-lilu-onlain" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(lilaRulesFaqJsonLd()) }} />}
       <article>
         <header className="blog-article-head">
           <Link className="blog-back" href={BLOG_PATH}>
