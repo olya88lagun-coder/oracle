@@ -7,6 +7,7 @@ import type { ReactNode, Ref } from "react";
 import { arcanumImage, arcanumPath } from "@/lib/arcana-paths";
 import { compatArcanumPath, compatSummary, POINT_LABELS } from "@/lib/compat";
 import { CompatContext } from "./CompatContext";
+import { CompatPairMap } from "./CompatPairMap";
 
 type Props = { compat: Compatibility; headingRef?: Ref<HTMLHeadingElement>; actions: ReactNode };
 
@@ -72,6 +73,7 @@ export function CompatResult({ compat, headingRef, actions }: Props) {
       <h2 id="compat-pair-title" ref={headingRef} tabIndex={-1}>
         Аркан вашей пары
       </h2>
+      <CompatPairMap compat={compat} />
       <div className="card stack compat-pair">
         <Image className="compat-pair__art" src={arcanumImage(arcanum, "card")} alt="" width={480} height={480} unoptimized />
         <div className="stack compat-pair__body">
