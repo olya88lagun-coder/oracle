@@ -35,7 +35,11 @@ export default function LilaExamplePage() {
         </ol>
       </details>
       <div className={styles.closing}>
-        <Link className="button" href="/lila/igra">Играть <Icon name="arrow-right" /></Link>
+        <p>Посмотрели, как устроен итог? Теперь можно пройти собственную партию.</p>
+        <p className="row">
+          <Link className="button button--lavender" href="/lila/igra#intention-form">Начать с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)} <Icon name="arrow-right" /></Link>
+          <Link className="button button--ghost" href="/lila/igra#intention-form">Сначала попробовать бесплатно</Link>
+        </p>
         <p className="muted">{DISCLAIMER}</p>
       </div>
     </main>
