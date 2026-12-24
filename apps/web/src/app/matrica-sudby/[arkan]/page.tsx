@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const arcanum = arcanumFromParam((await params).arkan);
   if (!arcanum) return {};
   return publicMetadata({
-    title: `${arcanum.number} аркан ${arcanum.name} в матрице судьбы: в плюсе и в минусе`,
+    title: `${arcanum.number} аркан в матрице судьбы: значение ${arcanum.name} в плюсе и минусе`,
     description: shortDescription(`Число ${arcanum.number} в матрице судьбы — аркан ${arcanum.name}. ${arcanum.essence[0] ?? ""}`),
     path: arcanumPath(arcanum),
     image: { url: arcanumImage(arcanum), alt: `Аркан ${arcanum.number} «${arcanum.name}»` },
@@ -109,7 +109,7 @@ export default async function ArcanumPage({ params }: Params) {
 
         <div className="detail-main">
           <header className="detail-head">
-            <h1 className={`display detail-title${arcanum.name.length > 14 ? " detail-title--long" : ""}`}>{arcanum.name}</h1>
+            <h1 className={`display detail-title${arcanum.name.length > 14 ? " detail-title--long" : ""}`}>{arcanum.number} аркан — {arcanum.name}: значение в матрице судьбы</h1>
             <ul className="detail-tags" aria-label="Ключевые слова">
               {arcanum.keywords.map((keyword) => (
                 <li key={keyword}>{keyword}</li>
