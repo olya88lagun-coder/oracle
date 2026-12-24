@@ -19,6 +19,8 @@ describe("/lila", () => {
   test("the targets of those links exist", () => {
     expect(html).toContain('id="try"');
     expect(html).toContain('id="how"');
+    expect(html).toContain("стреле с клетки 54");
+    expect(html).toContain('href="/blog/kak-igrat-v-lilu-onlain"');
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 });
