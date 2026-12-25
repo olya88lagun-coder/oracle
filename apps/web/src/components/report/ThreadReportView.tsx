@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { calculateLifeThread, THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES } from "@oracle/core";
 import type { StoredThreadChapter } from "@oracle/db";
 import { calendarMatches, readingBlocks, threadBook } from "@/lib/thread-book";
@@ -53,7 +54,7 @@ export function ThreadReportView({ chapters, birthDate, today, purchaseId }: { p
 
       {ordered.map((chapter, index) => (
         <section key={chapter.id} id={`thread-chapter-${chapter.id}`} className="report-chapter thread-report__chapter stack" aria-labelledby={`thread-chapter-${chapter.id}-title`}>
-          <NightScene id={chapter.id} />
+          <Image className="thread-scene thread-art" src={`/thread-book/${chapter.id}.jpg`} alt="" width={1100} height={358} unoptimized />
           <p className="eyebrow">Глава {index + 1}</p>
           <h2 id={`thread-chapter-${chapter.id}-title`}>{THREAD_CHAPTER_TITLES[chapter.id]}</h2>
           {book?.notes[chapter.id] && <p className="thread-note">{book.notes[chapter.id]}</p>}
