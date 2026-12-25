@@ -449,3 +449,27 @@ body .thread-report.stack > * + * {
   .thread-report :is(a, .muted, .eyebrow) { color: var(--natal-print-ink); }
   .thread-report p:has(.thread-report__back) { display: none; }
 }
+
+.thread-result { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.thread-overview { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.thread-visual { display: grid; gap: 12px; min-width: 0; }
+.thread-visual > :is(h2,p) { margin: 0; }
+.thread-visual .thread-svg rect[fill="transparent"] { cursor: pointer; }
+.thread-visual > p { font-size: 15px; line-height: 1.5; }
+.thread-overview .thread-now { min-width: 0; gap: 14px; }
+.thread-overview .thread-focus { min-width: 0; }
+.thread-focus select { width: 100%; min-width: 0; max-width: 100%; }
+.thread-focus [role="status"]:empty { display: none; }
+.thread-now .thread-jump { justify-self: start; min-height: 46px; height: auto; white-space: normal; text-align: center; border-color: var(--accent-line); color: var(--accent-hover); }
+.thread-expand details { border-bottom: 1px solid var(--line); }
+.thread-expand summary { color: var(--accent); padding: 16px 0; cursor: pointer; }
+.thread-expand .thread-card { max-width: 70ch; padding-bottom: 24px; }
+#thread-result-title, #thread-offer { scroll-margin-top: 24px; }
+@media (min-width: 960px) {
+  .thread-overview { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); gap: 28px; }
+}
+@media (max-width: 600px) {
+  .thread-overview { gap: 12px; }
+  .thread-result .thread-now { padding: 16px; gap: 10px; }
+  .thread-focus .button { white-space: normal; }
+}

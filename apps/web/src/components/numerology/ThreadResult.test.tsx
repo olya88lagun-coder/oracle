@@ -47,12 +47,12 @@ test("the story picture button is there and its spec carries no date of birth", 
   expect(html).not.toContain("1990-07-15");
 });
 
-test("the offer block is absent without the offer prop and stands after the periods with it", () => {
+test("the offer block is absent without the offer prop and stands before the periods with it", () => {
   const plain = renderToStaticMarkup(<ThreadResult thread={thread} texts={TEXTS} iso="1990-07-15" />);
   expect(plain).not.toContain("Разбор нити");
   const html = renderToStaticMarkup(<ThreadResult thread={thread} texts={TEXTS} iso="1990-07-15" offer={{ signedIn: false, owner: false }} />);
   expect(html).toContain("Разбор нити — ");
-  expect(html.indexOf("Разбор нити — ")).toBeGreaterThan(html.indexOf("Большие отрезки жизни"));
+  expect(html.indexOf("Разбор нити — ")).toBeLessThan(html.indexOf("Большие отрезки жизни"));
 });
 
 test("year picker lists every year of the thread, marks the current one and starts on it", () => {
@@ -62,4 +62,11 @@ test("year picker lists every year of the thread, marks the current one and star
   expect(html).toContain("2026 · год 5 · перемены · сейчас");
   expect(html).toMatch(/<option value="2026" selected/);
   expect(html).not.toContain("Вернуться к текущему году");
+});
+
+test("restoring the year changes the displayed year only for valid choices", () => {
+  const render = (year: number) => renderToStaticMarkup(<ThreadResult thread={thread} texts={TEXTS} initialYear={year} />);
+  expect(render(2030)).toMatch(/<option value="2030" selected/);
+  expect(render(1800)).toMatch(/<option value="2026" selected/);
+  expect(render(2030)).not.toContain('href="#thread-offer"');
 });

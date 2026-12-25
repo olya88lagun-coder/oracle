@@ -29,7 +29,7 @@ function visibleBands(periods: readonly ThreadPeriod[], first: number, last: num
 }
 
 // markLabel: подпись метки; по умолчанию «Вы здесь», при просмотре другого года страница передаёт свою («2031 · год 5»)
-export function ThreadChart({ thread, initialMode = "window", markLabel }: { thread: LifeThread; initialMode?: Mode; markLabel?: (year: number, value: number) => string }) {
+export function ThreadChart({ thread, initialMode = "window", markLabel, onYear }: { thread: LifeThread; onYear?: (year: number) => void; initialMode?: Mode; markLabel?: (year: number, value: number) => string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [mode, setMode] = useState<Mode>(initialMode);
   const [width, setWidth] = useState(1000);
@@ -138,11 +138,15 @@ export function ThreadChart({ thread, initialMode = "window", markLabel }: { thr
 
   useEffect(() => setHover(null), [mode]);
 
-  function scrub(event: PointerEvent<SVGRectElement>) {
+  function indexAt(clientX: number) {
     const rect = svg.current?.getBoundingClientRect();
     if (!rect || years.length === 0) return;
-    const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * g.width;
-    setHover(clamp(Math.round(step ? (x - g.x0) / step : 0), 0, years.length - 1));
+    const x = ((clientX - rect.left) / Math.max(1, rect.width)) * g.width;
+    return clamp(Math.round(step ? (x - g.x0) / step : 0), 0, years.length - 1);
+  }
+
+  function scrub(event: PointerEvent<SVGRectElement>) {
+    setHover(indexAt(event.clientX) ?? null);
   }
 
   const hovered = hover === null ? null : years[hover];
@@ -234,7 +238,12 @@ export function ThreadChart({ thread, initialMode = "window", markLabel }: { thr
           <text y="-11" className="thread-tip__name" textAnchor="middle">{YEAR_NAMES[hovered.value]}</text>
         </g>
       </g>}
-      <rect x="0" y="0" width={g.width} height={g.height} fill="transparent" onPointerMove={scrub} onPointerDown={scrub} onPointerLeave={(event) => { if (clearsHoverOnLeave(event.pointerType)) setHover(null); }} />
+      <rect x="0" y="0" width={g.width} height={g.height} fill="transparent" onClick={onYear ? (event) => {
+        const index = indexAt(event.clientX);
+        const picked = index === undefined ? undefined : years[index];
+        setHover(null);
+        if (picked) onYear(picked.year);
+      } : undefined} onPointerMove={scrub} onPointerDown={scrub} onPointerLeave={(event) => { if (clearsHoverOnLeave(event.pointerType)) setHover(null); }} />
     </svg>
     <div className="thread-controls">
       <button className="button button--ghost thread-toggle" type="button" aria-pressed={mode === "all"} onClick={() => setMode(mode === "all" ? "window" : "all")}>Вся жизнь</button>

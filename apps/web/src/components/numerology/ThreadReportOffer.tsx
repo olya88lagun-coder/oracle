@@ -26,11 +26,11 @@ import {
   THREAD_OFFER_TITLE,
   threadOfferRefundLine,
 } from "@/lib/thread-copy";
-import { markThreadIntent, threadPurchaseBody } from "@/lib/thread-offer";
+import { rememberThreadExample, markThreadIntent, threadPurchaseBody } from "@/lib/thread-offer";
 import { useOfferViewGoal } from "../useOfferViewGoal";
 
-// Блок продажи «Разбора нити» под периодами. Дата рождения уходит на сервер только запросом покупки
-type Props = { iso: string; signedIn: boolean; owner: boolean };
+// Блок продажи «Разбора нити» после краткого результата. Дата рождения уходит на сервер только запросом покупки
+type Props = { year?: number; iso: string; signedIn: boolean; owner: boolean };
 
 const PRICE = `${THREAD_REPORT_PRICE_KOPECKS / 100} ₽`;
 
@@ -88,16 +88,16 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
   );
 }
 
-export function ThreadReportOffer({ iso, signedIn, owner }: Props) {
+export function ThreadReportOffer({ iso, signedIn, owner, year }: Props) {
   const id = useId();
   // У владелицы цели Метрики не считаются (как у натальной)
   const headingRef = useOfferViewGoal("thread_offer_view", !owner);
   return (
-    <section className="thread-offer card card--accent" aria-labelledby={`${id}-title`}>
+    <section id="thread-offer" tabIndex={-1} className="thread-offer card card--accent" aria-labelledby={`${id}-title`}>
       <h3 ref={headingRef} id={`${id}-title`} className="thread-offer__title">{THREAD_OFFER_TITLE} — <span className="nowrap">{PRICE}</span></h3>
       <p className="lead">{THREAD_OFFER_LEAD}</p>
       <ol className="thread-offer__chapters">{THREAD_OFFER_CHAPTERS.map((chapter) => <li key={chapter}>{chapter}</li>)}</ol>
-      <p><Link className="matrix-link" href={THREAD_PRIMER_PATH}>{THREAD_OFFER_EXAMPLE}</Link></p>
+      <p><Link className="matrix-link" href={THREAD_PRIMER_PATH} onNavigate={() => { if (year !== undefined) rememberThreadExample(sessionStore(), iso, year); }}>{THREAD_OFFER_EXAMPLE}</Link></p>
       {signedIn ? (
         <BuyForm iso={iso} free={owner} inputId={`${id}-email`} />
       ) : (

@@ -30,6 +30,7 @@ export default function ThreadReportExamplePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd([{ name: "Нумерология", path: NUMEROLOGY_PATH }, { name: "График судьбы", path: THREAD_PATH }, { name: "Пример разбора", path: PATH }])) }} />
       <div className="matrix-wrap stack">
         <p className="eyebrow">Пример на вымышленной дате</p>
+        <Link className="text-link" href={THREAD_PATH}>← К своему расчёту</Link>
         <ThreadReportView chapters={chapters} birthDate={DEMO_THREAD_BIRTH} today={DEMO_TODAY} />
         <p>
           <Link href={THREAD_PATH}>Построить свою нить</Link>

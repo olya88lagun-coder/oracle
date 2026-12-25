@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { markThreadIntent, takeThreadIntent, THREAD_PENDING_KEY, threadPurchaseBody } from "./thread-offer";
+import { rememberThreadExample, takeThreadExample, markThreadIntent, takeThreadIntent, THREAD_PENDING_KEY, threadPurchaseBody } from "./thread-offer";
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -33,4 +33,25 @@ describe("thread login intent", () => {
     expect(takeThreadIntent(null)).toBeNull();
     expect(() => markThreadIntent(null, "1990-03-07")).not.toThrow();
   });
+});
+
+test("example return is consumed once and does not consume the VK login intent", () => {
+  const store = fakeStorage();
+  markThreadIntent(store, "1984-04-01");
+  rememberThreadExample(store, "1990-03-07", 2031);
+  expect(takeThreadExample(store)).toEqual({ iso: "1990-03-07", year: 2031 });
+  expect(takeThreadExample(store)).toBeNull();
+  expect(takeThreadIntent(store)).toBe("1984-04-01");
+});
+
+test("ignore expired or malformed examples and unavailable storage", () => {
+  const store = fakeStorage();
+  rememberThreadExample(store, "1990-03-07", 2031);
+  const key = [...store.data.keys()][0]!;
+  store.setItem(key, JSON.stringify({ iso: "1990-03-07", year: 2031, created: Date.now() - 31 * 60_000 }));
+  expect(takeThreadExample(store)).toBeNull();
+  expect(store.data.size).toBe(0);
+  store.setItem(key, "{");
+  expect(takeThreadExample(store)).toBeNull();
+  expect(takeThreadExample(null)).toBeNull();
 });

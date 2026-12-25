@@ -29,3 +29,29 @@ export function takeThreadIntent(storage: IntentStorage | null): string | null {
   }
   return raw !== null && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
 }
+
+const EXAMPLE_KEY = "oracle-thread-example";
+const EXAMPLE_TTL = 30 * 60 * 1000;
+
+export function rememberThreadExample(storage: IntentStorage | null, iso: string, year: number) {
+  try {
+    storage?.setItem(EXAMPLE_KEY, JSON.stringify({ iso, year, created: Date.now() }));
+  } catch {
+    // Пример доступен и при отключённом хранилище.
+  }
+}
+
+export function takeThreadExample(storage: IntentStorage | null): { iso: string; year: number } | null {
+  try {
+    const raw = storage?.getItem(EXAMPLE_KEY);
+    if (!raw) return null;
+    storage?.removeItem(EXAMPLE_KEY);
+    const saved = JSON.parse(raw);
+    const age = Date.now() - saved?.created;
+    if (typeof saved?.iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(saved.iso) ||
+        !Number.isInteger(saved.year) || !Number.isFinite(saved.created) || age < 0 || age >= EXAMPLE_TTL) return null;
+    return { iso: saved.iso, year: saved.year };
+  } catch {
+    return null;
+  }
+}
