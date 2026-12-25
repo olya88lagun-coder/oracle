@@ -80,6 +80,7 @@
   color: #f3d8ac;
   line-height: 1.55;
 }
+.lila-finale img { transform: scale(1.06); }
 .lila-finale > div { text-wrap: balance; }
 .lila-recap { grid-row: 3; }
 .lila-finale img, .lila-finale::before {

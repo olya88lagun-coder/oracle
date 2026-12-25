@@ -142,8 +142,8 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
             <section className="lila-next-guide lila-book-offer">
               <GuideBook />
               <h2>Следующая партия с проводником</h2>
-              <p>С первого хода ИИ связывает клетки с вашим вопросом и записями. Если вы вернётесь на знакомую клетку, он поможет заметить, что изменилось.</p>
-              <p>В конце новой игры вы получите личную книгу из четырёх глав и один шаг на ближайшую неделю. Книгу можно скачать в PDF.</p>
+              <p>ИИ свяжет каждый ход с вашим вопросом и записями. При повторе поможет заметить, что изменилось.</p>
+              <p>В конце новой игры вы получите книгу в PDF. Внутри — четыре главы о вашем пути и конкретный шаг на неделю.</p>
               <Link href="/lila/primer" className="text-link">Посмотреть пример книги →</Link>
               <button type="button" className="button button--lavender" onClick={() => chooseNewGame(true)}>
                 Новая игра с проводником{ownerFree ? " бесплатно" : " · " + formatRubles(LILA_SESSION_PRICE_KOPECKS)}
