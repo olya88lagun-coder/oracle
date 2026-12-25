@@ -45,6 +45,13 @@ import { NatalSprite } from "./NatalSprite";
 // Один <h1>; оглавление, пять разделов, приглашение рассчитать карту, ссылки на тот же объект в других знаках и на соседние знаки.
 // Страница «планета в доме» («Венера в 7 доме») — та же вёрстка: вместо знаков — открытые дома того же тела; у страницы знака планеты — блок «<тело> в домах», если дома открыты.
 
+// Связываем предлог с названием знака/дома без изменения текстового содержания H1.
+function MeaningTitle({ name }: { name: string }) {
+  const parts = name.match(/^(.+?) (в(?:о)? .+)$/u);
+  if (!parts) return <>{name}</>;
+  return <>{parts[1]}{" "}<span className="natal-meaning-title__position">{parts[2]}</span></>;
+}
+
 const SECTION_KEYS = ["essence", "manifestation", "pitfalls", "questions", "limits"] as const;
 
 type AnyPage = NatalPageRef | NatalHousePageRef;
@@ -147,7 +154,7 @@ export function NatalPageView({ page, text, cover = natalCoverPath(page.slug), s
       <header className="natal-meaning-hero">
         <div>
           <p className="natal-meaning-hero__eyebrow">{MEANING_EYEBROW[page.kind]}</p>
-          <h1 id="meaning-title">{text.name}</h1>
+          <h1 id="meaning-title"><MeaningTitle name={text.name} /></h1>
           <p className="natal-meaning-hero__intro">{text.keywords.join(" · ").replace(/^./, (letter) => letter.toUpperCase())}</p>
           {summary && <p className="natal-meaning-summary">{summary}</p>}
           <NatalCalculatorLink className="natal-meaning-hero__link" label={MEANING_HERO_LINK} />
