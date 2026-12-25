@@ -7,10 +7,10 @@ export const YEAR_ARCANA_PATH = "/arkan-na-god";
 export const yearArcanumPath = (a: { number: number; slug: string }): string => `${YEAR_ARCANA_PATH}/arkan-${a.number}-${a.slug}`;
 const HANDOFF_KEY = "oracle-year-matrix-date";
 
-export function prepareMatrixHandoff(storage: IntentStorage | null, iso: string, source?: "year"): boolean {
+export function prepareMatrixHandoff(storage: IntentStorage | null, iso: string, source?: "year" | "offer"): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(HANDOFF_KEY, source === "year" ? `year:${iso}` : iso);
+    storage.setItem(HANDOFF_KEY, source ? `${source}:${iso}` : iso);
     return true;
   } catch { return false; }
 }
@@ -19,15 +19,16 @@ export function takeMatrixHandoff(storage: IntentStorage | null, today: Date): s
   return takeMatrixEntry(storage, today)?.iso ?? null;
 }
 
-// Все калькуляторы используют один одноразовый ключ. Метку получает только бесплатный переход с аркана года.
+// Все калькуляторы используют один одноразовый ключ. Различаем бесплатный переход и переход к покупке.
 export function takeMatrixEntry(storage: IntentStorage | null, today: Date) {
   try {
     const raw = storage?.getItem(HANDOFF_KEY);
     storage?.removeItem(HANDOFF_KEY);
     if (!raw) return null;
     const fromYear = raw.startsWith("year:");
-    const date = parseBirthDate(fromYear ? raw.slice(5) : raw, today);
-    return date ? { iso: toIsoDate(date), fromYear } : null;
+    const toOffer = raw.startsWith("offer:");
+    const date = parseBirthDate(fromYear || toOffer ? raw.slice(raw.indexOf(":") + 1) : raw, today);
+    return date ? { iso: toIsoDate(date), fromYear, toOffer } : null;
   } catch { return null; }
 }
 

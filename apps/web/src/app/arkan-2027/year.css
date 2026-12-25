@@ -33,6 +33,7 @@
 .year-card-actions .button { flex: 1 1 180px; }
 .year-status { overflow-wrap: anywhere; }
 .year-status:empty { display: none; }
+.year-reading > .touch-link { display: flex; width: fit-content; max-width: 100%; }
 .year-reading p { margin-bottom: 0; }
 .year-reading__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-block: 1px solid var(--line); padding: 26px 0; }
 .year-reading__pair h3 { font-size: 22px; }

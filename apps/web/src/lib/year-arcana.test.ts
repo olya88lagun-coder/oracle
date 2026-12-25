@@ -18,10 +18,13 @@ test("one-use tab handoff preserves date without changing profile or localStorag
   expect(takeMatrixHandoff(storage, new Date("2026-10-25"))).toBeNull();
   const today = new Date("2026-10-25");
   prepareMatrixHandoff(storage, "1992-03-14", "year");
-  expect(takeMatrixEntry(storage, today)).toEqual({ iso: "1992-03-14", fromYear: true });
+  expect(takeMatrixEntry(storage, today)).toEqual({ iso: "1992-03-14", fromYear: true, toOffer: false });
   expect(takeMatrixEntry(storage, today)).toBeNull();
   prepareMatrixHandoff(storage, "1992-03-14");
   expect(takeMatrixEntry(storage, today)?.fromYear).toBe(false);
+  prepareMatrixHandoff(storage, "1992-03-14", "offer");
+  expect(takeMatrixEntry(storage, today)).toEqual({ iso: "1992-03-14", fromYear: false, toOffer: true });
+  expect(takeMatrixEntry(storage, today)).toBeNull();
   prepareMatrixHandoff(storage, "invalid");
   expect(takeMatrixHandoff(storage, new Date("2026-10-25"))).toBeNull();
 });

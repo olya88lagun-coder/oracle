@@ -10,6 +10,7 @@ import { yearPrompts } from "@/lib/year-prompts";
 import { useYearView } from "./useYearView";
 import { arcanumImage, arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { sessionStore } from "@/lib/matrix-save";
+import { rememberYearReturn, type YearTarget } from "@/lib/year-return";
 import { prepareMatrixHandoff, yearArcanumPath } from "@/lib/year-arcana";
 import { yearAdvice } from "@/lib/year-arcana-advice";
 import { MATRIX_REPORT_TITLE_ID } from "../matrix/matrix-ids";
@@ -24,8 +25,10 @@ function YearOffer({ iso }: { iso: string }) {
       <p>Персональный разбор по вашей дате рождения. Семь глав, в том числе о личности, отношениях и деньгах. В конце — упражнение на 7 дней. Разбор можно скачать в PDF.</p>
     </div>
     <div className="year-offer__actions">
-      <Link className="button" href={`${MATRIX_PATH}#${MATRIX_REPORT_TITLE_ID}`} prefetch={false} onClick={() => {
-        prepareMatrixHandoff(sessionStore(), iso);
+      <Link className="button" href={`${MATRIX_PATH}#${MATRIX_REPORT_TITLE_ID}`} prefetch={false} id="year-link-offer" onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        rememberYearReturn(iso, "offer");
+        prepareMatrixHandoff(sessionStore(), iso, "offer");
         reachYearGoal("year_arcana_offer_click");
       }}>Что входит в разбор за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link>
       <a className="touch-link" href="/examples/matrix.pdf" onClick={() => reachYearGoal("year_arcana_pdf_click")} target="_blank" rel="noopener">
@@ -36,13 +39,22 @@ function YearOffer({ iso }: { iso: string }) {
   </aside>;
 }
 
-export function YearResult({ result, arcanum, iso, day, month }: { result: YearArcana; arcanum: Arcanum; iso: string; day: number; month: number }) {
+export function YearResult({ result, arcanum, iso, day, month, returnTo }: { result: YearArcana; arcanum: Arcanum; iso: string; day: number; month: number; returnTo?: YearTarget }) {
   const reading = useYearView<HTMLParagraphElement>("year_arcana_reading_view");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    if (returnTo) {
+      // Let the router finish restoring its scroll position before revealing the link.
+      const frame = requestAnimationFrame(() => {
+        const link = document.getElementById(`year-link-${returnTo}`) ?? heading.current;
+        link?.focus({ preventScroll: true });
+        link?.scrollIntoView({ block: "center", behavior: "instant" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [iso]);
+  }, [iso, returnTo]);
 
   return <section className="year-result" aria-labelledby="year-result-title">
     <div className="year-result__grid">
