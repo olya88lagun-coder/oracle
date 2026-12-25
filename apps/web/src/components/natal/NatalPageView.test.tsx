@@ -1,4 +1,4 @@
-import { NATAL_HOUSE_PAGES, natalPageBySlug, natalText } from "@oracle/content/natal";
+import { NATAL_HOUSE_PAGES, NATAL_PAGES, natalHouseText, natalPageBySlug, natalText } from "@oracle/content/natal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { acceptedNatalPage } from "@/lib/natal-pages";
@@ -7,7 +7,7 @@ import { NatalPageView } from "./NatalPageView";
 // cover: undefined — как на сайте (из списка обложек), null — без обложки, чтобы проверять эмблему
 function render(slug: string, cover?: string | null): string {
   const page = acceptedNatalPage(slug);
-  const text = natalText(slug);
+  const text = page?.kind === "house" ? natalHouseText(slug) : natalText(slug);
   if (!page || !text) throw new Error(`нет страницы ${slug}`);
   return renderToStaticMarkup(cover === undefined ? <NatalPageView page={page} text={text} /> : <NatalPageView page={page} text={text} cover={cover} />);
 }
@@ -20,7 +20,7 @@ describe("NatalPageView: Sun in Aries", () => {
   test("has one main, one h1 with the name of the position and the keywords under it", () => {
     expect(count(markup, /<main/g)).toBe(1);
     expect(count(markup, /<h1/g)).toBe(1);
-    expect(markup).toContain('<h1 id="meaning-title">Солнце в Овне</h1>');
+    expect(markup).toContain('<h1 id="meaning-title">Солнце <span class="natal-meaning-title__position">в Овне</span></h1>');
     expect(markup).toContain('<p class="natal-meaning-hero__intro">Инициатива · прямота · первый шаг</p>');
   });
 
@@ -71,7 +71,7 @@ describe("NatalPageView: ascendant in Cancer (without a cover)", () => {
   const markup = render("ascendent-v-rake", null);
 
   test("uses the AC mark instead of a body glyph and the ascendant wording", () => {
-    expect(markup).toContain('<h1 id="meaning-title">Асцендент в Раке</h1>');
+    expect(markup).toContain('<h1 id="meaning-title">Асцендент <span class="natal-meaning-title__position">в Раке</span></h1>');
     expect(markup).toContain('data-variant="asc" role="img" aria-label="Асцендент и знак Рака"');
     expect(markup).toContain('<span class="natal-emblem__axis" aria-hidden="true">AC</span>');
     expect(markup).toContain("<figcaption>Асцендент · Рак</figcaption>");
@@ -82,7 +82,7 @@ describe("NatalPageView: ascendant in Cancer (without a cover)", () => {
 describe("NatalPageView: Leo", () => {
   test("says «во Льве» in the title of the page and in the links", () => {
     const markup = render("luna-vo-lve");
-    expect(markup).toContain('<h1 id="meaning-title">Луна во Льве</h1>');
+    expect(markup).toContain('<h1 id="meaning-title">Луна <span class="natal-meaning-title__position">во Льве</span></h1>');
     expect(markup).toContain("<span>Луна во Льве</span>");
   });
 });
@@ -93,7 +93,7 @@ describe("NatalPageView: north node in Aries (emblem, without a cover)", () => {
   const markup = page && text ? renderToStaticMarkup(<NatalPageView page={page} text={text} cover={null} />) : "";
 
   test("has its own title, the node glyph from the sprite and a readable name for the emblem", () => {
-    expect(markup).toContain('<h1 id="meaning-title">Северный узел в Овне</h1>');
+    expect(markup).toContain('<h1 id="meaning-title">Северный узел <span class="natal-meaning-title__position">в Овне</span></h1>');
     expect(markup).toContain('data-variant="node" role="img" aria-label="Северный узел и знак Овна"');
     expect(markup).toContain('<use href="#glyph-node"></use>');
     expect(markup).toContain("<figcaption>Северный узел · Овен</figcaption>");
@@ -138,10 +138,21 @@ describe("NatalPageView: hero with the cover", () => {
     expect(sun).toContain('<p class="natal-meaning-hero__eyebrow">Планета в знаке</p>');
     expect(sun).toContain('class="natal-meaning-hero__link"');
     expect(sun).toContain("Рассчитать свою карту");
-    expect(sun).toContain('<h1 id="meaning-title">Солнце в Овне</h1>');
+    expect(sun).toContain('<h1 id="meaning-title">Солнце <span class="natal-meaning-title__position">в Овне</span></h1>');
     expect(render("ascendent-v-rake")).toContain(">Асцендент в знаке</p>");
     const page = natalPageBySlug("severnyy-uzel-v-ovne");
     const text = natalText("severnyy-uzel-v-ovne");
     expect(page && text && renderToStaticMarkup(<NatalPageView page={page} text={text} />)).toContain(">Северный узел в знаке</p>");
   });
+});
+
+
+test("all published meaning headings preserve their text and keep the position together", () => {
+  const pages = [...NATAL_PAGES, ...NATAL_HOUSE_PAGES].filter(({ slug }) => acceptedNatalPage(slug));
+  expect(pages.length).toBeGreaterThanOrEqual(156);
+  for (const { slug } of pages) {
+    const heading = render(slug).match(/<h1 id="meaning-title">(.+?)<\/h1>/u)?.[1];
+    expect(heading, slug).toMatch(/ <span class="natal-meaning-title__position">в(?:о)? .+<\/span>$/u);
+    expect(heading?.replace(/<[^>]+>/g, ""), slug).toBe((natalText(slug) ?? natalHouseText(slug))?.name);
+  }
 });
