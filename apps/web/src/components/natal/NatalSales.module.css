@@ -187,7 +187,7 @@ section.offer { scroll-margin-top: 28px; margin-top: 40px; }
 
 .orderIntro {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: 18px;
   align-items: center;
   padding: 10px 0 20px;
@@ -196,34 +196,50 @@ section.offer { scroll-margin-top: 28px; margin-top: 40px; }
 }
 .cover.miniature {
   justify-self: center;
-  width: 96px;
+  width: 144px;
   padding: 10px 6px 10px 12px;
   border-radius: 3px 6px 6px 3px;
   box-shadow: 6px 10px 14px var(--scrim);
 }
 .miniature::before { inset: 5px 4px 5px 9px; outline: 0; }
 .miniature::after { inset: 3px -5px -5px 2px; border-width: 1px; }
-.miniature .bookTitle { font-size: 14px; line-height: 1.15; }
+.miniature .bookTitle { white-space: nowrap; font-size: 18px; line-height: 1.15; }
 .miniature .art { font-size: 24px; }
 section.offer li:global(.natal-offer__chapter) {
-  grid-template-columns: 44px 22px minmax(0, 1fr);
+  grid-template-columns: var(--seal-size, 44px) 22px minmax(0, 1fr);
   column-gap: 8px;
 }
 .seal {
   grid-column: 1;
   grid-row: 1 / 3;
   align-self: center;
-  width: 44px;
+  width: var(--seal-size, 44px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--bg) center / cover;
 }
 .offer :global(.natal-offer__chapter--picked) .seal { box-shadow: 0 0 0 2px var(--accent); }
-@media (max-width: 420px) {
-  .orderIntro { gap: 12px; grid-template-columns: 103px minmax(0, 1fr); }
+@media (min-width: 960px) {
+  .offer { --seal-size: 62px; }
+}
+@media (max-width: 480px) {
+  .orderIntro { gap: 16px; grid-template-columns: 126px minmax(0, 1fr); }
+  .cover.miniature { width: 118px; }
+  .miniature .bookTitle { font-size: 15px; }
   .offer .orderIntro p { font-size: 14px; line-height: 1.5; }
 }
 @media (max-width: 350px) {
-  .orderIntro { grid-template-columns: 1fr; }
+  .orderIntro { grid-template-columns: 1fr; text-align: center; gap: 22px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover::before {
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 42%, rgb(255 219 150 / 18%) 50%, transparent 58%) 100% 0 / 320% 100% no-repeat;
+    animation: gilding 1.8s ease-in-out .2s both;
+  }
+  .cover:hover::before { animation-name: gildingHover; }
+}
+@keyframes gilding { to { background-position: 0 0; } }
+@keyframes gildingHover { from { background-position: 0 0; } to { background-position: 100% 0; } }

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import natal from "./NatalEdition.module.css";
 import styles from "./Edition.module.css";
 
 type Progress = { bookmark: string; days: number };
@@ -73,6 +74,36 @@ export function Week() {
         ))}
       </div>
       <p aria-live="polite">{count === 7 ? "Что вы заметили за неделю? Какой один шаг хочется сохранить?" : `Отмечено дней — ${count} из 7`}</p>
+      <small>{temporary ? "Отметки доступны до закрытия страницы." : "Отметки сохраняются только в этом браузере."}</small>
+    </div>
+  );
+}
+
+export function GuidedWeek({ prompts }: { prompts: readonly string[] }) {
+  const { progress: { days }, update, temporary } = useContext(Reading);
+  const [selected, select] = useState<number | null>(null);
+  const firstPending = prompts.findIndex((_, i) => !(days & (1 << i)));
+  const day = selected ?? (firstPending < 0 ? prompts.length - 1 : firstPending);
+  const count = prompts.filter((_, i) => days & (1 << i)).length;
+  const done = Boolean(days & (1 << day));
+  return (
+    <div className={styles.week} role="group" aria-label="Мои семь дней">
+      <p className="eyebrow">Мои семь дней</p>
+      <p aria-live="polite">{count === prompts.length ? "Неделя завершена. Какой шаг хочется сохранить?" : `Отмечено дней — ${count} из ${prompts.length}`}</p>
+      <progress className={natal.progress} aria-label="Выполнено дней" value={count} max={prompts.length} />
+      <div className={styles.days}>
+        {prompts.map((prompt, i) => (
+          <button key={prompt} type="button" aria-label={`День ${i + 1}${days & (1 << i) ? ", выполнен" : ""}`}
+            aria-pressed={day === i} onClick={() => select(i)}>
+            {days & (1 << i) ? "✓" : i + 1}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite"><strong>День {day + 1} · </strong>{prompts[day]}</p>
+      <button type="button" className={natal.complete} onClick={() => {
+        select(day);
+        update({ days: days ^ (1 << day) });
+      }}>{done ? "Снять отметку" : "Отметить день"}</button>
       <small>{temporary ? "Отметки доступны до закрытия страницы." : "Отметки сохраняются только в этом браузере."}</small>
     </div>
   );

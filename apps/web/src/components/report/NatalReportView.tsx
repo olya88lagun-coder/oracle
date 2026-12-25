@@ -1,8 +1,10 @@
+import { Fragment } from "react";
+import { prompts, reflections } from "./natalPractice";
 import { NatalBookCover, chapterArt } from "@/components/natal/NatalBookCover";
 import { keyTextFor } from "@/lib/natal-texts";
 import { NatalFrontispiece } from "./NatalFrontispiece";
 import { natalQuestions } from "@/lib/natal-questions";
-import { Bookmark, ReadingProvider, Resume, Week } from "./ReadingTools";
+import { Bookmark, ReadingProvider, Resume, GuidedWeek } from "./ReadingTools";
 import styles from "./Edition.module.css";
 import natal from "./NatalEdition.module.css";
 import { NATAL_CHAPTER_IDS, NATAL_CHAPTER_TITLES, natalChapterOutline, type NatalChapterOutline } from "@oracle/core/natal-report";
@@ -122,6 +124,7 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
           const next = links[index + 1];
           const paragraphs = chapter.paragraphs ?? [];
           const lastIndex = paragraphs.length - 1;
+          const guide = chapter.id === "scenario" ? null : reflections[chapter.id];
           return (
             <section key={chapter.id} id={`natal-chapter-${chapter.id}`} className="report-chapter natal-report__chapter stack" aria-labelledby={`natal-chapter-${chapter.id}-title`}>
               <div className={chartData ? styles.opener : undefined}>
@@ -151,16 +154,36 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
                 </ul>
               )}
               {paragraphs.map((paragraph, position) => (
-                <p key={position} className={["report-text", position === 0 && "natal-report__lead", lastIndex >= 2 && position === lastIndex && "natal-report__takeaway"].filter(Boolean).join(" ")}>
-                  {paragraph}
-                </p>
+                <Fragment key={position}>
+                  {position === 0 && guide ? (
+                    <div className={natal.focus}>
+                      <span>Ключевая мысль</span>
+                      <p className="report-text natal-report__lead">{paragraph}</p>
+                    </div>
+                  ) : (
+                    <p className={["report-text", position === 0 && "natal-report__lead", lastIndex >= 2 && position === lastIndex && "natal-report__takeaway"].filter(Boolean).join(" ")}>
+                      {paragraph}
+                    </p>
+                  )}
+                  {guide && position === Math.floor(lastIndex / 2) && (
+                    <div className={natal.reflection}>
+                      <p><strong>Сильная сторона</strong>{guide.strength}</p>
+                      <p><strong>Зона роста</strong>{guide.growth}</p>
+                    </div>
+                  )}
+                </Fragment>
               ))}
+              {guide && paragraphs.length > 0 && (
+                <div className={natal.practice}>
+                  <p><strong>Попробуйте сегодня</strong>{guide.step}</p>
+                </div>
+              )}
               {chapter.scenario && (
                 <div className="natal-report__scenario">
                   <Scenario chapter={chapter} />
                 </div>
               )}
-              {chapter.scenario?.experiment && <Week />}
+              {chapter.scenario?.experiment && <GuidedWeek prompts={prompts} />}
               <nav className={styles.navigation} aria-label={"Переходы из главы " + (index + 1)}>
                 <a href="#natal-report-contents">↑ Оглавление</a>
                 {next && <a href={"#" + next.anchor}>{next.title} →</a>}
