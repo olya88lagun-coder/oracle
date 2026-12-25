@@ -1,0 +1,82 @@
+/* Главная Таро, без изменений страниц игры, трактовок и общей темы. */
+.taro-cat-page .taro-cat-hero { --practice-hero-height: clamp(390px, 37vw, 530px); }
+.taro-cat-page .taro-cat-hero__inner { display: grid; align-items: center; padding-block: 44px; }
+.taro-cat-page .taro-cat-hero__copy { max-width: 680px; }
+.taro-cat-page .taro-cat-hero h1 { min-height: 0; font-size: clamp(48px, 5.4vw, 76px); }
+.taro-cat-page .taro-cat-hero__art img { object-position: 65% 50%; }
+body .taro-cat-page .taro-cat-hero__copy > .lead { max-width: 36em; margin-top: 18px; }
+.taro-cat-page .taro-cat-hero__actions { gap: 10px; }
+.taro-cat-page .taro-cat-hero__actions > :is(.button,.matrix-link) { padding-inline: 20px; }
+
+.taro-home-day { position: relative; display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(20px, 4vw, 72px); padding: clamp(22px, 3vw, 40px); margin-top: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 18% 40%, var(--lavender-glow), transparent 44%), linear-gradient(135deg, var(--surface-2), var(--surface)); }
+.taro-home-day__art { display: grid; place-items: center; min-height: 200px; text-decoration: none; }
+.taro-home-day__art > img { display: block; width: auto; height: 200px; max-width: 100%; object-fit: contain; border-radius: 6px; }
+.taro-home-day__fan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; width: min(100%, 340px); padding: 12px 8px; }
+.taro-home-day__fan img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: var(--shadow); }
+.taro-home-day__fan img:first-child { transform: translateX(12px) rotate(-10deg); }
+.taro-home-day__fan img:last-child { transform: translateX(-12px) rotate(10deg); }
+.taro-home-day__fan img:nth-child(2) { position: relative; z-index: 1; transform: translateY(-8px); }
+.taro-home-day__copy { display: grid; justify-items: start; gap: 14px; min-width: 0; }
+.taro-home-day__copy h2 { margin: 0; font-size: clamp(30px, 3vw, 43px); line-height: 1.16; text-wrap: balance; }
+.taro-home-day__copy p { margin: 0; color: var(--ink-soft); max-width: 48ch; line-height: 1.6; }
+.taro-home-day__copy .taro-home-day__name { color: var(--accent-hover); font-size: 22px; }
+.taro-home-day__copy .button { min-height: 48px; border-radius: 999px; }
+.taro-home-day a:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 4px; }
+
+.taro-cat-page .taro-spreads-promo { padding-block: clamp(34px, 4vw, 60px) 12px; }
+.taro-cat-page .taro-spreads-promo__list > li { content-visibility: visible; contain-intrinsic-block-size: none; }
+.taro-cat-page .taro-spread-tile { border-color: var(--line-strong); }
+.taro-cat-page .taro-spread-tile__text { gap: 5px; }
+.taro-cat-page .taro-spread-tile .eyebrow { font-size: 14px; letter-spacing: .07em; }
+.taro-cat-page .taro-spread-tile strong { font-size: clamp(20px, 2vw, 26px); }
+.taro-cat-page .taro-spread-tile__go { color: var(--accent-hover); }
+.taro-cat-page .taro-spread-tile__art { aspect-ratio: auto; }
+@media (min-width: 640px) {
+  .taro-cat-page .taro-spreads-promo__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .taro-cat-page .taro-spread-tile { padding: 14px; grid-template-rows: auto 1fr; gap: 14px; }
+  .taro-cat-page .taro-spread-tile__art { aspect-ratio: 2 / 1; }
+  .taro-cat-page .taro-spread-tile__art .taro-glyph { width: 70px; padding: 5px; }
+}
+@media (min-width: 1100px) {
+  .taro-cat-page .taro-spread-tile { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: 1fr; padding: 14px; }
+  .taro-cat-page .taro-spread-tile__art { aspect-ratio: auto; min-height: 164px; }
+}
+.taro-cat-page .taro-cat__search { border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 12px; background: var(--surface); }
+.taro-cat-page .taro-cat__search:focus-within { border-color: var(--accent-hover); }
+.taro-cat-page .taro-cat__search input::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; }
+.taro-cat-page .taro-cat__search input { appearance: none; -webkit-appearance: none; font-size: 16px; }
+.taro-cat-page .taro-cat__filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding-bottom: 0; border: 0; }
+.taro-cat-page .taro-cat__filters button { border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 6px; background: var(--surface); gap: 6px; }
+.taro-cat-page .taro-cat__filters button[aria-pressed="true"] { color: var(--lavender-ink); background: var(--lavender); border-color: var(--lavender); font-weight: 600; }
+.taro-cat-page .taro-cat__filters button[aria-pressed="true"] b { color: inherit; }
+.taro-cat-page .taro-cat__filters b { font-size: 14px; }
+.taro-cat-page .taro-cat__keywords { color: var(--ink-soft); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.taro-cat-page .taro-cat__caption { gap: 4px; }
+
+@media (max-width: 859px) {
+  .taro-cat-page .taro-cat__filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .taro-cat-page .taro-cat-hero { min-height: 0; }
+  .taro-cat-page .taro-cat-hero__inner { min-height: 0; padding-block: 26px 32px; }
+  .taro-cat-page .taro-cat-hero__art { height: 100%; }
+  .taro-cat-page .taro-cat-hero__art img { object-position: 50% 38%; }
+  .taro-cat-page .taro-cat-hero::after { height: 100%; background: linear-gradient(90deg, var(--practice-hero-shade-mobile), var(--practice-hero-shade-edge)), linear-gradient(0deg, var(--bg) 0%, transparent 65%); }
+  .taro-cat-page .taro-cat-hero h1 { font-size: clamp(36px, 9vw, 49px); line-height: 1.12; }
+  body .taro-cat-page .taro-cat-hero__copy > .lead { font-size: 16px; line-height: 1.5; }
+  .taro-cat-page .taro-cat-hero__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+  .taro-cat-page .taro-cat-hero__actions > .button { grid-column: 1 / -1; }
+  .taro-cat-page .taro-cat-hero__actions > .matrix-link { min-height: 48px; padding: 10px 8px; font-size: 14px; text-align: center; }
+  .taro-home-day { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px; }
+  .taro-home-day__art { min-height: 0; }
+  .taro-home-day__fan { width: min(75%, 220px); }
+  .taro-home-day__art > img { height: 156px; }
+  .taro-home-day__copy { gap: 10px; }
+  .taro-home-day__copy .button { width: 100%; }
+  .taro-cat-page .taro-spread-tile { padding: 10px; gap: 10px; grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); }
+  .taro-cat-page .taro-spread-tile__art { min-height: 90px; }
+  .taro-cat-page .taro-spread-tile__art .taro-glyph { width: 46px; }
+  .taro-cat-page .taro-cat__filters button { gap: 4px; }
+  .taro-cat-page .taro-cat__meta { gap: 8px; }
+  .taro-cat-page .taro-cat__meta p:first-child { min-width: 0; overflow-wrap: anywhere; }
+}
