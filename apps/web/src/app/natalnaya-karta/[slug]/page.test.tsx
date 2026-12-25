@@ -1,7 +1,7 @@
 import { ACCEPTED_BATCHES, NATAL_HOUSE_PAGES, NATAL_PAGES } from "@oracle/content/natal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import sitemap from "../../sitemap";
+import { natalEditorialSummary, natalRelatedGroups } from "../meaning-seo";
 import NatalMeaningPage, { dynamicParams, generateMetadata, generateStaticParams } from "./page";
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
@@ -38,20 +38,67 @@ describe("/natalnaya-karta/[slug]", () => {
   });
 
   test("every accepted page has a different title and description", async () => {
-    const seen = new Set<string>();
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    const summaries = new Set<string>();
     for (const { slug } of generateStaticParams()) {
       const metadata = await generateMetadata(params(slug));
-      seen.add(`${String(metadata.title)}|${String(metadata.description)}`);
+      const page = accepted.find((item) => item.slug === slug)!;
+      const summary = natalEditorialSummary(page);
+      expect(summary, slug).toBeTruthy();
+      summaries.add(summary!);
+      const description = String(metadata.description);
+      expect(description.length, slug).toBeGreaterThan(60);
+      expect(description.length, slug).toBeLessThanOrEqual(160);
+      expect(description, slug).toContain(String(metadata.title).split(":")[0]);
+      expect(metadata.alternates?.canonical, slug).toBe(`/natalnaya-karta/${slug}`);
+      titles.add(String(metadata.title));
+      descriptions.add(description);
     }
-    expect(seen.size).toBe(accepted.length);
+    expect(titles.size).toBe(accepted.length);
+    expect(descriptions.size).toBe(accepted.length);
+    expect(summaries.size).toBe(accepted.length);
+  });
+
+  test("all related groups point only at distinct, accepted pages connected by sign, house or planet", () => {
+    const slugs = new Set(accepted.map((page) => page.slug));
+    for (const page of accepted) {
+      const links = natalRelatedGroups(page).flatMap((group) => group.pages);
+      expect(links.length, page.slug).toBeGreaterThan(0);
+      expect(new Set(links.map((item) => item.slug)).size, page.slug).toBe(links.length);
+      for (const item of links) {
+        expect(slugs.has(item.slug), item.slug).toBe(true);
+        expect(item.slug).not.toBe(page.slug);
+        if (page.kind === "house") {
+          expect(item.kind === "house" ? item.house === page.house : item.body === page.body).toBe(true);
+        } else {
+          expect(item.kind !== "house" && item.sign === page.sign && item.body !== page.body).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("renders specific editorial answers and contextual links for sign and house pages", async () => {
+    const sign = renderToStaticMarkup(await NatalMeaningPage(params("solntse-v-ovne")));
+    expect(sign).toContain('class="natal-meaning-summary">Инициатива, прямота');
+    expect(sign).toContain('Другие положения в знаке «Овен»');
+    expect(sign).toContain('href="/natalnaya-karta/luna-v-ovne"');
+    expect(sign).toContain('href="/natalnaya-karta/ascendent-v-ovne"');
+    const house = renderToStaticMarkup(await NatalMeaningPage(params("venera-v-7-dome")));
+    expect(house).toContain('Ценность партнёрства, дипломатия');
+    expect(house).toContain('Другие планеты в 7 доме');
+    expect(house).toContain('href="/natalnaya-karta/mars-v-7-dome"');
+    expect(house).toContain('href="/natalnaya-karta/venera-v-ovne"');
   });
 
   test("renders the Article and BreadcrumbList markup before the page", async () => {
     const markup = renderToStaticMarkup(await NatalMeaningPage(params("luna-v-rake")));
     const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(markup)?.[1] ?? "";
-    const graph = JSON.parse(json.replace(/\\u003c/g, "<"))["@graph"] as { "@type": string; headline?: string; itemListElement?: { name: string }[] }[];
+    const graph = JSON.parse(json.replace(/\\u003c/g, "<"))["@graph"] as { "@type": string; headline?: string; description?: string; dateModified?: string; itemListElement?: { name: string }[] }[];
     expect(graph.map((item) => item["@type"])).toEqual(["Article", "BreadcrumbList"]);
     expect(graph[0]?.headline).toBe("Луна в Раке: значение в натальной карте");
+    expect(graph[0]?.description).toBe((await generateMetadata(params("luna-v-rake"))).description);
+    expect(graph[0]?.dateModified).toBe("2026-12-25");
     expect(graph[1]?.itemListElement?.map((item) => item.name)).toEqual(["Натальная карта", "Луна в Раке"]);
     expect(markup.indexOf("application/ld+json")).toBeLessThan(markup.indexOf("<main"));
   });
