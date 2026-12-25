@@ -60,6 +60,8 @@ for (const page of [...acceptedNatalPages(), ...acceptedHousePages()]) {
   if (natalEditorialSummary(page)) PUBLISHED.set(natalPagePath(page), new Date(NATAL_MEANING_EDITORIAL_UPDATED));
 }
 
+for (const path of taroCardPathsForSitemap()) PUBLISHED.set(path, new Date("2026-12-25"));
+
 const noindexLegal = new Set<string>(NOINDEX_DOCUMENT_PATHS);
 const tarotCardPrefix = `${TARO_PATH}/karty/`;
 
@@ -67,11 +69,11 @@ const isLunarDayPath = (path: string): boolean =>
   path.startsWith(`${LUNAR_CALENDAR_PATH}/`) && parseDaySlug(path.slice(LUNAR_CALENDAR_PATH.length + 1)) !== null;
 
 export function sitemapPaths(): string[] {
-  const majorCards = new Set(taroCardPathsForSitemap());
+  const tarotCards = new Set(taroCardPathsForSitemap());
   return PUBLIC_PATHS.filter((path) => {
     if (noindexLegal.has(path)) return false;
     if (isLunarDayPath(path)) return false;
-    if (path.startsWith(tarotCardPrefix)) return majorCards.has(path);
+    if (path.startsWith(tarotCardPrefix)) return tarotCards.has(path);
     return true;
   });
 }

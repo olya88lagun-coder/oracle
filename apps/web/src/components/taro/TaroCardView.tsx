@@ -2,6 +2,8 @@ import { arcanumBySlug } from "@oracle/content";
 import { TAROT_DECK, TAROT_SECTION_TITLES, TAROT_SUIT_LABELS, type TarotCard } from "@oracle/content/tarot";
 import { tarotCombos } from "@oracle/content/tarot-combos";
 import Link from "next/link";
+import Image from "next/image";
+import "./taro-card-editorial.css";
 import { DetailPager } from "@/components/detail/DetailPager";
 import { DetailToc } from "@/components/detail/DetailToc";
 import { ImageZoom } from "@/components/detail/ImageZoom";
@@ -91,48 +93,58 @@ export function TaroCardView({ card }: { card: TarotCard }) {
         › {TAROT_SUIT_LABELS[card.suit]}
       </nav>
 
-      <div className="detail-grid">
-        <aside className="detail-side">
-          <figure className="detail-media detail-media--card">
-            <ImageZoom src={taroCardImage(card, "card")} fullSrc={taroCardImage(card)} alt={alt} width={277} height={480} priority />
-            <figcaption>{TARO_AUTHOR_CREDIT}</figcaption>
-          </figure>
+      <div className="taro-card-layout">
+        <header className="detail-head taro-card-heading">
+          <p className="detail-eyebrow">{card.suit === "major" ? `Таро · Старший аркан ${card.rank}` : `Таро · ${TAROT_SUIT_LABELS[card.suit]}`}</p>
+          <h1 className={`display detail-title${card.name.length > 14 ? " detail-title--long" : ""}`}>{card.name}</h1>
+          <ul className="detail-tags" aria-label="Ключевые слова">
+            {card.keywords.map((keyword) => (
+              <li key={keyword}>{keyword}</li>
+            ))}
+          </ul>
+        </header>
+
+        <figure className="detail-media detail-media--card taro-card-art">
+          <ImageZoom src={taroCardImage(card, "card")} fullSrc={taroCardImage(card)} alt={alt} width={277} height={480} priority />
+          <figcaption>{TARO_AUTHOR_CREDIT}</figcaption>
+        </figure>
+
+        <section className="taro-card-overview" aria-labelledby="taro-quick-title">
+          <h2 id="taro-quick-title">Значение карты</h2>
+          <div className="taro-card-polarities">
+            <div className="taro-card-polarity">
+              <h3>Ресурс</h3>
+              <p>{card.resource[0]}</p>
+            </div>
+            <div className="taro-card-polarity taro-card-polarity--shadow">
+              <h3>Сложная сторона</h3>
+              <p>{card.distortion[0]}</p>
+            </div>
+          </div>
+          <div className="taro-card-today">
+            <h3>Если карта выпала вам</h3>
+            <p>{card.action}</p>
+          </div>
+          <nav className="taro-card-jumps" aria-label="Быстрые переходы по значению карты">
+            <a href="#razdel-essence">Читать подробно</a>
+            <a href="#razdel-love">В отношениях</a>
+            <a href="#razdel-money">В деле и деньгах</a>
+            {combos.length > 0 && <a href={`#${COMBOS_ID}`}>Сочетания</a>}
+          </nav>
+          <div className="detail-actions">
+            <Link className="button button--lavender" href={TARO_DAY_PATH}>Вытянуть карту дня</Link>
+            <Link className="matrix-link" href={`${TARO_PATH}#znacheniya`}>Все карты</Link>
+          </div>
+        </section>
+
+        <aside className="taro-card-toc">
           <DetailToc items={toc} />
         </aside>
 
-        <div className="detail-main">
-          <header className="detail-head">
-            <p className="detail-eyebrow">{card.suit === "major" ? `Старший аркан ${card.rank}` : TAROT_SUIT_LABELS[card.suit]}</p>
-            <h1 className={`display detail-title${card.name.length > 14 ? " detail-title--long" : ""}`}>{card.name}</h1>
-            <ul className="detail-tags" aria-label="Ключевые слова">
-              {card.keywords.map((keyword) => (
-                <li key={keyword}>{keyword}</li>
-              ))}
-            </ul>
-            {matrix && (
-              <p className="detail-note">
-                В матрице судьбы этот аркан имеет номер {matrix.number}. <Link href={arcanumPath(matrix)}>Аркан {matrix.number} в матрице</Link>
-              </p>
-            )}
-            <div className="detail-actions">
-              <Link className="button button--lavender" href={TARO_DAY_PATH}>
-                Вытянуть карту дня
-              </Link>
-              <Link className="matrix-link" href={`${TARO_PATH}#znacheniya`}>
-                Все карты
-              </Link>
-            </div>
-          </header>
-
-          <section className="card stack taro-quick" aria-labelledby="taro-quick-title">
-            <h2 id="taro-quick-title">Если карта выпала вам</h2>
-            <p>{card.action}</p>
-            <a className="matrix-link" href="#razdel-essence">Читать подробно</a>
-          </section>
-
+        <div className="taro-card-article">
           <div className="detail-sections">
             {visible.map((key) => (
-              <section key={key} id={sectionId(key)} className="detail-section" aria-labelledby={`${sectionId(key)}-title`}>
+              <section key={key} id={sectionId(key)} className={`detail-section taro-card-section--${key}`} aria-labelledby={`${sectionId(key)}-title`}>
                 <h2 id={`${sectionId(key)}-title`}>{TAROT_SECTION_TITLES[key]}</h2>
                 <SectionBody card={card} sectionKey={key} />
                 <SpreadsForSection sectionKey={key} />
@@ -144,11 +156,16 @@ export function TaroCardView({ card }: { card: TarotCard }) {
                 <p>Как {card.name} может читаться рядом с другими картами в раскладе. Это образы для размышления, а не готовые ответы.</p>
                 <ul className="taro-combos">
                   {combos.map((combo) => (
-                    <li key={combo.partner.slug}>
-                      <strong>
-                        {card.name} и <Link href={taroCardPath(combo.partner)}>{combo.partner.name}</Link>.
-                      </strong>{" "}
-                      {combo.text}
+                    <li key={combo.partner.slug} className="taro-card-combo">
+                      <div className="taro-card-combo__images" aria-hidden="true">
+                        <Image src={taroCardImage(card, "thumb")} alt="" width={92} height={160} loading="lazy" unoptimized />
+                        <span>+</span>
+                        <Image src={taroCardImage(combo.partner, "thumb")} alt="" width={92} height={160} loading="lazy" unoptimized />
+                      </div>
+                      <div className="taro-card-combo__text">
+                        <strong>{card.name} и <Link href={taroCardPath(combo.partner)}>{combo.partner.name}</Link></strong>
+                        <p>{combo.text}</p>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -158,6 +175,11 @@ export function TaroCardView({ card }: { card: TarotCard }) {
           <p className="taro-card-spreads">
             <Link href={TARO_SPREADS_PATH}>Все расклады</Link>
           </p>
+          {matrix && (
+            <p className="detail-note">
+              В матрице судьбы этот аркан имеет номер {matrix.number}. <Link href={arcanumPath(matrix)}>Аркан {matrix.number} в матрице</Link>
+            </p>
+          )}
           <TaroMatrixBridge context="card" id="taro-bridge" />
         </div>
       </div>

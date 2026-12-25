@@ -1,4 +1,6 @@
+import { TAROT_DECK } from "@oracle/content/tarot";
 import { describe, expect, test } from "vitest";
+import { spreadPath, TARO_SPREADS } from "@/lib/taro-spreads";
 import { SITE_URL } from "@/lib/site";
 import sitemap from "../../sitemap";
 import { GET, generateStaticParams } from "./route";
@@ -30,11 +32,16 @@ describe("section sitemaps", () => {
     expect((await locs("obshchee.xml")).some((url) => /\/(luna|luna-segodnya|lunnyy-kalendar|dni-nedeli)(\/|$)/.test(url))).toBe(false);
   });
 
-  test("the tarot section lists hubs, spreads and major arcana only", async () => {
+  test("the tarot section lists hubs, every spread and all 78 cards exactly once", async () => {
     const taro = await locs("taro.xml");
-    expect(taro).toContain(`${SITE_URL}/taro`);
-    expect(taro).toContain(`${SITE_URL}/taro/karty/mag`);
-    expect(taro.some((url) => url.includes("/taro/karty/zhezly-tuz"))).toBe(false);
-    expect(taro.filter((url) => url.includes("/taro/karty/"))).toHaveLength(22);
+    expect(TAROT_DECK).toHaveLength(78);
+    const expected = [
+      `${SITE_URL}/taro`,
+      `${SITE_URL}/taro/karta-dnya`,
+      `${SITE_URL}/taro/rasklady`,
+      ...TARO_SPREADS.map((spread) => `${SITE_URL}${spreadPath(spread)}`),
+      ...TAROT_DECK.map((card) => `${SITE_URL}/taro/karty/${card.slug}`),
+    ];
+    expect(taro.sort()).toEqual(expected.sort());
   });
 });

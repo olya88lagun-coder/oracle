@@ -1,0 +1,87 @@
+/* Страницы карт Таро: отдельный слой, не меняющий общие шаблоны Матрицы и Лилы. */
+.taro-card-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(108px, 35%);
+  grid-template-areas: "heading art" "credit credit" "overview overview" "toc toc" "article article";
+  gap: 20px 14px;
+  align-items: start;
+}
+.taro-card-layout > * { min-width: 0; }
+.taro-card-heading { grid-area: heading; align-self: start; gap: 12px; }
+.taro-card-heading .detail-title { text-wrap: balance; overflow-wrap: anywhere; }
+.taro-card-heading .detail-tags { display: flex; gap: 6px; }
+.taro-card-heading .detail-tags li {
+  border: 1px solid var(--line-strong); border-radius: 6px;
+  margin: 0; padding: 4px 8px; line-height: 1.5;
+}
+.taro-card-art { grid-area: art; }
+.taro-card-art .detail-media__frame { width: 100%; border-radius: 5px; }
+.taro-card-art .detail-zoom { right: 5px; bottom: 5px; }
+.taro-card-art figcaption { line-height: 1.45; }
+.taro-card-overview { grid-area: overview; display: grid; gap: 16px; }
+.taro-card-overview h2 { margin: 0; font-size: clamp(25px, 3vw, 36px); }
+.taro-card-polarities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.taro-card-polarity {
+  padding: 14px; border-radius: 14px; border: 1px solid var(--line-strong);
+  background: linear-gradient(140deg, rgba(188, 155, 108, .10), transparent), var(--surface);
+}
+.taro-card-polarity--shadow { background: linear-gradient(140deg, rgba(178, 154, 223, .12), transparent), var(--surface); }
+.taro-card-polarity h3, .taro-card-today h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; color: var(--accent); }
+.taro-card-polarity--shadow h3 { color: #d0bdf2; }
+.taro-card-polarity p, .taro-card-today p { margin: 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.taro-card-today { padding: 16px 18px; border-left: 2px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; }
+.taro-card-jumps { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.taro-card-jumps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 14px; text-underline-offset: 4px; }
+.taro-card-overview .detail-actions .matrix-link { display: inline-flex; align-items: center; min-height: 44px; }
+.taro-card-toc { grid-area: toc; }
+.taro-card-article { grid-area: article; }
+.taro-card-article .detail-section { scroll-margin-top: 24px; }
+.taro-card-article .taro-card-section--resource,
+.taro-card-article .taro-card-section--distortion,
+.taro-card-article .taro-card-section--question {
+  border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+  background: var(--surface); margin-bottom: 16px;
+}
+.taro-card-article .taro-card-section--question { border-color: var(--line-strong); }
+.taro-card-article .taro-combos { display: grid; gap: 12px; padding: 0; list-style: none; }
+.taro-card-article .taro-combos li + li { margin-top: 0; }
+.taro-card-combo {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: start; gap: 14px;
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--surface);
+}
+.taro-card-combo__images { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.taro-card-combo__images img { width: 50px; height: auto; border-radius: 2px; }
+.taro-card-combo__images span { color: var(--accent); font-size: 16px; }
+.taro-card-combo__text strong { display: block; font-size: 16px; line-height: 1.45; }
+.taro-card-combo__text p { margin: 8px 0 0; font-size: 15px; line-height: 1.65; }
+.taro-card-combo__text a { display: inline; color: var(--accent); text-underline-offset: 3px; }
+@media (max-width: 859px) {
+  .taro-card-heading .detail-title { font-size: clamp(28px, 7.4vw, 42px); }
+  .taro-card-heading .detail-title--long { font-size: clamp(25px, 6.8vw, 36px); }
+  .taro-card-heading .detail-eyebrow { letter-spacing: .04em; }
+  .taro-card-art { display: contents; }
+  .taro-card-art .detail-media__frame { grid-area: art; }
+  .taro-card-art figcaption { grid-area: credit; margin: -8px 0 0; font-size: 14px; }
+  .taro-card-polarity { padding: 12px; }
+  .taro-card-polarity p { font-size: 14px; }
+  .taro-card-combo { grid-template-columns: 1fr; }
+  .taro-card-combo__images { justify-content: flex-start; }
+  .taro-card-combo__images img { width: 56px; }
+}
+@media (max-width: 350px) {
+  .taro-card-polarities { grid-template-columns: 1fr; }
+}
+@media (min-width: 860px) {
+  .taro-card-layout {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 680px);
+    grid-template-areas: "art heading" "art overview" "toc article";
+    gap: 22px 56px; justify-content: center;
+  }
+  .taro-card-heading { align-self: start; }
+  .taro-card-art .detail-media__frame { width: min(100%, 300px); }
+  .taro-card-art .detail-zoom { right: 12px; bottom: 12px; }
+  .taro-card-polarity { padding: 18px; }
+  .taro-card-combo { padding: 18px; grid-template-columns: 140px minmax(0, 1fr); }
+  .taro-card-combo__images img { width: 60px; }
+  .taro-card-toc .detail-toc { margin-top: 0; }
+}

@@ -70,12 +70,16 @@ describe("sitemap.xml", () => {
     expect(urls.has(`${SITE_URL}/lunnyy-kalendar`)).toBe(false);
   });
 
-  test("lists only the 22 major arcana card pages, not the minor ones", () => {
-    const majors = taroCardPathsForSitemap();
-    expect(majors).toHaveLength(22);
-    for (const path of majors) expect(entry(path)?.priority, path).toBe(0.5);
+  test("lists the full tarot deck with all 78 unique card pages", () => {
+    const cards = taroCardPathsForSitemap();
+    expect(cards).toHaveLength(78);
+    expect(new Set(cards).size).toBe(78);
+    for (const path of cards) {
+      expect(entry(path)?.priority, path).toBe(0.5);
+      expect(entry(path)?.lastModified, path).toEqual(new Date("2026-12-25"));
+    }
     expect(entry("/taro/karty/mag")).toBeDefined();
-    expect(entry("/taro/karty/zhezly-tuz")).toBeUndefined();
+    expect(entry("/taro/karty/zhezly-tuz")).toBeDefined();
     expect(entry("/taro")).toBeDefined();
     expect(entry("/taro/rasklady")).toBeDefined();
   });
