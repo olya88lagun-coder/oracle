@@ -84,3 +84,93 @@
   .home-practices .practice-card p { max-width: 76%; }
   .home-practices .practice-card__cta { margin-top: auto; white-space: normal; text-align: center; }
 }
+
+
+/* Главная: короткий путь от первого экрана к практике, с исходной художественной сценой. */
+.home .hero__text > * + * { margin-top: 14px; }
+.home .hero__cta { display: grid; gap: 10px; }
+.home .hero__cta > * { margin: 0 !important; }
+.home .hero__promise { font-size: 14px; line-height: 1.55; color: var(--ink); }
+.home .hero__promise .muted, .home .hero-date .input::placeholder { color: var(--ink-soft); }
+.home .home-hero-form { display: grid; gap: 10px; align-items: start; }
+.home-hero-form > p { margin: 0; }
+.home .home-hero-form .hero-date { max-width: none; }
+.home .home-hero-form .button { width: 100%; min-height: 48px; white-space: normal; text-align: center; }
+.home .hero__all { width: fit-content; min-height: 44px; }
+.home .home-content { padding-top: clamp(18px, 2.5vw, 34px); }
+.home .home-content > * + * { margin-top: clamp(24px, 3.1vw, 44px); }
+.home .home-content h2[id] { scroll-margin-top: 24px; }
+.home .home-seasonal .home-year { gap: 16px; padding: 22px 28px; }
+.home .home-seasonal .home-year__copy { gap: 6px; }
+.home .home-seasonal .home-year__copy p:not(.eyebrow) { color: var(--ink); font-size: 15px; line-height: 1.5; }
+.home .home-seasonal .home-year h2 { font-size: clamp(24px, 3vw, 34px); text-wrap: balance; }
+.home .home-intents { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 0; border: 0; }
+.home .home-intents__intro { padding: 0; }
+.home .home-intents__intro h2 { font-size: clamp(26px, 3vw, 34px); }
+.home .home-intents__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home .home-intents__item { min-height: 64px; padding: 12px 14px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--line-strong); border-radius: 14px; background: linear-gradient(145deg, var(--surface-2), var(--surface)); }
+.home .home-intents__item h3 { min-width: 0; font-family: var(--font-body); font-size: 15px; font-weight: 600; line-height: 1.4; text-wrap: wrap; }
+.home .home-intents__action { flex: none; margin: 0; }
+.home .home-intents__action svg { width: 18px; height: 18px; flex-basis: 18px; }
+.home .home-intents__item:hover { border-color: var(--accent); }
+.home .home-daily { display: grid; gap: 16px; }
+.home .home-daily__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.home .home-daily__grid > * { min-width: 0; }
+.home .home-daily .moon-portal { text-align: left; justify-items: stretch; padding: 22px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.home .home-daily .moon-portal__halo { position: absolute; top: 16px; right: 16px; width: 88px; height: 88px; }
+.home .home-daily .moon-portal__halo img { width: 72px; height: 72px; inset: 8px; }
+.home .home-daily .moon-portal__body { justify-items: start; gap: 8px; }
+.home .home-daily .moon-portal__eyebrow { letter-spacing: .08em; padding-right: 84px; }
+.home .home-daily .moon-portal h2 { font-size: clamp(21px, 3vw, 29px); line-height: 1.16; padding-right: 86px; text-wrap: wrap; min-height: 56px; }
+.home .home-daily .moon-portal__text, .home .home-daily .moon-portal__streak { font-size: 14px; }
+.home .home-daily .moon-portal__chips, .home .home-daily .moon-portal__week { justify-content: flex-start; }
+.home .home-daily .moon-portal__chips li { padding: 4px 9px; }
+.home .home-daily .moon-portal__day img { width: 28px; height: 28px; }
+.home .home-daily .moon-portal__day.is-today img { width: 36px; height: 36px; }
+.home .home-daily .moon-portal__cta { margin-top: 4px; }
+.home .home-day-card { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; border: 1px solid var(--accent-line); border-radius: var(--radius-lg); background: var(--surface); }
+.home .home-day-card__art { object-fit: cover; object-position: 76% center; z-index: -2; }
+.home .home-day-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--scrim) 0%, var(--scrim) 36%, var(--scrim-clear) 100%); }
+.home .home-day-card__body { display: grid; gap: 10px; padding: 24px; max-width: 74%; }
+.home .home-day-card h3 { font-size: clamp(26px, 3vw, 38px); }
+.home .home-day-card p { margin: 0; color: var(--ink); font-size: 15px; }
+.home .home-day-card .button { justify-self: start; text-align: center; min-height: 44px; white-space: normal; }
+.home .home-practices .practice-grid { gap: 14px; }
+.home .home-practices .practice-card { min-height: 228px; aspect-ratio: auto; }
+.home .home-practices .practice-card p { color: var(--ink); line-height: 1.5; }
+.home .home-practices .practice-card__cta { margin-top: 6px; min-height: 44px; padding: 10px 16px; font-size: 14px; }
+.home .home-practices .practice-card h3 { font-size: clamp(24px, 3vw, 30px); }
+.home .home-practices .practice-card__body { gap: 8px; }
+.home .practices-note { max-width: 95ch; font-size: 14px; line-height: 1.55; }
+@media (min-width: 760px) {
+  .home .home-intents__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home .home-intents__item { min-height: 72px; padding: 14px 18px; }
+  .home .home-practices .practice-card { min-height: 252px; }
+  .home .home-practices .practice-card__body { max-width: 63%; }
+}
+@media (min-width: 900px) {
+  .home .hero { min-height: 590px; padding-top: 110px; padding-bottom: 52px; }
+  .home .hero .display { max-width: 11em; font-size: clamp(46px, 4.6vw, 66px); }
+  .home .hero__text { max-width: 690px; }
+  .home .hero .lead { max-width: 570px; font-size: 18px; }
+  .home .home-hero-form { grid-template-columns: minmax(0, 210px) max-content; gap: 12px; }
+  .home .home-daily__grid { grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); gap: 20px; }
+  .home .home-daily .moon-portal { padding: 24px 28px; }
+}
+@media (max-width: 759px) {
+  .home .hero { padding-top: 18px; }
+  .home .hero .display { max-width: 11em; font-size: clamp(30px, 8.2vw, 36px); }
+  .home .hero .lead { font-size: 15px; line-height: 1.5; }
+  .home .hero__art, .home .hero::before { height: 260px; }
+  .home .home-hero-form { max-width: 440px; }
+  .home .hero__cta { margin-top: 14px; }
+  .home .home-seasonal .home-year { padding: 18px; gap: 12px; }
+  .home .home-seasonal .home-year__copy p:not(.eyebrow) { font-size: 14px; }
+  .home .home-daily .moon-portal { padding: 16px; }
+  .home .home-day-card__body { padding: 20px; max-width: 83%; }
+  .home .home-practices .practice-card { min-height: 196px; }
+  .home .home-practices .practice-card__body { padding: 18px; width: 100%; max-width: none; align-content: center; }
+  .home .home-practices .practice-card h3 { max-width: 11em; text-wrap: wrap; }
+  .home .home-practices .practice-card p { max-width: 75%; font-size: 14px; }
+  .home .home-practices .practice-card__cta { margin-top: 3px; }
+}
