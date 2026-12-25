@@ -17,9 +17,10 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { observeYearView } from "@/lib/year-arcana-analytics";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
-import { prepareMatrixHandoff, takeMatrixHandoff } from "@/lib/year-arcana";
+import { prepareMatrixHandoff, takeMatrixEntry } from "@/lib/year-arcana";
 import { COMPAT_PATH } from "@/lib/compat";
 import {
   browserStorage,
@@ -75,6 +76,7 @@ export function MatrixCalculator({
   const inputRef = useRef<HTMLInputElement>(null);
   // Защита от двойного клика: второй запрос попал бы под лимит и показал бы ложную ошибку
   const savingRef = useRef(false);
+  const pendingYearView = useRef(false);
   const yearHandoffRef = useRef<string | null | undefined>(undefined);
 
   const parsed = useMemo(
@@ -117,7 +119,11 @@ export function MatrixCalculator({
   useEffect(() => {
     const storage = browserStorage();
     const stored = readStoredBirthDate(storage, new Date());
-    if (yearHandoffRef.current === undefined) yearHandoffRef.current = takeMatrixHandoff(sessionStore(), new Date());
+    if (yearHandoffRef.current === undefined) {
+      const entry = takeMatrixEntry(sessionStore(), new Date());
+      yearHandoffRef.current = entry?.iso ?? null;
+      pendingYearView.current = entry?.fromYear ?? false;
+    }
     const handoff = yearHandoffRef.current;
     const picked = handoff ? { date: handoff } : pickBirthDate({ profile: initialProfileDate, stored });
     if (picked.date) {
@@ -140,7 +146,13 @@ export function MatrixCalculator({
     const reportHeading = window.location.hash === `#${MATRIX_REPORT_TITLE_ID}`
       ? document.getElementById(MATRIX_REPORT_TITLE_ID)
       : null;
-    return scheduleMatrixHandoffReveal(reportHeading ?? headingRef.current, prefersReducedMotion());
+    const heading = headingRef.current;
+    const cancel = scheduleMatrixHandoffReveal(reportHeading ?? heading, prefersReducedMotion());
+    if (!heading || !pendingYearView.current) return cancel;
+    const stop = observeYearView(heading, "year_arcana_matrix_open", () => {
+      pendingYearView.current = false;
+    });
+    return () => { cancel(); stop(); };
   }, [date]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
