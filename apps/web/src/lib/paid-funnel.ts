@@ -98,7 +98,8 @@ export function startPaidVk(next: string, storage: Store | null = browserSession
   const params = takePaidLogin(storage, now);
   try {
     storage.removeItem(VK_RETURN_KEY);
-    if (!params || returnPaths[params.product] !== next) return null;
+    const guidedLogin = params?.product === "lila" && next === "/lila/igra?mode=guided";
+    if (!params || (!guidedLogin && returnPaths[params.product] !== next)) return null;
     storage.setItem(VK_RETURN_KEY, JSON.stringify({ ...params, at: now }));
     return params;
   } catch {

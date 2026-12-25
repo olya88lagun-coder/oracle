@@ -1,0 +1,46 @@
+.lila-choice, .lila-next-guide {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: linear-gradient(125deg, #d8b37310, #ae8fea14);
+  border: 1px solid #d8b37344;
+  border-radius: 1.25rem;
+}
+.lila-choice-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.lila-choice-buttons button {
+  padding: .8rem .2rem;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(.875rem, 2vw, 1rem);
+  background: transparent;
+  border: 1px solid #ffffff38;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.lila-choice-buttons small { display: block; margin-top: .25rem; }
+.lila-choice-buttons button[aria-pressed="true"] {
+  color: #21192d;
+  background: #cec0ed;
+  font-weight: 600;
+}
+.lila-guide-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.lila-guide-preview img { width: 23%; max-width: 80px; height: auto; border-radius: .75rem; }
+.lila-guide-preview strong { color: #e6c590; }
+.lila-guide-preview p { margin: .35rem 0 0; }
+.lila-next-guide { justify-items: start; max-width: 46rem; margin-top: 1rem; }
+.lila-next-guide p, .lila-next-guide h2, .lila-choice .hint { margin: 0; }
+.lila-next-guide .button, .guided-offer .button { white-space: normal; text-align: center; }
+.lila-play .game-heading .text-link { white-space: nowrap; }
+.guided-offer > .privacy:last-child { margin-top: .75rem; }
+.lila-choice-buttons button:focus-visible { outline: 2px solid #e6c590; outline-offset: 2px; }

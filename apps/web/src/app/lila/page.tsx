@@ -1,3 +1,4 @@
+import { GuidedLink } from "@/components/lila/GuidedLink";
 import { LILA_CELLS } from "@oracle/content/lila";
 import { LILA_CONCLUSION_CHAPTERS, LILA_CONCLUSION_TITLES, LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT } from "@oracle/core";
 import type { Metadata } from "next";
@@ -55,7 +56,7 @@ export default function LilaPage() {
             <li><Icon name="check" /> Без регистрации</li>
             <li><Icon name="check" /> Партия хранится в браузере</li>
           </ul>
-          <p className="muted"><a href="#how">Как это устроено</a> · <a href="#field">Посмотреть поле</a> · <a href="#cells">72 клетки</a></p>
+          <p className="muted"><a href="#how">Как это устроено</a> · <a href="#field">Посмотреть поле</a> · <a href="#cells">72 клетки</a>{guided && <> · <a href="#guide-demo">Как помогает проводник</a></>}</p>
         </div>
         <Image className="lila-hero__art" src="/practices/lila.webp" alt="" width={1200} height={675} unoptimized priority />
       </div>
@@ -64,6 +65,14 @@ export default function LilaPage() {
         <h2 id="try-title">Попробуйте первый бросок</h2>
         <p>В игру входят с шестёркой. Бросьте кубик, чтобы почувствовать начало пути: проба ничего не сохраняет.</p>
         <LilaTryDice />
+        {guided && (
+          <details className="lila-home-details">
+            <summary>Чем отличается ход с проводником?</summary>
+            <p><strong>Без проводника.</strong> На клетке «Зависть» вы читаете её значение и размышляете, с кем себя сравниваете.</p>
+            <p><strong>С проводником.</strong> Если ваш вопрос о смене работы, ИИ может спросить «Что вам хочется перенять у коллеги — его должность или возможность самому планировать день?»</p>
+            <a className="text-link" href="#guide-demo">Посмотреть ход и итог партии →</a>
+          </details>
+        )}
       </section>
 
       <section className="lila-home-section stack" aria-labelledby="intent-title">
@@ -129,9 +138,9 @@ export default function LilaPage() {
           <article className="lila-home-mode lila-home-mode--guided stack">
             <div className="lila-home-mode-head"><h3>С проводником</h3><p className="lila-home-price">{formatRubles(LILA_SESSION_PRICE_KOPECKS)} <small>за одну новую партию</small></p></div>
             <p>Те же правила поля, но ИИ связывает ваши ходы с намерением.</p>
-            <ul className="lila-home-feature-list">{["Всё из бесплатной игры", "Абзацы проводника по вашим ходам", "Итог из четырёх глав после завершения", "PDF с итогом"].map((item) => <li key={item}><Icon name="check" />{item}</li>)}</ul>
+            <ul className="lila-home-feature-list">{["Всё из бесплатной игры", "Комментарий ИИ к каждому ходу с учётом вашего вопроса", "Итог из четырёх глав после завершения", "PDF с итогом"].map((item) => <li key={item}><Icon name="check" />{item}</li>)}</ul>
             <p className="muted">Вход через VK ID, разовая оплата до начала. Намерение и записи передаются GigaChat для подготовки текста.</p>
-            <Link className="button button--lavender" href={LILA_GAME_PATH}>Играть с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)}</Link>
+            <GuidedLink source="landing">Играть с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)}</GuidedLink>
             <p className="muted">Сначала формулируете вопрос, оплата — на следующем шаге.</p>
             <Link className="text-link" href="/lila/primer">Посмотреть пример итога и PDF <Icon name="arrow-right" /></Link>
           </article>
@@ -149,7 +158,7 @@ export default function LilaPage() {
         <p className="muted">В обоих режимах одинаковые правила поля. Проводник предлагает гипотезы для размышления и не предсказывает исход вашего вопроса.</p>
       </section>}
 
-      {guided && <section className="lila-home-section stack" aria-labelledby="demo-title">
+      {guided && <section className="lila-home-section stack" id="guide-demo" aria-labelledby="demo-title">
         <h2 id="demo-title">Как отвечает проводник</h2>
         <p className="lila-home-lead">Пример, а не настоящая партия: вопрос, ход и запись придуманы, абзац составлен вручную по тем же правилам, что получает ИИ.</p>
         <div className="lila-home-demo">

@@ -3,6 +3,7 @@ import { shortDescription } from "./short-description";
 
 export const LILA_PATH = "/lila";
 export const LILA_GAME_PATH = "/lila/igra";
+export const LILA_GUIDED_PATH = `${LILA_GAME_PATH}?mode=guided`;
 const PARAM = /^(\d{2})-([a-z]+(?:-[a-z]+)*)$/;
 
 type CellRef = { number: number; slug: string };

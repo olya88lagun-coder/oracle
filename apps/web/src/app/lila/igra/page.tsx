@@ -1,3 +1,4 @@
+import "./guided.css";
 import { LILA_SESSION_PRODUCT } from "@oracle/core";
 import { getPaidWaitingLilaGame } from "@oracle/db";
 import type { Metadata } from "next";
@@ -14,7 +15,8 @@ import { currentUser } from "@/server/viewer";
 
 export const metadata: Metadata = { title: "Играть в Лилу", robots: { index: false, follow: false } };
 
-export default async function LilaGamePage() {
+export default async function LilaGamePage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
+  const requested = (await searchParams).mode === "guided";
   const user = await currentUser();
   const game = user ? await activeGame(lilaDeps(), { userId: user.id }) : null;
   // Оплаченная партия с проводником ждёт своей очереди: страница ожидания её запустит, когда нет другой активной
@@ -26,7 +28,7 @@ export default async function LilaGamePage() {
   return (
     <main className="workspace lila-page">
       <div className="matrix-wrap">
-        <GameShell initialGame={game} signedIn={user !== null} images={availableCellImages()} guidedEnabled={salesEnabled(LILA_SESSION_PRODUCT)} ownerFree={user ? await isOwnerUser(user.id) : false} />
+        <GameShell guidedRequested={requested} initialGame={game} signedIn={user !== null} images={availableCellImages()} guidedEnabled={salesEnabled(LILA_SESSION_PRODUCT)} ownerFree={user ? await isOwnerUser(user.id) : false} />
       </div>
     </main>
   );

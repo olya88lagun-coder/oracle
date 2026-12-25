@@ -1,3 +1,4 @@
+import { GuidedLink } from "@/components/lila/GuidedLink";
 import Link from "next/link";
 import { LILA_SESSION_PRICE_KOPECKS } from "@oracle/core";
 import { ConclusionView } from "@/components/lila/ConclusionView";
@@ -37,7 +38,7 @@ export default function LilaExamplePage() {
       <div className={styles.closing}>
         <p>Посмотрели, как устроен итог? Теперь можно пройти собственную партию.</p>
         <p className="row">
-          <Link className="button button--lavender" href="/lila/igra#intention-form">Начать с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)} <Icon name="arrow-right" /></Link>
+          <GuidedLink source="example">Начать с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)} <Icon name="arrow-right" /></GuidedLink>
           <Link className="button button--ghost" href="/lila/igra">Сначала попробовать бесплатно</Link>
         </p>
         <p className="muted">{DISCLAIMER}</p>
