@@ -1,6 +1,6 @@
 "use client";
 
-import { formatBirthDateRu, type LifeThread } from "@oracle/core";
+import { formatBirthDateRu, THREAD_REPORT_PRICE_KOPECKS, type LifeThread } from "@oracle/core";
 import { useMemo, useState } from "react";
 import { PosterButton } from "@/components/PosterButton";
 import { PERIOD_POSITIONS, type ThreadCard, type ThreadTexts } from "@/lib/life-thread";
@@ -35,34 +35,52 @@ function CardSections({ card }: { card: ThreadCard }) {
   </div>)}</>;
 }
 
-export function ThreadResult({ thread: actual, texts, iso, offer }: { thread: LifeThread; texts: ThreadTexts; iso?: string; offer?: ThreadOffer }) {
+export function ThreadResult({ thread: actual, texts, iso, offer, initialYear }: { initialYear?: number; thread: LifeThread; texts: ThreadTexts; iso?: string; offer?: ThreadOffer }) {
   // Год просмотра: по умолчанию текущий; выбор меняет только то, на какой год смотрит страница (график, карточка, формула), расчёт остаётся в браузере
-  const [focus, setFocus] = useState(actual.currentYear);
+  const [focus, setFocus] = useState(() => actual.years.find((item) => item.year === initialYear)?.year ?? actual.currentYear);
   const thread = useMemo(() => ({ ...actual, currentYear: focus }), [actual, focus]);
   const other = focus !== actual.currentYear;
   const current = thread.years.find((item) => item.year === thread.currentYear) ?? thread.years[0];
   const yearCard = current ? texts.years[current.value] : undefined;
+  const intro = yearCard?.sections[0]?.paragraphs[0];
+  const more = yearCard?.sections
+    .map((section, index) => index ? section : { ...section, paragraphs: section.paragraphs.slice(1) })
+    .filter((section) => section.paragraphs.length);
   const digits = current ? `${thread.birth.day}${String(thread.birth.month).padStart(2, "0")}${thread.currentYear}`.split("") : [];
   const sum = digits.reduce((total, digit) => total + Number(digit), 0);
   const steps = chain(sum);
   return <section className="thread-result" aria-labelledby="thread-result-title">
-    <div className="thread-now stack">
-      <p className="eyebrow">Ваша нить</p>
-      <h2 id="thread-result-title" tabIndex={-1}>{other ? `Личный год ${focus}` : "Где вы сейчас"}</h2>
-      <div className="field thread-focus">
-        <label htmlFor="thread-focus-year">Посмотреть другой год</label>
-        <select id="thread-focus-year" className="input" value={focus} onChange={(event) => setFocus(Number(event.target.value))}>
-          {actual.years.map((item) => <option key={item.year} value={item.year}>{`${item.year} · год ${item.value} · ${YEAR_NAMES[item.value]}${item.year === actual.currentYear ? " · сейчас" : ""}`}</option>)}
-        </select>
-        {other && <button type="button" className="button button--ghost" onClick={() => setFocus(actual.currentYear)}>Вернуться к текущему году</button>}
-        <p role="status" className="muted">{other ? `Показан ${focus} год: личный год ${current?.value ?? ""}.` : ""}</p>
+    <div className="thread-overview">
+      <div className="thread-visual">
+        <h2 id="thread-result-title" tabIndex={-1}>Ваша нить</h2>
+        <p className="muted">Выберите год на линии. Её высота показывает ритм цикла, а не уровень удачи.</p>
+        <ThreadChart thread={thread} onYear={setFocus} markLabel={other ? (year, value) => `${year} · год ${value}` : undefined} />
       </div>
-      {current && <p className="thread-now__year"><strong>{`Год ${current.value}`}</strong> · {YEAR_NAMES[current.value]} <span className="muted">{`· с ${endDateRu(current.start)} до ${endDateRu(current.end)}`}</span></p>}
-      {yearCard ? <div className="thread-card stack"><CardSections card={yearCard} /></div> : <p className="muted">Описание появится позже.</p>}
+      <div className="thread-now stack">
+        <p className="eyebrow">{other ? `Личный год ${focus}` : "Где вы сейчас"}</p>
+        <div className="field thread-focus">
+          <label htmlFor="thread-focus-year">Посмотреть другой год</label>
+          <select id="thread-focus-year" className="input" value={focus} onChange={(event) => setFocus(Number(event.target.value))}>
+            {actual.years.map((item) => <option key={item.year} value={item.year}>{`${item.year} · год ${item.value} · ${YEAR_NAMES[item.value]}${item.year === actual.currentYear ? " · сейчас" : ""}`}</option>)}
+          </select>
+          {other && <button type="button" className="button button--ghost" onClick={() => setFocus(actual.currentYear)}>Вернуться к текущему году</button>}
+          <p role="status" className="muted">{other ? `Показан ${focus} год: личный год ${current?.value ?? ""}.` : ""}</p>
+        </div>
+        {current && <p className="thread-now__year"><strong>{`Год ${current.value}`}</strong> · {YEAR_NAMES[current.value]} <span className="muted">{`· с ${endDateRu(current.start)} до ${endDateRu(current.end)}`}</span></p>}
+        {intro && <p>{intro}</p>}
+        {offer && iso && <a className="button button--ghost thread-jump" href="#thread-offer">
+          {offer.owner ? "К полному разбору ↓" : `Полный разбор и PDF · ${THREAD_REPORT_PRICE_KOPECKS / 100} ₽ ↓`}
+        </a>}
+      </div>
     </div>
-
-    <ThreadChart thread={thread} markLabel={other ? (year, value) => `${year} · год ${value}` : undefined} />
-    <ThreadLegend />
+    <div className="thread-expand">
+      {more?.length ? <details key={focus}>
+        <summary>{focus} год · на что опереться и где быть осторожнее</summary>
+        <div className="thread-card stack"><CardSections card={{ sections: more }} /></div>
+      </details> : !intro && <p className="muted">Описание появится позже.</p>}
+      <details><summary>Что означают пики, кольца и периоды?</summary><ThreadLegend /></details>
+    </div>
+    {offer && iso && <ThreadReportOffer iso={iso} year={focus} signedIn={offer.signedIn} owner={offer.owner} />}
     <div className="thread-actions" onClickCapture={() => { reachNumerologyGoal("thread_poster"); }}><PosterButton spec={threadPosterSpec(actual)} /></div>
 
     <div className="thread-periods stack">
@@ -85,10 +103,9 @@ export function ThreadResult({ thread: actual, texts, iso, offer }: { thread: Li
       </ol>
     </div>
 
-    {offer && iso && <ThreadReportOffer iso={iso} signedIn={offer.signedIn} owner={offer.owner} />}
 
     {current && <div className="thread-formula stack">
-      <h3>Открытая формула</h3>
+      <h3>Ваш расчёт на {focus} год</h3>
       <p>Цифры дня и месяца рождения плюс цифры года, сумма сворачивается до 1–9. Для вашей даты и года {thread.currentYear}:</p>
       <p className="year-calculation muted"><span>{digits.join(" + ")} = {sum}{steps.length > 1 && ";"}</span>{steps.length > 1 && <>{" "}<span>{steps.join(" → ")}</span></>}</p>
     </div>}
