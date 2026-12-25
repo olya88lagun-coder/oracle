@@ -70,3 +70,12 @@ test("restoring the year changes the displayed year only for valid choices", () 
   expect(render(1800)).toMatch(/<option value="2026" selected/);
   expect(render(2030)).not.toContain('href="#thread-offer"');
 });
+
+test("the cover keeps the actual year while browsing and the jump leaves history alone", () => {
+  const html = renderToStaticMarkup(<ThreadResult thread={thread} texts={TEXTS} iso="1990-07-15" initialYear={2030} offer={{ signedIn: false, owner: false }} />);
+  expect(html).toContain('aria-controls="thread-offer"');
+  expect(html).not.toContain('href="#thread-offer"');
+  expect(html).toContain("15.07.1990");
+  expect(html).toContain("Сейчас у вас год 5 · перемены");
+  expect(html.match(/<li><details>/g)).toHaveLength(6);
+});

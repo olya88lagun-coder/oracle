@@ -57,6 +57,9 @@ export function ThreadChart({ thread, initialMode = "window", markLabel, onYear 
   const nowPoint = points[nowIndex] ?? { x: g.x0, y: g.bottom };
   const nowValue = years[nowIndex]?.value ?? 1;
   const bands = visibleBands(thread.periods, firstYear, lastYear);
+  // Consecutive harvests are nine years apart. Keep space for both edge captions.
+  const compactPeak = step * 9 < 140;
+  const peakInset = compactPeak ? 24 : 60;
   const labelEvery = labelStep(mode, g.narrow, step);
   const pillOffset = nowPillBelow(nowPoint.y, g.bottom) ? 42 : -42;
   const nowFraction = (nowPoint.x - g.x0) / Math.max(1, g.x1 - g.x0);
@@ -212,9 +215,10 @@ export function ThreadChart({ thread, initialMode = "window", markLabel, onYear 
       </g>
       {nowPoint.x + 60 < g.x1 && <rect x={nowPoint.x + 60} y={g.bandTop} width={g.x1 - nowPoint.x - 60 + 10} height={g.tickY - g.bandTop} fill={`url(#${uid}mist)`} pointerEvents="none" />}
 
+      {mode === "window" && compactPeak && <text x={g.width / 2} y={24} className="thread-peak__label" textAnchor="middle">Кольца · годы урожая</text>}
       {years.map((item, i) => item.value === 8 && <g key={item.year} className="thread-peak" data-x={px(item.year)}>
         <circle cx={px(item.year)} cy={py(i)} r="5" className="thread-peak__ring" />
-        {mode === "window" && <text x={px(item.year)} y={py(i) - 14} className="thread-peak__label" textAnchor="middle">{`${item.year} · урожай`}</text>}
+        {mode === "window" && <text x={clamp(px(item.year), peakInset, g.width - peakInset)} y={py(i) - 14} className="thread-peak__label" textAnchor="middle">{compactPeak ? item.year : `${item.year} · урожай`}</text>}
       </g>)}
 
       <g ref={nowMark} data-x={nowPoint.x}>

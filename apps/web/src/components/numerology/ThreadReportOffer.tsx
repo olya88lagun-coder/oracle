@@ -1,6 +1,7 @@
 "use client";
 
 import { THREAD_REPORT_PRICE_KOPECKS } from "@oracle/core";
+import { YEAR_NAMES } from "@/lib/life-thread-curve";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
@@ -30,7 +31,7 @@ import { rememberThreadExample, markThreadIntent, threadPurchaseBody } from "@/l
 import { useOfferViewGoal } from "../useOfferViewGoal";
 
 // Блок продажи «Разбора нити» после краткого результата. Дата рождения уходит на сервер только запросом покупки
-type Props = { year?: number; iso: string; signedIn: boolean; owner: boolean };
+type Props = { year?: number; currentValue?: number; iso: string; signedIn: boolean; owner: boolean };
 
 const PRICE = `${THREAD_REPORT_PRICE_KOPECKS / 100} ₽`;
 
@@ -88,16 +89,67 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
   );
 }
 
-export function ThreadReportOffer({ iso, signedIn, owner, year }: Props) {
+function ThreadCover({ iso, value }: { iso: string; value?: number }) {
+  return (
+    <div className="thread-cover">
+      <span>Моя нить</span>
+      <svg viewBox="0 0 220 138" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="110" cy="69" r="59" opacity=".5" strokeDasharray="1 4" />
+        <circle cx="110" cy="69" r="48" opacity=".65" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <ellipse key={i} cx="110" cy="69" rx="22" ry="45" opacity=".4" transform={`rotate(${i * 15} 110 69)`} />
+        ))}
+        {Array.from({ length: 9 }, (_, i) => (
+          <circle key={i} cx="110" cy="15" r={i + 1 === value ? 4 : 1.3}
+            fill="currentColor" transform={`rotate(${i * 40} 110 69)`} />
+        ))}
+        <path d="M0 100 C48 100 45 28 110 69 S174 105 220 38" strokeWidth="1.6" />
+        <circle cx="110" cy="69" r="20" fill="var(--surface)" />
+        <path d="M110 53 Q111 68 123 69 Q111 70 110 85 Q109 70 97 69 Q109 68 110 53" fill="currentColor" />
+      </svg>
+      <time dateTime={iso}>{iso.split("-").reverse().join(".")}</time>
+    </div>
+  );
+}
+
+const symbols = [
+  "M16 4a12 12 0 1 0 12 12A10 10 0 0 1 16 4Z",
+  "M4 24 12 16 17 21 28 8 M19 8H28V17",
+  "M6 12a11 11 0 1 1 1 11 M6 5v8h8 M16 10v7l5 3",
+  "M16 3 29 16 16 29 3 16Z M16 3v26 M3 16h26",
+  "M2 16Q9 0 16 16T30 16 M2 21Q9 5 16 21T30 21",
+  "M16 2Q17 15 29 16Q17 17 16 30Q15 17 3 16Q15 15 16 2Z",
+];
+
+export function ThreadReportOffer({ iso, signedIn, owner, year, currentValue }: Props) {
   const id = useId();
   // У владелицы цели Метрики не считаются (как у натальной)
   const headingRef = useOfferViewGoal("thread_offer_view", !owner);
   return (
     <section id="thread-offer" tabIndex={-1} className="thread-offer card card--accent" aria-labelledby={`${id}-title`}>
       <h3 ref={headingRef} id={`${id}-title`} className="thread-offer__title">{THREAD_OFFER_TITLE} — <span className="nowrap">{PRICE}</span></h3>
-      <p className="lead">{THREAD_OFFER_LEAD}</p>
-      <ol className="thread-offer__chapters">{THREAD_OFFER_CHAPTERS.map((chapter) => <li key={chapter}>{chapter}</li>)}</ol>
+      <div className="thread-offer__intro">
+        <ThreadCover iso={iso} value={currentValue} />
+        <div>
+          <p className="eyebrow">6 глав · онлайн и PDF</p>
+          {currentValue && <p className="thread-theme">Сейчас у вас год {currentValue} · {YEAR_NAMES[currentValue]}</p>}
+          <p className="lead">{THREAD_OFFER_LEAD}</p>
+        </div>
+      </div>
       <p><Link className="matrix-link" href={THREAD_PRIMER_PATH} onNavigate={() => { if (year !== undefined) rememberThreadExample(sessionStore(), iso, year); }}>{THREAD_OFFER_EXAMPLE}</Link></p>
+      <ol className="thread-offer__chapters">
+        {THREAD_OFFER_CHAPTERS.map(([chapter, description], index) => (
+          <li key={chapter}>
+            <details>
+              <summary>
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={symbols[index]} /></svg>
+                {chapter}
+              </summary>
+              <p>{description}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
       {signedIn ? (
         <BuyForm iso={iso} free={owner} inputId={`${id}-email`} />
       ) : (
