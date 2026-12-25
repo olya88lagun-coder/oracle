@@ -1,12 +1,12 @@
-import { NATAL_HOUSE_PAGES, NATAL_PAGES, natalHouseText, natalPageBySlug, natalText } from "@oracle/content/natal";
+import { NATAL_HOUSE_PAGES, natalHouseText, natalPageBySlug, natalText } from "@oracle/content/natal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { acceptedNatalPage } from "@/lib/natal-pages";
+import { acceptedHousePage, acceptedHousePages, acceptedNatalPage, acceptedNatalPages } from "@/lib/natal-pages";
 import { NatalPageView } from "./NatalPageView";
 
 // cover: undefined — как на сайте (из списка обложек), null — без обложки, чтобы проверять эмблему
 function render(slug: string, cover?: string | null): string {
-  const page = acceptedNatalPage(slug);
+  const page = acceptedNatalPage(slug) ?? acceptedHousePage(slug);
   const text = page?.kind === "house" ? natalHouseText(slug) : natalText(slug);
   if (!page || !text) throw new Error(`нет страницы ${slug}`);
   return renderToStaticMarkup(cover === undefined ? <NatalPageView page={page} text={text} /> : <NatalPageView page={page} text={text} cover={cover} />);
@@ -148,7 +148,7 @@ describe("NatalPageView: hero with the cover", () => {
 
 
 test("all published meaning headings preserve their text and keep the position together", () => {
-  const pages = [...NATAL_PAGES, ...NATAL_HOUSE_PAGES].filter(({ slug }) => acceptedNatalPage(slug));
+  const pages = [...acceptedNatalPages(), ...acceptedHousePages()];
   expect(pages.length).toBeGreaterThanOrEqual(156);
   for (const { slug } of pages) {
     const heading = render(slug).match(/<h1 id="meaning-title">(.+?)<\/h1>/u)?.[1];
