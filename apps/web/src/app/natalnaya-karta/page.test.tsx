@@ -42,7 +42,7 @@ describe("/natalnaya-karta page", () => {
   test("has one main and exactly one h1 with the intro under it", () => {
     expect(markup.match(/<main/g)).toHaveLength(1);
     expect(markup.match(/<h1/g)).toHaveLength(1);
-    expect(markup).toContain('<header class="natal-intro"><h1>Натальная карта</h1><p>Дата, время и место рождения — и вы увидите, в каких знаках стояли Солнце, Луна и планеты. Это символический язык самопознания, а не предсказание.</p></header>');
+    expect(markup).toContain('<header class="natal-intro"><p class="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p><h1>Натальная карта</h1><p>Введите дату, время и город рождения. Получите интерактивное колесо, положения планет и расшифровку Солнца, Луны и асцендента. Без предсказаний.</p></header>');
   });
 
   test("puts the sprite once, then the calculator form, then the disclaimer", () => {
@@ -75,6 +75,8 @@ describe("/natalnaya-karta page", () => {
   });
 
   test("is open to search engines and keeps its canonical address", () => {
+    expect(String(metadata.title)).toContain("Натальная карта онлайн бесплатно с расшифровкой");
+    expect(String(metadata.description)).toContain("Бесплатно: колесо, планеты в знаках и домах, аспекты");
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates?.canonical).toBe("/natalnaya-karta");
     expect(String(metadata.description)).not.toMatch(/предскажем|узнайте будущее|судьб/i);
