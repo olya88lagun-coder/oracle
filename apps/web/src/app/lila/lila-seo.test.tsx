@@ -21,7 +21,7 @@ describe("Public Lila editorial SEO", () => {
     expect(new Set(LILA_CELLS.map(lilaEditorialDescription)).size).toBe(72);
     for (const cell of LILA_CELLS) {
       const summary = LILA_CELL_SUMMARIES[cell.number];
-      expect(summary, cell.name).toBeTruthy();
+      if (!summary) throw new Error(`Missing editorial summary for cell ${cell.number}: ${cell.name}`);
       expect(summary.endsWith(".")).toBe(true);
       const description = lilaEditorialDescription(cell);
       expect(description).toContain(summary);
