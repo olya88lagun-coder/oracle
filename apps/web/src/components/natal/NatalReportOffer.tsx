@@ -1,5 +1,6 @@
 "use client";
 
+import { bookQuestion } from "@/lib/natal-insights";
 import { NATAL_REPORT_REFUND_DAYS } from "@oracle/core";
 import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
@@ -128,7 +129,7 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
               <p>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
             </div>
           </div>
-          <p>Что придаёт вам уверенности в работе, а что помогает расслабиться рядом с близкими? Разберём, как эти потребности сочетаются в вашей карте. В конце вас ждёт упражнение на семь дней.</p>
+          <p>{bookQuestion(chart)} В первой главе сопоставим то, что вы чувствуете внутри, с тем, как вас видят другие. В конце — практика на семь дней.</p>
           {state.kind === "guest" && <p className={styles.notice}>При входе данные карты временно останутся в этой вкладке. Ваш портрет не изменится.</p>}
           {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
         </div>

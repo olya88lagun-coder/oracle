@@ -1,3 +1,4 @@
+import { firstImpression } from "@/lib/natal-insights";
 import Image from "next/image";
 import { natalCoverPath } from "@/lib/natal-covers";
 import type { NatalChart } from "@oracle/core/natal";
@@ -27,7 +28,7 @@ function KeyBlock(props: { illustrated: boolean; idPrefix: string; body: NatalKe
       <h4 className="natal-key__title">{props.title}</h4>
       {art && <Image src={art} alt="" width={156} height={156} unoptimized className="sky-key" />}
       {props.illustrated && <strong className="sky-caption">{props.body === "sun" ? "Ваша внутренняя сила" : props.body === "moon" ? "Ваш эмоциональный мир" : "Первое впечатление о вас"}</strong>}
-      <p>{published.summary}</p>
+      <p>{props.illustrated ? firstImpression(props.body, props.sign, published.summary) : published.summary}</p>
       <Link className="natal-key__link" href={published.href} prefetch={false}>
         {READ_FULL}
       </Link>
