@@ -19,7 +19,9 @@ const render = (state: Parameters<typeof NatalReportOffer>[0]["state"], options:
 describe("NatalReportOffer", () => {
   test("the offer picks up the Moon story only when a book is available", () => {
     const question = "Как попросить о той заботе";
-    expect(text(render({ kind: "guest" }))).toContain(question);
+    const guest = render({ kind: "guest" });
+    expect(guest).toMatch(/<strong[^>]*>Как попросить о той заботе[^<]+<\/strong>/);
+    expect(text(guest)).toContain(question);
     const changed = { ...chart, points: chart.points.map(p => p.id === "moon" ? { ...p, sign: "pisces" as const } : p) };
     const other = text(render({ kind: "guest" }, { withChart: changed }));
     expect(other).not.toContain(question);

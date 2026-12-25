@@ -1,13 +1,15 @@
 "use client";
 
-import { sphereQuestion } from "@/lib/natal-insights";
+import { sphereReading } from "@/lib/natal-insights";
 import { Fragment, useId, useState } from "react";
 import type { NatalChart } from "@oracle/core/natal";
 import { SPHERES_INTRO, SPHERES_TITLE, SPHERE_EMPTY, SPHERE_PLANETS_LABEL, SPHERE_SIGN_LABEL, sphereCards, type SphereCard } from "@/lib/natal-spheres";
 
 function SphereText({ card, illustrated = false }: { card: SphereCard; illustrated?: boolean }) {
+  const reading = illustrated ? sphereReading(card) : undefined;
   return <>
-    <p className="natal-spheres__text">{illustrated ? sphereQuestion(card) : card.text}</p>
+    <p className="natal-spheres__text">{reading?.question ?? card.text}</p>
+    {reading && <p className="sky-sphere-reading">{reading.insight}</p>}
     <p className="natal-spheres__meta">{SPHERE_SIGN_LABEL}: {card.signName}</p>
     <p className="natal-spheres__meta">{card.planets.length > 0 ? `${SPHERE_PLANETS_LABEL}: ${card.planets.join(", ")}` : SPHERE_EMPTY}</p>
   </>;

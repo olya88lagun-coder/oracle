@@ -178,11 +178,18 @@ section.offer { scroll-margin-top: 28px; margin-top: 40px; }
   }
 }
 @media (max-width: 540px) {
-  .copy a, .invite a:global(.button) { width: 100%; text-align: center; padding-inline: 10px; }
+  .copy a, .invite a:global(.button):not(.floating) { width: 100%; text-align: center; padding-inline: 10px; }
   .preview :global(.book__controls) button { font-size: 14px; padding-inline: 10px; }
   .preview :global(.book__controls) span { line-height: 1.3; }
 }
 
+.offer :global(.lead) .bookQuestion {
+  display: block;
+  color: var(--accent-hover);
+  font: 400 clamp(21px, 2vw, 26px)/1.22 var(--font-display);
+  text-wrap: pretty;
+  margin-bottom: 10px;
+}
 .offer :global(.lead) p.notice { font-size: 14px; margin-top: 12px; color: var(--ink-soft); }
 
 .orderIntro {
@@ -230,6 +237,11 @@ section.offer li:global(.natal-offer__chapter) {
   .offer .orderIntro p { font-size: 14px; line-height: 1.5; }
 }
 @media (max-width: 350px) {
+  .orderIntro { gap: 12px; grid-template-columns: 110px minmax(0, 1fr); }
+  .cover.miniature { width: 104px; }
+  .miniature .bookTitle { font-size: 13px; }
+}
+@media (max-width: 319px) {
   .orderIntro { grid-template-columns: 1fr; text-align: center; gap: 22px; }
 }
 
