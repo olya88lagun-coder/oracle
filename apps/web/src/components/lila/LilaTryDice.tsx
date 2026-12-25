@@ -43,8 +43,8 @@ export function LilaTryDice() {
   };
 
   return (
-    <div className="dice-controls">
-      <Die value={roll} rolling={rolling} moveKey={throws} rollMs={ROLL_MS} />
+    <div className="dice-controls lila-home-dice" data-trial-result={roll ?? undefined}>
+      <Die value={roll ?? 5} rolling={rolling} moveKey={throws} rollMs={ROLL_MS} />
       <div className="die-message">
         <button type="button" className="button button--lavender" disabled={rolling} onClick={throwDie}>
           <Icon name="dice-5" size={18} />
@@ -54,9 +54,9 @@ export function LilaTryDice() {
           {rolling ? "" : tryDiceCaption(roll)}
         </p>
       </div>
-      {roll === ENTRY_ROLL && !rolling && (
+      {roll !== null && !rolling && (
         <Link className="button button--ghost" href={LILA_GAME_PATH}>
-          Начать партию с намерением
+          {roll === ENTRY_ROLL ? "Начать партию с намерением" : "Перейти к бесплатной игре"}
         </Link>
       )}
     </div>
