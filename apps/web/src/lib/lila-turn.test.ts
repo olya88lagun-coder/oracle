@@ -1,6 +1,6 @@
 import type { LilaCell } from "@oracle/content/lila";
 import { describe, expect, test } from "vitest";
-import { describeGameFacts, describeTurn, openedCells, rollSummary, trailOf } from "./lila-turn";
+import { isFirstReturn, describeGameFacts, describeTurn, openedCells, rollSummary, trailOf } from "./lila-turn";
 import { toGameView } from "./lila-view";
 
 const cellOf = (n: number): LilaCell => ({
@@ -74,4 +74,13 @@ describe("rollSummary", () => {
     expect(rollSummary(describeTurn(view([move(1, 0, 1, 1, 6), move(2, 1, 12, 8, 6, "snake")]), 1, cellOf))).toBe("Выпало 6 — Клетка 8.");
     expect(rollSummary(describeTurn(view([move(1, 0, 0, 0, 3)]), 0, cellOf))).toBe("Выпало 3 — пауза.");
   });
+});
+
+test("only the first return to a destination shows the example", () => {
+  const moves = [move(1, 0, 0, 0, 3), move(2, 0, 0, 0, 3), move(3, 0, 1, 1, 6), move(4, 1, 6, 6, 5), move(5, 6, 12, 8, 6, "snake")];
+  expect(isFirstReturn(view(moves))).toBe(false);
+  moves.push(move(6, 8, 12, 8, 4, "snake"));
+  expect(isFirstReturn(view(moves))).toBe(true);
+  moves.push(move(7, 8, 12, 8, 4, "snake"));
+  expect(isFirstReturn(view(moves))).toBe(false);
 });

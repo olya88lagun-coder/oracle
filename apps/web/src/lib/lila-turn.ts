@@ -80,3 +80,14 @@ export function trailOf(view: GameView): number[] {
   }
   return cells;
 }
+
+// Только первый возврат за партию. Паузы и совпадения с началом перехода не считаем.
+export function isFirstReturn(view: GameView): boolean {
+  const seen = new Set<number>();
+  for (const move of view.moves) {
+    if (move.wasted) continue;
+    if (seen.has(move.to)) return move === view.moves.at(-1);
+    seen.add(move.to);
+  }
+  return false;
+}

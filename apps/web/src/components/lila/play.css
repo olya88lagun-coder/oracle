@@ -1,0 +1,56 @@
+.lila-play .game-heading .text-link { white-space: nowrap; }
+.lila-play .lila-board__cell--current {
+  background: radial-gradient(circle, #c4a2fb4a, transparent 74%);
+}
+.lila-play .lila-board__token {
+  box-shadow: 0 0 14px #c8afffb0, inset 0 0 7px #f9de9a80;
+  border-color: #f3d795;
+}
+.lila-play .lila-board__art { filter: brightness(1.23); }
+.lila-play .lila-board__cell--trail .lila-board__number { color: #f4d39f; }
+@media (prefers-reduced-motion: no-preference) {
+  .lila-play .lila-board__token[data-jump] { animation: lila-passage 870ms ease-in-out; }
+  @keyframes lila-passage {
+    from { transform: translate(calc(var(--origin-x) * 1cqw - 50%),calc(var(--origin-y) * 1cqw - 50%)); }
+    37%, 50% {
+      transform: translate(calc(var(--via-x) * 1cqw - 50%),calc(var(--via-y) * 1cqw - 50%)) scale(1.13);
+      box-shadow: 0 0 24px #f4c784, inset 0 0 8px #f4c784;
+    }
+  }
+}
+.lila-entry {
+  width: 100%;
+  height: clamp(132px, 16vw, 205px);
+  object-fit: cover;
+  object-position: 50% 57%;
+  border-radius: 16px 16px 4px 4px;
+  margin-bottom: 16px;
+}
+.lila-return, .lila-memories {
+  margin-block: 20px;
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 18px;
+  border: 1px solid #d9b17b47;
+  background: linear-gradient(115deg,#ddad6e0c,#b797fa12);
+  line-height: 1.55;
+}
+.lila-return strong { color: var(--accent); }
+.lila-return p { margin-block: 8px; }
+.lila-memories { max-width: 46rem; }
+.lila-memories h2 { font-size: clamp(23px, 2.4vw, 32px); margin: 0 0 18px; }
+.lila-memories ul { display: flex; gap: 14px; list-style: none; padding: 0; margin: 0; }
+.lila-memories li { flex: 1; min-width: 0; max-width: 160px; font-size: .88rem; overflow-wrap: anywhere; }
+.lila-memories img { width: 100%; height: auto; display: block; border-radius: 10px; margin-bottom: 7px; }
+@media (max-width: 660px) {
+  .lila-play .game-intention { margin-block: 8px; font-size: 1.18rem; line-height: 1.35; }
+  .lila-play .game-meta { gap: 4px 12px; margin-block: 8px; font-size: .8rem; }
+  .lila-play .guest-save { margin-top: 8px; padding-block: 6px 0; font-size: .82rem; }
+  .lila-play .guest-save a { margin: 0; white-space: normal; }
+  .lila-play .game-tabs { margin-top: 8px; }
+  .lila-play .turn-empty { padding-block: 6px; }
+  .lila-play .turn-empty h2 { margin-bottom: 10px; }
+  .lila-play .turn-art-heading { gap: 14px; margin-bottom: 12px; }
+  .lila-memories ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .lila-memories li { max-width: none; }
+  .lila-memories img { aspect-ratio: 1.55; object-fit: cover; }
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import { LILA_NOTE_MAX_CHARS } from "@oracle/core";
+import Image from "next/image";
+import { lilaCellByNumber } from "@oracle/content/lila";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -33,8 +35,9 @@ export function TurnPanel({ turn, moveNumber, note, images, editable, onSaveNote
   if (!turn)
     return (
       <section className="turn-panel turn-empty" aria-labelledby="turn-title">
-        <h2 id="turn-title">Первый ход</h2>
-        <p>Бросьте кубик. Чтобы начать путь, нужна шестёрка.</p>
+        <Image className="lila-entry" alt="" width={480} height={480} src={lilaCellImage(lilaCellByNumber(1), "card")} unoptimized />
+        <h2 id="turn-title">Перед первым ходом</h2>
+        <p>Прочитайте свой вопрос ещё раз. Что вы хотите понять к концу партии?</p>
       </section>
     );
   const { landed, arrival } = turn;
@@ -56,7 +59,7 @@ export function TurnPanel({ turn, moveNumber, note, images, editable, onSaveNote
             <div>
               <small>
                 Клетка {landed.number}
-                {turn.visit > 1 ? ` · визит ${turn.visit}` : ""}
+                {!arrival && turn.visit > 1 ? ` · визит ${turn.visit}` : ""}
               </small>
               <h2 id="turn-title">{landed.name}</h2>
             </div>
@@ -69,7 +72,7 @@ export function TurnPanel({ turn, moveNumber, note, images, editable, onSaveNote
                 <CellArt cell={arrival} size="thumb" available={images} decorative />
                 <span>
                   <small>
-                    {transition === "snake" ? "Змея" : "Стрела"} · {landed.number} → {arrival.number}
+                    {transition === "snake" ? "Змея" : "Стрела"} · {landed.number} → {arrival.number}{turn.visit > 1 ? ` · визит ${turn.visit}` : ""}
                   </small>
                   <strong>{arrival.name}</strong>
                 </span>
