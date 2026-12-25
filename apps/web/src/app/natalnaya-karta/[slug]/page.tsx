@@ -8,6 +8,8 @@ import { natalCoverPath, NATAL_COVER_SIZE } from "@/lib/natal-covers";
 import { NATAL_PATH, natalPagePath } from "@/lib/natal-paths";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { NATAL_MEANING_EDITORIAL_UPDATED, natalEditorialDescription, natalEditorialSummary, natalRelatedGroups } from "../meaning-seo";
+import "./meaning-seo.css";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const cover = natalCoverPath(page.slug);
   return publicMetadata({
     title: meaningTitle(text.name),
-    description: natalDescription(text),
+    description: natalEditorialDescription(page, text.name) ?? natalDescription(text),
     path: natalPagePath(page),
     image: cover ? { url: cover, alt: meaningCoverAlt(text.name), width: NATAL_COVER_SIZE, height: NATAL_COVER_SIZE } : SITE_PREVIEW_IMAGE,
   });
@@ -54,8 +56,9 @@ export default async function NatalMeaningPage({ params }: Params) {
       {
         "@type": "Article",
         headline: meaningTitle(text.name),
-        description: natalDescription(text),
+        description: natalEditorialDescription(page, text.name) ?? natalDescription(text),
         inLanguage: "ru",
+        ...(natalEditorialSummary(page) && { dateModified: NATAL_MEANING_EDITORIAL_UPDATED }),
         keywords: text.keywords.join(", "),
         mainEntityOfPage: url,
         ...(cover && { image: `${SITE_URL}${cover}` }),
@@ -73,7 +76,7 @@ export default async function NatalMeaningPage({ params }: Params) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-      <NatalPageView page={page} text={text} />
+      <NatalPageView page={page} text={text} summary={natalEditorialSummary(page)} relatedGroups={natalRelatedGroups(page)} />
     </>
   );
 }
