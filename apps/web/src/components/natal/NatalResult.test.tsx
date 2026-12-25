@@ -236,6 +236,13 @@ describe("guided free natal result", () => {
     const nav = markup.match(/<nav class="natal-result__navigation"[\s\S]*?<\/nav>/)?.[0] ?? "";
     const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
     expect(targets).toHaveLength(4);
+    const portrait = markup.split('class="sky-portrait"')[1]?.split("</section>")[0];
+    expect(portrait).toContain("Сохранить открытку");
+    expect(portrait).not.toContain(SAMPLE_BIRTH.city);
+    expect(portrait?.match(/<img /g)).toHaveLength(3);
+    expect(markup.match(/class="sky-emblem"/g)).toHaveLength(6);
+    expect(markup.match(/class="sky-key"/g)).toHaveLength(3);
+    expect(markup).toContain("sky-aspect-list");
     for (const target of targets) expect(markup).toContain(`id="${target}"`);
     expect(markup.indexOf("natal-keys")).toBeLessThan(markup.indexOf("natal-aspects-section"));
     expect(markup.indexOf("natal-table")).toBeLessThan(markup.indexOf("natal-keys"));
@@ -245,6 +252,8 @@ describe("guided free natal result", () => {
     const markup = renderToStaticMarkup(<NatalResult chart={noTime} birth={BIRTH_NO_TIME} guided offer={<p>Time is needed</p>} />);
     const nav = markup.match(/<nav class="natal-result__navigation"[\s\S]*?<\/nav>/)?.[0] ?? "";
     expect(nav).not.toContain("Полный разбор");
+    expect(markup).not.toContain("sky-portrait");
+    expect(markup).not.toContain("sky-spheres");
     expect(nav).toContain("Расшифровка");
   });
 });

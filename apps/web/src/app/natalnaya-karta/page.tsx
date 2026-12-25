@@ -1,3 +1,4 @@
+import "./sky.css";
 import { NATAL_REPORT_PRODUCT, toIsoDate } from "@oracle/core";
 import type { Metadata } from "next";
 import { NatalSampleBook } from "@/components/natal/NatalSampleBook";
@@ -36,6 +37,7 @@ export default async function NatalPage() {
   return (
     <main className="natal-free-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(natalFaqJsonLd()) }} />
+      <div className="sky-orbit" aria-hidden="true"><span /></div>
       <header className="natal-intro">
         <p className="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p>
         <h1>{NATAL_TITLE}</h1>
