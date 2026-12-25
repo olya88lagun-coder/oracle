@@ -11,6 +11,7 @@ import { MatrixDiagram } from "@/components/matrix/MatrixDiagram";
 import { arcanumImage, MATRIX_PATH } from "@/lib/arcana-paths";
 import { sessionStore } from "@/lib/matrix-save";
 import { KEY_POINTS } from "@/lib/matrix-view";
+import { rememberYearReturn } from "@/lib/year-return";
 import { prepareMatrixHandoff } from "@/lib/year-arcana";
 import { reachYearGoal } from "@/lib/year-arcana-analytics";
 
@@ -44,7 +45,10 @@ export function YearMatrixBridge({ iso, annualCard }: { iso: string; annualCard:
           className="button button--lavender"
           href={MATRIX_PATH}
           prefetch={false}
-          onClick={() => {
+          id="year-link-year"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            rememberYearReturn(iso, "year");
             prepareMatrixHandoff(sessionStore(), iso, "year");
             reachYearGoal("year_arcana_to_matrix");
           }}

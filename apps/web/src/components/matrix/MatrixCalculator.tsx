@@ -76,6 +76,7 @@ export function MatrixCalculator({
   const inputRef = useRef<HTMLInputElement>(null);
   // Защита от двойного клика: второй запрос попал бы под лимит и показал бы ложную ошибку
   const savingRef = useRef(false);
+  const offerHandoff = useRef(false);
   const pendingYearView = useRef(false);
   const yearHandoffRef = useRef<string | null | undefined>(undefined);
 
@@ -123,6 +124,8 @@ export function MatrixCalculator({
       const entry = takeMatrixEntry(sessionStore(), new Date());
       yearHandoffRef.current = entry?.iso ?? null;
       pendingYearView.current = entry?.fromYear ?? false;
+      offerHandoff.current = !!entry && (entry.toOffer ||
+        (!entry.fromYear && window.location.hash === `#${MATRIX_REPORT_TITLE_ID}`));
     }
     const handoff = yearHandoffRef.current;
     const picked = handoff ? { date: handoff } : pickBirthDate({ profile: initialProfileDate, stored });
@@ -143,7 +146,7 @@ export function MatrixCalculator({
   // Результат и предложение разбора появляются после применения даты из другой страницы.
   useEffect(() => {
     if (!date || yearHandoffRef.current !== date) return;
-    const reportHeading = window.location.hash === `#${MATRIX_REPORT_TITLE_ID}`
+    const reportHeading = offerHandoff.current
       ? document.getElementById(MATRIX_REPORT_TITLE_ID)
       : null;
     const heading = headingRef.current;
@@ -158,6 +161,9 @@ export function MatrixCalculator({
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // Дату читаем из поля: её могли ввести до гидратации, когда onChange ещё не работал и состояние пустое
+    yearHandoffRef.current = null;
+    pendingYearView.current = false;
+    offerHandoff.current = false;
     const raw = inputRef.current?.value ?? value;
     setValue(raw);
     const next = parseBirthDate(raw, new Date());
@@ -275,6 +281,7 @@ export function MatrixCalculator({
                 })}
                 matrix={matrix}
                 free={ownerFree}
+                dateChange={profileDate && profileDate !== date ? { profileDate, date, status } : undefined}
                 onSaveDate={() =>
                   profileDate === date ? Promise.resolve(true) : save(date)
                 }

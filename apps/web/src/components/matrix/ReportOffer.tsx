@@ -11,7 +11,8 @@ import { checkoutParams, reachGoal, reachGoalThenNavigate, type CheckoutProduct,
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { arcanumImage, MATRIX_PATH } from "@/lib/arcana-paths";
 import { loginHref } from "@/lib/next-path";
-import { chapterArcanaLabel, EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath, type OfferState } from "@/lib/report-offer";
+import type { SaveStatus } from "@/lib/matrix-save";
+import { formatIsoDate, chapterArcanaLabel, EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath, type OfferState } from "@/lib/report-offer";
 import { useOfferViewGoal } from "../useOfferViewGoal";
 import { REPORT_EXAMPLE_EXCERPTS } from "@/lib/report-example";
 import { chapterTeaser, QUESTION_TOPICS, type TeaserChapter } from "./chapter-teaser";
@@ -21,7 +22,8 @@ import { MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 // Цели у него свои, чтобы конверсия матрицы не смешивалась с совместимостью
 type CompatContext = { dateLabel: string; saveFirstNote: ReactNode; onLoginClick: () => void };
 // free — владелица сайта: платное для неё бесплатно, почта не нужна, цели Метрики не считаются
-type Props = { state: Exclude<OfferState, { kind: "hidden" }>; matrix: Matrix; onSaveDate: () => Promise<boolean>; compat?: CompatContext; free?: boolean };
+type DateChange = { profileDate: string; date: string; status: SaveStatus };
+type Props = { dateChange?: DateChange; state: Exclude<OfferState, { kind: "hidden" }>; matrix: Matrix; onSaveDate: () => Promise<boolean>; compat?: CompatContext; free?: boolean };
 type Goals = { view: Goal; click: Goal; sticky: Goal };
 
 const PRICE = `${MATRIX_REPORT_PRICE_KOPECKS / 100} ₽`;
@@ -112,7 +114,38 @@ function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["
 }
 
 // Действие по состоянию: кнопка стоит сразу под вводным абзацем, а не в конце колонки, и всегда с ценой
-function OfferAction({ state, onSaveDate, goals, compat, free }: { state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
+function ChangeProfileDate({ change, onSaveDate }: { change: DateChange; onSaveDate: Props["onSaveDate"] }) {
+  const [confirm, setConfirm] = useState(false);
+  const busy = change.status === "saving";
+  const next = formatIsoDate(change.date);
+  return (
+    <div className={bookStyles.dateChange}>
+      <p>Расчёт на <strong>{next}</strong>. В портрете сейчас {formatIsoDate(change.profileDate)}.</p>
+      {!confirm ? (
+        <>
+          <p className="muted">Чтобы купить разбор, сохраните дату расчёта в портрете.</p>
+          <button type="button" className="button button--lavender" disabled={busy} onClick={() => setConfirm(true)}>
+            Сохранить дату расчёта
+          </button>
+        </>
+      ) : (
+        <>
+          <p>Заменить дату в портрете на {next}? Она будет использоваться в следующих расчётах. Деньги не спишутся.</p>
+          <button type="button" className="button button--lavender" disabled={busy} onClick={() => {
+            reachGoal("matrix_save_click");
+            void onSaveDate();
+          }}>
+            {busy ? "Сохраняем…" : "Подтвердить замену"}
+          </button>
+          <button type="button" className="button button--ghost" disabled={busy} onClick={() => setConfirm(false)}>Отмена</button>
+          {change.status === "error" && <p role="alert" className="error">Не удалось сохранить дату. Попробуйте ещё раз.</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function OfferAction({ state, onSaveDate, goals, compat, free, dateChange }: { dateChange?: DateChange; state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
   if (state.kind === "guest") {
     return (
       <a
@@ -133,6 +166,9 @@ function OfferAction({ state, onSaveDate, goals, compat, free }: { state: Props[
     );
   }
   if (state.kind === "save_first") {
+    if (!compat && dateChange) {
+      return <ChangeProfileDate key={dateChange.date} change={dateChange} onSaveDate={onSaveDate} />;
+    }
     return <p className="muted">{compat?.saveFirstNote ?? "Разбор покупается для даты из портрета. Чтобы купить разбор этой даты, сначала сохраните её в портрет — блок ниже."}</p>;
   }
   if (state.kind === "buy") return <BuyForm onSaveDate={onSaveDate} clickGoal={goals.click} product={compat ? "compat" : "matrix"} free={free} />;
@@ -143,7 +179,7 @@ function OfferAction({ state, onSaveDate, goals, compat, free }: { state: Props[
   );
 }
 
-export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }: Props) {
+export function ReportOffer({ state, matrix, onSaveDate, compat, dateChange, free = false }: Props) {
   const center = arcanumByNumber(matrix.E);
   // Тема вопроса меняет только то, какую главу показывает превью справа; цена, кнопки и тексты разбора не меняются
   const [topic, setTopic] = useState<TeaserChapter>("love");
@@ -180,7 +216,7 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
   );
   const purchase = (
     <div ref={actionRef} id="report-offer-action" className="stack report-offer__action">
-      <OfferAction state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
+      <OfferAction dateChange={dateChange} state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
       {/* Тот же пример, что и ниже, но у кнопки: сомневающийся видит его до решения. Текст другой, чтобы имена ссылок не совпадали */}
       <p>
         <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>
@@ -270,7 +306,7 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, free = false }:
       </>
       )}
       {/* Другое имя, чтобы не дублировать «Купить разбор — …» / «Войти и купить разбор — …»: настоящая кнопка и форма остаются в блоке выше */}
-      {showSticky && (
+      {canSticky && showSticky && (
         <div className="report-offer__sticky">
           <a className="button button--lavender" href="#report-offer-action" onClick={() => reachGoal(goals.sticky)}>
             К покупке разбора — <span className="nowrap">{PRICE}</span>

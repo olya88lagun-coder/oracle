@@ -1,3 +1,6 @@
+.dateChange { display: grid; gap: 12px; min-width: 0; }
+.dateChange p { margin: 0; }
+.dateChange button { white-space: normal; text-align: center; width: 100%; }
 .main { grid-column: 1 / -1; min-width: 0; }
 .preview { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:24px; }
 .copy,.sheet { display:grid; gap:16px; align-content:center; overflow-wrap:anywhere; }
@@ -15,7 +18,7 @@
 .chapters img { border-radius:8px; }
 .chapters small,.sheet small { display:block; color:var(--ink-soft); font-size:14px; }
 .chapters button > span:last-child { color:var(--accent); font-size:21px; }
-.main button:hover,.reader button:hover { color:var(--lavender-hover); }
+.main button:not(:global(.button)):hover,.reader button:hover { color:var(--lavender-hover); }
 .main button:focus-visible,.reader button:focus-visible,.returnLink:focus-visible { outline:2px solid var(--lavender); outline-offset:2px; }
 .reader { width:min(1000px,96vw); max-width:96vw; max-height:96dvh; margin:auto; padding:0; background:var(--surface); color:var(--ink); border:1px solid var(--accent-line); border-radius:var(--radius); box-shadow:var(--shadow); overscroll-behavior:contain; }
 .reader[open] { position:fixed; inset:0; margin:auto; height:min(696px,94dvh); display:flex; flex-direction:column; }
