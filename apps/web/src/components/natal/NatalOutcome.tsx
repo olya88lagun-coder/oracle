@@ -47,7 +47,7 @@ export function NatalOutcome({ outcome, titleId, outcomeRef, choiceRef, onChoose
         date={input.date}
         latitude={input.city.latitude}
       />
-      {chart && <NatalResult chart={chart} birth={birth} titleId={titleId} onRecalculate={onRecalculate} saveAction={saveAction} offer={offer} answer={answer} />}
+      {chart && <NatalResult chart={chart} birth={birth} titleId={titleId} onRecalculate={onRecalculate} saveAction={saveAction} offer={offer} answer={answer} guided={!answer} />}
     </div>
   );
 }

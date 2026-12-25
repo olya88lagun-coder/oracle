@@ -11,6 +11,7 @@ import { DISCLAIMER, NATAL_INTRO, NATAL_TITLE } from "@/lib/natal-copy";
 import { NATAL_PATH } from "@/lib/natal-paths";
 import type { SavedBirth } from "@/lib/natal-save";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
+import "./natal-free.css";
 import { getDb } from "@/server/db";
 import { isOwnerUser } from "@/server/owner";
 import { salesEnabled } from "@/server/payments-deps";
@@ -18,9 +19,9 @@ import { loadPortrait } from "@/server/profile-service";
 import { currentUser } from "@/server/viewer";
 
 export const metadata: Metadata = publicMetadata({
-  title: "Натальная карта онлайн по дате, времени и месту рождения",
+  title: "Натальная карта онлайн бесплатно с расшифровкой",
   description:
-    "Рассчитайте натальную карту: знаки Солнца, Луны и планет, асцендент и дома. Считается в браузере, без регистрации. Язык самопознания, а не предсказание.",
+    "Рассчитайте натальную карту по дате, времени и месту рождения. Бесплатно: колесо, планеты в знаках и домах, аспекты и расшифровка ключевых положений.",
   path: NATAL_PATH,
   image: SITE_PREVIEW_IMAGE,
 });
@@ -33,9 +34,10 @@ export default async function NatalPage() {
 
   const offerEnabled = salesEnabled(NATAL_REPORT_PRODUCT);
   return (
-    <main>
+    <main className="natal-free-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(natalFaqJsonLd()) }} />
       <header className="natal-intro">
+        <p className="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p>
         <h1>{NATAL_TITLE}</h1>
         <p>{NATAL_INTRO}</p>
       </header>

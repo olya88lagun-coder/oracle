@@ -48,6 +48,8 @@ for (const arcanum of ARCANA) {
   PUBLISHED.set(compatArcanumPath(arcanum), new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
 }
 
+PUBLISHED.set(NATAL_PATH, new Date("2026-12-25"));
+
 const noindexLegal = new Set<string>(NOINDEX_DOCUMENT_PATHS);
 const tarotCardPrefix = `${TARO_PATH}/karty/`;
 
