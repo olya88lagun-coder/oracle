@@ -1,8 +1,9 @@
 import { LILA_CELLS } from "@oracle/content/lila";
-import { LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT } from "@oracle/core";
+import { LILA_CONCLUSION_CHAPTERS, LILA_CONCLUSION_TITLES, LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT } from "@oracle/core";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { Board } from "@/components/lila/Board";
 import { CellArt } from "@/components/lila/CellArt";
 import { LilaCellSearch } from "@/components/lila/LilaCellSearch";
@@ -16,6 +17,7 @@ import { jsonLdScript, lilaGameJsonLd, publicMetadata, SITE_PREVIEW_IMAGE } from
 import { availableCellImages } from "@/server/lila-images";
 import { salesEnabled } from "@/server/payments-deps";
 import { DEMO_INTENTION } from "@/server/product-demos";
+import "./lila-home.css";
 
 export const metadata: Metadata = publicMetadata({
   title: "Игра Лила онлайн — играть бесплатно, поле из 72 клеток",
@@ -41,94 +43,148 @@ export default function LilaPage() {
       <div className="lila-hero">
         <div className="scene__intro stack">
           <p className="eyebrow eyebrow--line">Практика</p>
-          <h1 className="display">Игра Лила онлайн — путь по 72 клеткам</h1>
-          <p className="lead">
-            Сформулируйте намерение, бросайте кубик и проходите путь по 72 клеткам: у каждой — тема, вопрос и, при желании, ваша запись. Это способ посмотреть на свой вопрос по-новому, а не предсказание.
-          </p>
+          <h1 className="display"><span className="lila-home-title-line">Игра Лила онлайн</span>{" "}<span className="lila-home-title-line">— путь по <span className="lila-home-keep">72 клеткам</span></span></h1>
+          <p className="lead">Выберите личный вопрос, бросайте кубик и исследуйте 72 клетки с темами и вопросами для размышления. Играйте в своём темпе — это самопознание, а не предсказание.</p>
           <p className="row">
-            <Link className="button" href={LILA_GAME_PATH}>
-              Играть
-            </Link>
-            <a className="button button--ghost" href="#try">
-              Попробовать бросок
-            </a>
+            <Link className="button" href={LILA_GAME_PATH}>Играть бесплатно <Icon name="arrow-right" /></Link>
+            <a className="button button--ghost" href="#try">Попробовать бросок</a>
           </p>
-          <p className="muted">
-            Без регистрации · партия сохраняется в вашем браузере · <a href="#how">Как это устроено</a>
-          </p>
+          <ul className="lila-home-benefits" aria-label="Условия бесплатной игры">
+            <li><Icon name="check" /> Можно играть одному</li>
+            <li><Icon name="check" /> Без регистрации</li>
+            <li><Icon name="check" /> Партия хранится в браузере</li>
+          </ul>
+          <p className="muted"><a href="#how">Как это устроено</a> · <a href="#field">Посмотреть поле</a> · <a href="#cells">72 клетки</a></p>
         </div>
         <Image className="lila-hero__art" src="/practices/lila.webp" alt="" width={1200} height={675} unoptimized priority />
       </div>
 
-      <section className="card stack" id="try" aria-labelledby="try-title">
+      <section className="card stack lila-home-section lila-home-trial" id="try" aria-labelledby="try-title">
         <h2 id="try-title">Попробуйте первый бросок</h2>
-        <p>В игру входят с шестёркой. Бросьте кубик здесь, чтобы почувствовать начало пути: проба ничего не сохраняет.</p>
+        <p>В игру входят с шестёркой. Бросьте кубик, чтобы почувствовать начало пути: проба ничего не сохраняет.</p>
         <LilaTryDice />
       </section>
 
-      <section className="card stack" id="how" aria-labelledby="how-title">
+      <section className="lila-home-section stack" aria-labelledby="intent-title">
+        <h2 id="intent-title">С каким вопросом начать?</h2>
+        <p className="lila-home-lead">Не нужно искать правильное намерение. Начните с того, что сейчас занимает ваши мысли.</p>
+        <div className="lila-home-intents">
+          {[
+            { cell: 17, title: "Отношения", question: "Что я хочу прояснить в отношениях?" },
+            { cell: 20, title: "Работа и деньги", question: "Что поможет мне действовать увереннее?" },
+            { cell: 15, title: "Выбор", question: "Что для меня важно в этой ситуации?" },
+            { cell: 10, title: "Самопознание", question: "Чему я хочу уделить больше внимания?" },
+          ].map(({ cell, title, question }) => {
+            const art = LILA_CELLS.find((item) => item.number === cell);
+            return <article className="lila-home-intent" key={title}>
+              {art && <CellArt cell={art} size="card" available={images} decorative />}
+              <div><h3>{title}</h3><p>«{question}»</p></div>
+            </article>;
+          })}
+        </div>
+        <Link className="text-link" href="/blog/kak-sformulirovat-namerenie-dlya-lily">Посмотреть примеры намерений <Icon name="arrow-right" /></Link>
+      </section>
+
+      <section className="lila-home-section stack" id="how" aria-labelledby="how-title">
         <h2 id="how-title">Как играть</h2>
-        <ol>
-          <li>Выберите намерение — один личный вопрос, к которому вы готовы возвращаться.</li>
-          <li>Бросайте кубик. Чтобы начать, нужна шестёрка.</li>
-          <li>На каждой клетке — короткий текст и вопрос для размышления. Записать мысль можно, но не обязательно.</li>
-          <li>Стрелы поднимают на другую клетку, змеи возвращают к теме, которая просит внимания. Цель пути — клетка 68: на неё можно прийти точным броском или по стреле с клетки 54.</li>
+        <ol className="lila-home-steps">
+          <li><Icon name="message-circle" size={24} /><h3>Выберите намерение</h3><p>Один личный вопрос, к которому вы готовы возвращаться.</p></li>
+          <li><Icon name="dice-6" size={24} /><h3>Бросайте кубик</h3><p>Чтобы начать, нужна шестёрка. Затем фишка движется по полю.</p></li>
+          <li><Icon name="list" size={24} /><h3>Исследуйте клетку</h3><p>Читайте короткий текст и вопрос для размышления. Записать мысль можно, но не обязательно.</p></li>
+          <li><Icon name="arrow-up-right" size={24} /><h3>Проходите свой путь</h3><p>Стрелы поднимают, змеи возвращают к теме. Цель — клетка 68: точным броском или по стреле с клетки 54.</p></li>
         </ol>
         <p>Подробно разобрали <Link href="/blog/kak-igrat-v-lilu-onlain">правила игры Лила онлайн</Link>: вход на поле, змеи и стрелы, повторные визиты и завершение партии.</p>
+        <details className="lila-home-details"><summary>Чем Лила не является <Icon name="chevron-down" /></summary>
+          <ul><li>Не гадание: клетки не говорят, что произойдёт, а задают вопросы для размышления.</li><li>Не чат: порядок игры задают поле и кубик, а вы сами решаете, что записать.</li><li>Не замена психолога или врача: игра помогает собрать мысли, но не лечит и не ставит оценок.</li></ul>
+        </details>
       </section>
 
-      <section className="card stack" aria-labelledby="not-title">
-        <h2 id="not-title">Чем Лила не является</h2>
-        <ul>
-          <li>Не гадание: клетки не говорят, что произойдёт, а задают вопросы для размышления.</li>
-          <li>Не чат: порядок игры задают поле и кубик, а вы сами решаете, что записать.</li>
-          <li>Не замена психолога или врача: игра помогает собрать мысли, но не лечит и не ставит оценок.</li>
-        </ul>
+      <section className="lila-home-section stack" aria-labelledby="field">
+        <h2 id="field">Поле Лилы</h2>
+        <div className="lila-home-field">
+          <div className="lila-home-board"><Board current={1} variant="full" /><Board current={1} variant="compact" /></div>
+          <div className="lila-home-field-copy stack">
+            <h3>72 клетки — один личный вопрос</h3>
+            <p>На каждой клетке есть своя тема, вопрос и возможность записать наблюдение.</p>
+            <div className="lila-home-field-key"><span className="lila-home-key-arrow"><Icon name="arrow-up-right" size={22} /></span><div><strong>Стрелы</strong><p>Переносят на другое место поля.</p></div></div>
+            <div className="lila-home-field-key"><span className="lila-home-key-snake"><Icon name="arrow-right" size={22} /></span><div><strong>Змеи</strong><p>Возвращают к теме для размышления.</p></div></div>
+            <div className="lila-home-field-key"><span className="lila-home-key-goal">68</span><div><strong>Цель игры</strong><p>Космическое Сознание — клетка 68.</p></div></div>
+            <p className="row"><Link className="button button--lavender" href={LILA_GAME_PATH}>Играть бесплатно</Link><a className="text-link" href="#cells">Значения клеток</a></p>
+            <Link className="text-link" href="/blog/zmei-i-strely-lily">Все змеи и стрелы Лилы <Icon name="arrow-right" /></Link>
+          </div>
+        </div>
       </section>
 
-      {guided && <section className="card stack" aria-labelledby="modes-title">
+      {guided && <section className="lila-home-section stack" aria-labelledby="modes-title">
         <h2 id="modes-title">Два способа играть</h2>
-        <div className="lila-modes">
-          <div className="stack"><h3>Без проводника · бесплатно</h3><p>Поле, кубик, тексты клеток, три вопроса для повторных визитов и ваши записи. Можно начать без регистрации. Гостевая партия хранится в браузере; через VK ID её можно сохранить в портрете.</p><p><Link className="button button--ghost" href={LILA_GAME_PATH}>Играть бесплатно</Link></p></div>
-          <div className="stack"><h3>С проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)}</h3><p>Одна новая партия. ИИ связывает ходы с намерением. После завершения — четыре главы: «Намерение и путь», «Что повторялось», «Что вы замечали», «Вывод и шаг на неделю», а также PDF.</p><p>Вход через VK ID и разовая оплата до начала. Намерение и записи передаются GigaChat для подготовки текста.</p><p><Link className="button button--lavender" href={LILA_GAME_PATH}>Играть с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)}</Link></p><p className="muted">Сначала формулируете вопрос, оплата — на следующем шаге.</p><Link className="text-link" href="/lila/primer">Посмотреть пример итога и PDF</Link></div>
+        <div className="lila-modes lila-home-modes">
+          <article className="lila-home-mode stack">
+            <div className="lila-home-mode-head"><h3>Без проводника</h3><p className="lila-home-price">Бесплатно</p></div>
+            <p>Самостоятельная игра в вашем темпе. Можно начать без регистрации.</p>
+            <ul className="lila-home-feature-list">{["Поле, кубик и тексты всех 72 клеток", "Вопросы для размышления и три вопроса для повторных визитов", "Ваши записи и история партии", "Картинка «Мой путь»"].map((item) => <li key={item}><Icon name="check" />{item}</li>)}</ul>
+            <p className="muted">Гостевая партия хранится в браузере; через VK ID её можно сохранить в портрете.</p>
+            <Link className="button button--ghost" href={LILA_GAME_PATH}>Играть бесплатно</Link>
+          </article>
+          <article className="lila-home-mode lila-home-mode--guided stack">
+            <div className="lila-home-mode-head"><h3>С проводником</h3><p className="lila-home-price">{formatRubles(LILA_SESSION_PRICE_KOPECKS)} <small>за одну новую партию</small></p></div>
+            <p>Те же правила поля, но ИИ связывает ваши ходы с намерением.</p>
+            <ul className="lila-home-feature-list">{["Всё из бесплатной игры", "Абзацы проводника по вашим ходам", "Итог из четырёх глав после завершения", "PDF с итогом"].map((item) => <li key={item}><Icon name="check" />{item}</li>)}</ul>
+            <p className="muted">Вход через VK ID, разовая оплата до начала. Намерение и записи передаются GigaChat для подготовки текста.</p>
+            <Link className="button button--lavender" href={LILA_GAME_PATH}>Играть с проводником · {formatRubles(LILA_SESSION_PRICE_KOPECKS)}</Link>
+            <p className="muted">Сначала формулируете вопрос, оплата — на следующем шаге.</p>
+            <Link className="text-link" href="/lila/primer">Посмотреть пример итога и PDF <Icon name="arrow-right" /></Link>
+          </article>
         </div>
-        <div className="lila-modes-table-wrap">
-          <table className="lila-modes-table" role="table">
-            <caption>Что вы получите в каждом режиме</caption>
-            <thead>
-              <tr><th scope="col">Что</th><th scope="col">Без проводника</th><th scope="col">С проводником</th></tr>
-            </thead>
-            <tbody>
-              {LILA_MODE_ROWS.map((row) => (
-                <tr key={row.what}><th scope="row">{row.what}</th><td data-label="Без проводника">{row.free}</td><td data-label="С проводником">{row.guided}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <details className="lila-home-details lila-home-comparison">
+          <summary>Что вы получите в каждом режиме <Icon name="chevron-down" /></summary>
+          <div className="lila-modes-table-wrap">
+            <table className="lila-modes-table" role="table">
+              <caption>Что вы получите в каждом режиме</caption>
+              <thead><tr><th scope="col">Что</th><th scope="col">Без проводника</th><th scope="col">С проводником</th></tr></thead>
+              <tbody>{LILA_MODE_ROWS.map((row) => <tr key={row.what}><th scope="row">{row.what}</th><td data-label="Без проводника">{row.free}</td><td data-label="С проводником">{row.guided}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
         <p className="muted">В обоих режимах одинаковые правила поля. Проводник предлагает гипотезы для размышления и не предсказывает исход вашего вопроса.</p>
       </section>}
 
-      {guided && <section className="card stack" aria-labelledby="demo-title">
-        <p className="eyebrow">Пример, а не настоящая партия</p>
+      {guided && <section className="lila-home-section stack" aria-labelledby="demo-title">
         <h2 id="demo-title">Как отвечает проводник</h2>
-        <p>Вопрос, ход и запись придуманы, абзац проводника составлен вручную по тем же правилам, что получает ИИ. В вашей партии формулировки будут другими.</p>
-        <ol className="lila-demo">
-          <li><small>Намерение</small><p>«{DEMO_INTENTION}»</p></li>
-          <li><small>Ход</small><p>Кубик — 6. Клетка 12 «Зависть», змея ведёт на клетку 8 «Алчность».</p></li>
-          <li className="lila-demo__guide"><small>Проводник · пример</small><p>{DEMO_GUIDE}</p></li>
-          <li><small>Запись игрока</small><p>«Вижу, как сравнение отвлекает от моего плана.»</p></li>
-        </ol>
-        <p>Сколько длится партия: времени не ограничено, темп задаёте вы. Завершить партию и получить итог можно с десятого хода; всего в партии — не больше 120 ходов.</p>
-        <p>Партию можно прервать и продолжить позже: партия с проводником хранится в вашем портрете и при следующем входе в игру откроется с того же хода.</p>
+        <p className="lila-home-lead">Пример, а не настоящая партия: вопрос, ход и запись придуманы, абзац составлен вручную по тем же правилам, что получает ИИ.</p>
+        <div className="lila-home-demo">
+          <div className="lila-home-demo-path">
+            <h3>От вопроса к наблюдению</h3>
+            <p className="lila-home-demo-intention">«{DEMO_INTENTION}»</p>
+            <div className="lila-home-demo-cells">
+              {[12, 8].map((number) => {
+                const cell = LILA_CELLS.find((item) => item.number === number);
+                return cell && <div key={number} className="lila-home-demo-cell"><CellArt cell={cell} size="card" available={images} decorative /><span>{cell.number} · {cell.name}</span></div>;
+              })}
+            </div>
+            <p>Кубик — 6. Клетка 12 «Зависть», змея ведёт на клетку 8 «Алчность».</p>
+            <p className="lila-home-note"><small>Запись игрока</small>«Вижу, как сравнение отвлекает от моего плана.»</p>
+          </div>
+          <div className="lila-home-guide"><small>Проводник · пример</small><p>{DEMO_GUIDE}</p><p className="muted">В вашей партии формулировки будут другими.</p></div>
+        </div>
+        <div className="lila-home-report">
+          <div className="lila-home-report-art" aria-hidden="true">
+            <div className="lila-home-report-book"><Image src="/practices/lila.webp" alt="" width={1200} height={675} unoptimized /><div><small>Твой оракул</small><strong>Мой путь</strong><span>Итог игры Лила</span></div></div>
+            <div className="lila-home-report-page"><small>Пример итога</small><strong>Четыре главы</strong>{LILA_CONCLUSION_CHAPTERS.map((id) => <span key={id}>{LILA_CONCLUSION_TITLES[id]}</span>)}</div>
+          </div>
+          <div className="stack lila-home-report-copy">
+            <h3>Ваш итог после партии</h3>
+            <p>Четыре главы: намерение и путь, повторяющиеся темы, ваши наблюдения, вывод и шаг на неделю. Итог можно читать на сайте и скачать в PDF.</p>
+            <p className="muted">Иллюстрация итога. Настоящий демонстрационный разбор по вымышленной партии доступен по ссылке.</p>
+            <p className="row"><Link className="button button--lavender" href="/lila/primer">Посмотреть пример итога и PDF</Link><a className="text-link" href="/examples/lila.pdf" download>Скачать пример PDF</a></p>
+          </div>
+        </div>
+        <details className="lila-home-details"><summary>Сколько длится партия и можно ли продолжить позже? <Icon name="chevron-down" /></summary>
+          <p>Времени не ограничено, темп задаёте вы. Завершить партию и получить итог можно с десятого хода; всего в партии — не больше 120 ходов.</p>
+          <p>Партию можно прервать и продолжить позже: партия с проводником хранится в вашем портрете и при следующем входе в игру откроется с того же хода.</p>
+        </details>
       </section>}
 
-      <section className="stack" aria-labelledby="field">
-        <h2 id="field">Поле Лилы</h2>
-        <Board current={1} variant="full" />
-        <Board current={1} variant="compact" />
-      </section>
-
-      <section className="card stack" aria-labelledby="cells">
+      <section className="card stack lila-home-section lila-home-catalog" aria-labelledby="cells">
         <h2 id="cells">72 клетки</h2>
         <p>Хотите разобраться в устройстве поля и значениях клеток? Откройте <Link className="text-link" href="/blog/kletki-lily-znachenie">справочник всех 72 клеток Лилы</Link>: как читать их темы, вопросы, змей и стрел.</p>
         <LilaCellSearch
@@ -152,6 +208,11 @@ export default function LilaPage() {
 
       <LilaFaq guided={guided} />
 
+      <section className="lila-home-closing stack" aria-labelledby="closing-title">
+        <h2 id="closing-title">Начните со своего вопроса</h2>
+        <p>Бесплатная самостоятельная игра доступна без регистрации. Выберите намерение и сделайте первый бросок.</p>
+        <Link className="button button--lavender" href={LILA_GAME_PATH}>Играть бесплатно <Icon name="arrow-right" /></Link>
+      </section>
       <p className="muted">{DISCLAIMER}</p>
     </Scene>
   );
