@@ -106,7 +106,9 @@ function Emblem({ page }: { page: NatalPageRef }) {
 }
 
 // cover по умолчанию берётся из списка обложек; тесты передают null, чтобы проверять эмблему, не завися от того, у каких знаков уже есть картинки
-export function NatalPageView({ page, text, cover = natalCoverPath(page.slug) }: { page: AnyPage; text: Reading; cover?: string | null }) {
+export function NatalPageView({ page, text, cover = natalCoverPath(page.slug), summary, relatedGroups = [] }: {
+  page: AnyPage; text: Reading; cover?: string | null; summary?: string; relatedGroups?: readonly { title: string; pages: readonly AnyPage[] }[];
+}) {
   const house = page.kind === "house";
   const { previous, next }: { previous: AnyPage | undefined; next: AnyPage | undefined } = page.kind === "house" ? houseNeighborPages(page) : neighborPages(page);
   const siblings: AnyPage[] = page.kind === "house" ? sameBodyHousePages(page.body) : sameBodyPages(page);
@@ -147,6 +149,7 @@ export function NatalPageView({ page, text, cover = natalCoverPath(page.slug) }:
           <p className="natal-meaning-hero__eyebrow">{MEANING_EYEBROW[page.kind]}</p>
           <h1 id="meaning-title">{text.name}</h1>
           <p className="natal-meaning-hero__intro">{text.keywords.join(" · ").replace(/^./, (letter) => letter.toUpperCase())}</p>
+          {summary && <p className="natal-meaning-summary">{summary}</p>}
           <NatalCalculatorLink className="natal-meaning-hero__link" label={MEANING_HERO_LINK} />
         </div>
         {cover ? (
@@ -195,6 +198,19 @@ export function NatalPageView({ page, text, cover = natalCoverPath(page.slug) }:
           </div>
           <NatalCalculatorLink />
         </section>
+        {relatedGroups.map((group, index) => (
+          <section key={group.title} className="natal-other-signs natal-related" aria-labelledby={id(`related-${index}`)}>
+            <h2 id={id(`related-${index}`)}>{group.title}</h2>
+            <div className="natal-signs-grid">
+              {group.pages.map((item) => (
+                <Link key={item.slug} className="natal-signs-grid__item" href={natalPagePath(item)} prefetch={false}>
+                  <span>{titleOf(item)}</span>
+                  <span className="natal-related__arrow" aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
         <section className="natal-other-signs" aria-labelledby={id("other-signs")}>
           <h2 id={id("other-signs")}>{house ? bodyInOtherHousesTitle(BODY_NAMES[page.body].name) : page.kind === "node" ? NODE_OTHER_SIGNS_TITLE : bodyInOtherSignsTitle(BODY_NAMES[page.body].name)}</h2>
           <div className="natal-signs-grid">
