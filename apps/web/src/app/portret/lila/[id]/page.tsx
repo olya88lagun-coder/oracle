@@ -10,7 +10,7 @@ import { ConclusionWaiting } from "@/components/lila/ConclusionWaiting";
 import { LilaPdfLink } from "@/components/lila/LilaPdfLink";
 import { MoveHistory } from "@/components/lila/MoveHistory";
 import { DISCLAIMER } from "@/lib/legal";
-import { LILA_GAME_PATH } from "@/lib/lila-paths";
+import { LILA_GAME_PATH, LILA_GUIDED_PATH } from "@/lib/lila-paths";
 import { PathPosterButton } from "@/components/lila/PathPosterButton";
 import { movesLabel, openedCells, trailOf } from "@/lib/lila-turn";
 import { toGameView } from "@/lib/lila-view";
@@ -43,7 +43,7 @@ export default async function LilaHistoryPage({ params }: { params: Promise<{ id
             <Icon name="arrow-up-right" />
           </Link>
         </header>
-        <p className="game-intention">{game.intention}</p>
+        {!conclusion && <p className="game-intention">{game.intention}</p>}
         <div className="game-meta">
           <span>{movesLabel(game.movesCount)}</span>
           <span>
@@ -57,7 +57,7 @@ export default async function LilaHistoryPage({ params }: { params: Promise<{ id
             {conclusion && <LilaPdfLink gameId={record.id} />}
             {freeFinished && (
               <p className="finished-note">
-                Итог партии и PDF — <Link href={LILA_GAME_PATH}>в игре с проводником</Link>.
+                Итог партии и PDF — <Link href={LILA_GUIDED_PATH}>в новой игре с проводником</Link>.
               </p>
             )}
             {game.status === "active" && (
@@ -72,13 +72,18 @@ export default async function LilaHistoryPage({ params }: { params: Promise<{ id
             <PathPosterButton trail={trailOf(game)} moves={game.movesCount} opened={openedCells(game)} />
           </div>
         )}
-        {conclusion && <ConclusionView chapters={conclusion.chapters} />}
+        {conclusion && <ConclusionView chapters={conclusion.chapters} moves={game.moves} intention={game.intention} />}
         {waiting && <ConclusionWaiting gameId={record.id} />}
         <div className="history-board">
           <Board current={game.position} trail={trailOf(game)} variant="full" />
           <Board current={game.position} trail={trailOf(game)} variant="compact" />
         </div>
-        <MoveHistory game={game} />
+        {conclusion ? (
+          <details className="lv-route">
+            <summary>Маршрут и записи · {game.movesCount}</summary>
+            <MoveHistory game={game} />
+          </details>
+        ) : <MoveHistory game={game} />
         <p className="disclaimer">{DISCLAIMER}</p>
       </div>
     </main>
