@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 import { SIGNS, computeNatalChart, signOf, type Aspect, type ChartPoint, type NatalChart } from "@oracle/core/natal";
 import * as copy from "./natal-copy";
 
-// Все строки экрана калькулятора из принятого макета (docs/design/mockups/natal/natal-calculator.html): проверочный список этапа 2
+// Строки принятого макета калькулятора (docs/design/mockups/natal/natal-calculator.html) с обновлённым вводным абзацем бесплатного расчёта
 const CALC_STRINGS = [
   "Натальная карта",
-  "Дата, время и место рождения — и вы увидите, в каких знаках стояли Солнце, Луна и планеты. Это символический язык самопознания, а не предсказание.",
+  "Введите дату, время и город рождения. Получите интерактивное колесо, положения планет и расшифровку Солнца, Луны и асцендента. Без предсказаний.",
   "Дата рождения",
   "Время рождения",
   "Время рождения неизвестно",
