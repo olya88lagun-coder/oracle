@@ -123,6 +123,21 @@ describe("natal invitation under the wheel", () => {
     expect(html.match(/Войти и купить разбор/g)).toHaveLength(1);
   });
 
+  test("each Sun sign has its own linked book cover", () => {
+    const paths = new Set<string>();
+    for (let month = 0; month < 12; month++) {
+      const sample = computeNatalChart({ ...MOMENT, instant: new Date(Date.UTC(1990, month, 7, 12)), timeKnown: true });
+      const html = renderToStaticMarkup(<NatalInvitation anchor="offer" chart={sample} free={false} />);
+      const path = html.match(/\/natal\/solntse-[a-z-]+\.webp/)?.[0];
+      expect(path).toBeDefined();
+      expect(html).toContain('href="#offer"');
+      if (month === 2) expect(path).toBe("/natal/solntse-v-rybah.webp");
+      if (month === 7) expect(path).toBe("/natal/solntse-vo-lve.webp");
+      if (path) paths.add(path);
+    }
+    expect(paths.size).toBe(12);
+  });
+
   test("does not promise a purchase without a time or charge the owner", () => {
     const hint = renderToStaticMarkup(<NatalInvitation anchor="offer" chart={noTime} free={false} />);
     expect(hint).toContain("укажите время рождения");

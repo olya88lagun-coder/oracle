@@ -3,6 +3,9 @@ import type { NatalChart } from "@oracle/core/natal";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { sunMoonAscSummary } from "@/lib/natal-copy";
+import { NATAL_KEY_SUMMARIES } from "@oracle/content/natal-keys";
+import { natalCoverPath } from "@/lib/natal-covers";
+import { natalKeyId } from "@/lib/natal-texts";
 import { NATAL_PATH } from "@/lib/natal-paths";
 import styles from "./NatalSales.module.css";
 
@@ -46,18 +49,26 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
   if (!chart.timeKnown) {
     return <p className={styles.hint}>Карта без времени рождения доступна бесплатно. Чтобы получить книгу с разбором домов и асцендента, укажите время рождения.</p>;
   }
-  const house = chart.points.find(({ id }) => id === "sun")?.house;
+  const solar = chart.points.find(({ id }) => id === "sun");
+  const house = solar?.house;
+  const slug = solar && NATAL_KEY_SUMMARIES[natalKeyId("sun", solar.sign)]?.slug;
+  const image = slug ? natalCoverPath(slug) : null;
   const { sun } = sunMoonAscSummary(chart);
   return (
     <aside ref={invite} className={styles.invite} aria-label="Персональный разбор">
+      <a className={styles.edition} href={`#${anchor}`} aria-label={`Открыть описание книги. ${sun}`}>
+        <span className={styles.cover} aria-hidden="true">
+          <span className={styles.art} style={image ? { backgroundImage: `url("${image}")` } : undefined}>
+            {!image && "☉"}
+          </span>
+          <span className={styles.bookTitle}>Натальная<br />карта</span>
+          <span className={styles.signature}>{sun}</span>
+        </span>
+      </a>
       <p className={styles.label}>{sun}{house ? ` · ${house} дом` : ""}</p>
       <p className={styles.question}>{questions[(house ?? 0) - 1] ?? "Как вас видят другие и как вы ощущаете себя рядом с ними?"}</p>
-      <p>В главе «Ядро» вы прочтёте, как в вашей карте связаны Солнце, Луна и асцендент.</p>
+      <p>В главе «Ядро» вы прочтёте, как в вашей карте связаны Солнце, Луна и асцендент. Внутри — 9 глав и дневник на неделю. Книгу можно скачать в PDF.</p>
       <a className="button" href={`#${anchor}`}>К полному разбору{free ? "" : ` · ${natalPrice}`}</a>
-      <div className={styles.cover} aria-hidden="true">
-        <span>Натальная карта</span>
-        <small>9 глав · PDF</small>
-      </div>
       {floating && <a className={`button ${styles.floating}`} href={`#${anchor}`}>Полный разбор{free ? "" : ` · ${natalPrice}`}</a>}
     </aside>
   );
