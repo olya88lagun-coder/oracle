@@ -15,7 +15,7 @@ type Band = { readonly index: 1 | 2 | 3 | 4; readonly from: number; readonly to:
 function layout(width: number) {
   const narrow = width < 560;
   const height = narrow ? 380 : 450;
-  const edge = narrow ? 32 : 50;
+  const edge = narrow ? 32 : 66;
   return { width, height, x0: edge, x1: width - edge, top: height * 0.29, bottom: height * 0.77, tickY: height * 0.87, bandTop: height * 0.14, narrow };
 }
 
@@ -201,7 +201,7 @@ export function ThreadChart({ thread, initialMode = "window", markLabel, onYear 
       })}
 
       {[g.top, (g.top + g.bottom) / 2, g.bottom].map((y) => <line key={y} x1={g.x0} y1={y} x2={g.x1} y2={y} className="thread-grid" />)}
-      {!g.narrow && <><text x={g.x0 + 6} y={g.top - 8} className="thread-axis">высоко</text><text x={g.x0 + 6} y={g.bottom - 8} className="thread-axis">тихо</text></>}
+      {!g.narrow && <><text x={g.x0 - 6} y={g.top + 12} textAnchor="end" className="thread-axis">высоко</text><text x={g.x0 - 6} y={g.bottom} textAnchor="end" className="thread-axis">тихо</text></>}
 
       {years.map((item, i) => <g key={item.year}>
         <line x1={px(item.year)} y1={g.tickY - 6} x2={px(item.year)} y2={g.tickY} className="thread-tick" />
