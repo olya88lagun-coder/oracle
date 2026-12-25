@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { catalogCards } from "@/components/taro/catalog-cards";
+import { TaroDayEntry } from "@/components/taro/TaroDayEntry";
 import { TaroCatalog } from "@/components/taro/TaroCatalog";
 import { TaroGuide, taroFaqJsonLd } from "@/components/taro/TaroGuide";
 import { TaroSpreadsPromo } from "@/components/taro/TaroSpreadsPromo";
@@ -8,15 +9,17 @@ import { YearPromo } from "@/components/year-arcana/YearPromo";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
 import { MOON_PATH } from "@/lib/moon-paths";
 import { TARO_DAY_PATH, TARO_PATH, TARO_SPREADS_PATH } from "@/lib/taro-paths";
+import "./taro-home.css";
 
 export const metadata: Metadata = publicMetadata({
   title: "Таро онлайн: карта дня и значения 78 карт",
-  description: "Карта дня онлайн и значения всех 78 карт Таро Райдера–Уэйта: образ, вопрос для себя и действие на сегодня. Бесплатно, без регистрации.",
+  description: "Карта дня онлайн, расклады Таро и значения всех 78 карт колоды Райдер–Уэйт. Выберите образ, вопрос и действие для себя. Бесплатно, без регистрации.",
   path: TARO_PATH,
   image: SITE_PREVIEW_IMAGE,
 });
 
 export default function TaroPage() {
+  const cards = catalogCards();
   return (
     <main className="taro-cat-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(taroFaqJsonLd()) }} />
@@ -33,7 +36,7 @@ export default function TaroPage() {
             <h1 id="taro-title" className="display">
               Таро <span>и карта дня</span>
             </h1>
-            <p className="lead">Один образ, вопрос и небольшое действие. Посмотрите на свой день через символы классической колоды Райдер–Уэйт.</p>
+            <p className="lead">Вытяните карту дня, исследуйте свой вопрос в раскладе или откройте значение любой из 78 карт колоды Райдер–Уэйт.</p>
             <div className="taro-cat-hero__actions">
               <Link className="button button--lavender" href={TARO_DAY_PATH}>
                 Вытянуть карту дня
@@ -45,14 +48,16 @@ export default function TaroPage() {
                 Значения 78 карт
               </a>
             </div>
-            <p className="taro-cat-hero__note">Без регистрации. Выбор остаётся в вашем браузере.</p>
+            <p className="taro-cat-hero__note">Бесплатно, без регистрации. Выбор остаётся в вашем браузере.</p>
           </div>
         </div>
       </section>
 
+      <TaroDayEntry cards={cards} />
+
       <TaroSpreadsPromo />
 
-      <TaroCatalog cards={catalogCards()} />
+      <TaroCatalog cards={cards} />
 
       <div className="matrix-method-band">
         <section className="matrix-wrap taro-about" aria-labelledby="taro-about">

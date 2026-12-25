@@ -80,7 +80,7 @@ export function TaroCatalog({ cards }: { cards: readonly CatalogCard[] }) {
       <div className="taro-cat__heading">
         <div>
           <h2 id="taro-cat-title">Старшие и младшие арканы Таро</h2>
-          <p>22 старших и 56 младших арканов. Выберите карту и изучите её значение.</p>
+          <p>22 старших и 56 младших арканов. Найдите карту по названию или ключевому слову, либо выберите масть.</p>
         </div>
         <form className="taro-cat__search" role="search" onSubmit={(event) => event.preventDefault()}>
           <label className="sr-only" htmlFor="taro-search">
@@ -150,13 +150,14 @@ export function TaroCatalog({ cards }: { cards: readonly CatalogCard[] }) {
             <ul className="taro-cat__grid">
               {group.map((card) => (
                 <li key={card.slug} hidden={!visible.has(card.slug)}>
-                  <Link href={card.path} className="taro-cat__card">
+                  <Link href={card.path} className="taro-cat__card" prefetch={false}>
                     <span className="taro-cat__image">
                       <Image src={card.image} alt="" fill unoptimized loading="lazy" sizes="(min-width: 860px) 180px, 50vw" />
                     </span>
                     <span className="taro-cat__caption">
                       <span className="taro-cat__rank">{card.rankLabel}</span>
                       <span className="taro-cat__name">{card.name}</span>
+                      {card.keywords.length > 0 && <span className="taro-cat__keywords">{card.keywords.slice(0, 2).join(" · ")}</span>}
                     </span>
                   </Link>
                 </li>

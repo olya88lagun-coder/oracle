@@ -77,6 +77,16 @@ describe("/taro", () => {
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
+  test("offers a read-only daily ritual and keeps all 78 catalog links with keyword captions", () => {
+    const day = /<section[^>]*aria-labelledby="taro-home-day-title"[\s\S]*?<\/section>/.exec(markup)?.[0] ?? "";
+    expect(day).toContain("Ваш ежедневный ритуал");
+    expect(day).toContain('href="/taro/karta-dnya"');
+    expect(day).toContain("Выбрать карту дня");
+    expect(day.match(/\/taro\/rubashka\.webp/g)).toHaveLength(3);
+    expect(new Set([...markup.matchAll(/href="(\/taro\/karty\/[^"]+)"/g)].map(match => match[1])).size).toBe(78);
+    expect(markup.match(/class="taro-cat__keywords"/g)).toHaveLength(78);
+  });
+
   test("does not promise a prediction", () => {
     expect(text(faqSection)).not.toMatch(/точн(ый|ое|ого) (прогноз|ответ)|гарантир|узнаете будущее|вернётся ли|что он чувствует/i);
   });
