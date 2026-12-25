@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import type { SavedBirth } from "@/lib/natal-save";
+import { NatalSampleBook } from "./NatalSampleBook";
 import { NatalCalculator } from "./NatalCalculator";
 
 const SAVED: SavedBirth = { date: "1990-03-07", time: "12:05", place: { name: "Москва", latitude: 55.75, longitude: 37.62, zone: "Europe/Moscow" } };
@@ -24,5 +25,24 @@ describe("NatalCalculator first render", () => {
 
   test("keeps the privacy line verbatim", () => {
     expect(guest).toContain("Считается в вашем браузере. Дата, время и место нигде не сохраняются, пока вы сами не нажмёте «Сохранить в портрет».");
+  });
+});
+
+describe("natal book before calculation", () => {
+  test("offers a sample and a free calculation, without a checkout", () => {
+    const html = renderToStaticMarkup(<NatalCalculator offerEnabled preview={<NatalSampleBook />} />);
+    expect(html).toContain("490 ₽");
+    expect(html).toContain("Страница 1 из 10");
+    expect(html).toContain('href="/natalnaya-karta/primer"');
+    expect(html).toContain("Рассчитать карту бесплатно");
+    expect(html).not.toContain("Войти и купить");
+    expect(html).not.toContain("E-mail для чека");
+  });
+
+  test("respects disabled sales and owner access", () => {
+    expect(renderToStaticMarkup(<NatalCalculator preview={<NatalSampleBook />} />)).not.toContain("Персональная книга");
+    const owner = renderToStaticMarkup(<NatalCalculator signedIn ownerFree offerEnabled preview={<NatalSampleBook />} />);
+    expect(owner).toContain("Для вас разбор бесплатный");
+    expect(owner).not.toContain("490 ₽");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
 import { sessionStore, type SaveStatus } from "@/lib/matrix-save";
@@ -21,6 +21,7 @@ import {
 import { EMPTY_FORM_VALUES, NO_FORM_ERRORS, NatalForm, type NatalFormErrors, type NatalFormValues } from "./NatalForm";
 import { NatalOutcome, type Outcome } from "./NatalOutcome";
 import { natalOfferState } from "@/lib/natal-report-offer";
+import { NatalInvitation, NatalShowcase } from "./NatalSales";
 import { NatalReportOffer } from "./NatalReportOffer";
 import { SaveToPortrait } from "./SaveToPortrait";
 
@@ -44,13 +45,13 @@ function touchedFields(patch: Partial<NatalFormValues>): NatalField[] {
 // signedIn — человек вошёл; savedProfile — что уже лежит в портрете (дата, время, место) или null
 // offerEnabled — продаётся ли платный разбор (флаг и шлюз на сервере); ownerFree — владелица: разбор для неё бесплатный
 // answer — страница быстрого расчёта («асцендент», «лунный знак»): над картой показывается ответ
-type Props = { signedIn?: boolean; savedProfile?: SavedBirth | null; offerEnabled?: boolean; ownerFree?: boolean; answer?: QuickVariant };
+type Props = { preview?: ReactNode; signedIn?: boolean; savedProfile?: SavedBirth | null; offerEnabled?: boolean; ownerFree?: boolean; answer?: QuickVariant };
 
 function valuesFromInput(input: NatalInput): NatalFormValues {
   return { date: input.date, time: input.time ?? "", unknownTime: input.time === null, cityText: input.city.name, city: input.city };
 }
 
-export function NatalCalculator({ signedIn = false, savedProfile = null, offerEnabled = false, ownerFree = false, answer }: Props) {
+export function NatalCalculator({ signedIn = false, savedProfile = null, offerEnabled = false, ownerFree = false, preview, answer }: Props) {
   const [values, setValues] = useState<NatalFormValues>(EMPTY_FORM_VALUES);
   const [saved, setSaved] = useState<SavedBirth | null>(savedProfile);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -64,6 +65,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   const [reveal, setReveal] = useState<{ target: "outcome" | "choice"; count: number }>({ target: "outcome", count: 0 });
   const titleId = `${useId()}-result-title`;
   const run = useRef(0); // номер расчёта: ответ устаревшего расчёта отбрасывается
+  const offerId = `${useId()}-offer`;
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLInputElement>(null);
@@ -199,7 +201,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     if (!current.chart) return undefined;
     const state = natalOfferState({ enabled: offerEnabled, signedIn, timeKnown: current.chart.timeKnown });
     if (state.kind === "hidden") return undefined;
-    return <NatalReportOffer state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
+    return <NatalReportOffer anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
   }
 
   function recalculate() {
@@ -228,6 +230,11 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
         cityRef={cityRef}
         prefillStoredDate={savedProfile === null}
       />
+      {offerEnabled && preview && !outcome && (
+        <NatalShowcase free={ownerFree} onStart={() => dateRef.current?.focus()}>
+          {preview}
+        </NatalShowcase>
+      )}
       {outcome && (
         <NatalOutcome
           outcome={outcome}
@@ -237,6 +244,9 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
           onChoose={(choice) => void calculate(outcome.input, choice)}
           onRecalculate={recalculate}
           offer={offerBlock(outcome)}
+          invitation={offerEnabled && outcome.chart ? (
+            <NatalInvitation chart={outcome.chart} free={ownerFree} anchor={offerId} />
+          ) : undefined}
           answer={answer}
           saveAction={
             <SaveToPortrait

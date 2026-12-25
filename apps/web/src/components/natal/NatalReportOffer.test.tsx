@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import type { NatalInput } from "@/lib/natal-input";
 import { OFFER_NO_TIME } from "@/lib/natal-copy";
+import { NatalInvitation } from "./NatalSales";
 import { NatalReportOffer } from "./NatalReportOffer";
 
 const MOMENT = { instant: new Date("1990-03-07T09:00:00Z"), latitude: 55.7558, longitude: 37.6173 };
@@ -95,5 +96,27 @@ describe("NatalReportOffer topic question", () => {
   test("shows the topics also to a signed-in person, and not without the birth time", () => {
     expect(render({ kind: "buy" })).toContain("natal-offer__topic-buttons");
     expect(render({ kind: "no_time" }, { withChart: noTime })).not.toContain("natal-offer__topic");
+  });
+});
+
+describe("natal invitation under the wheel", () => {
+  test("uses the calculated house and points to checkout on this page", () => {
+    const html = renderToStaticMarkup(<>
+      <NatalInvitation anchor="offer" chart={chart} free={false} />
+      <NatalReportOffer anchor="offer" state={{ kind: "guest" }} chart={chart} input={input} choice={null} />
+    </>);
+    const house = chart.points.find((point) => point.id === "sun")!.house;
+    expect(text(html)).toContain(`Солнце в Рыбах · ${house} дом`);
+    expect(html).toContain('href="#offer"');
+    expect(html).toContain('id="offer"');
+    expect(html.match(/Войти и купить разбор/g)).toHaveLength(1);
+  });
+
+  test("does not promise a purchase without a time or charge the owner", () => {
+    const hint = renderToStaticMarkup(<NatalInvitation anchor="offer" chart={noTime} free={false} />);
+    expect(hint).toContain("укажите время рождения");
+    expect(hint).not.toContain("href=");
+    expect(renderToStaticMarkup(<NatalInvitation anchor="offer" chart={chart} free />)).not.toContain("₽");
+    expect(render({ kind: "buy" }, { free: true })).not.toContain("490 ₽");
   });
 });

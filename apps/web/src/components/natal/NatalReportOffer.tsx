@@ -1,6 +1,6 @@
 "use client";
 
-import { NATAL_REPORT_PRICE_KOPECKS, NATAL_REPORT_REFUND_DAYS } from "@oracle/core";
+import { NATAL_REPORT_REFUND_DAYS } from "@oracle/core";
 import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
@@ -15,7 +15,7 @@ import {
   OFFER_EMAIL_LABEL,
   OFFER_FREE_BUY,
   OFFER_FREE_NOTE,
-  OFFER_LEAD,
+  sunMoonAscSummary,
   OFFER_LOGIN_BUY,
   OFFER_NO_TIME,
   OFFER_AI_NOTE,
@@ -29,13 +29,13 @@ import { NATAL_PATH } from "@/lib/natal-paths";
 import { OFFER_TOPICS, OFFER_TOPIC_GROUP_LABEL, OFFER_TOPIC_QUESTION, PICKED_MARK, chapterNumberFor, pickedNote, toggleTopic, type OfferTopicId } from "@/lib/natal-offer-topics";
 import { chapterLabel, type NatalOfferState } from "@/lib/natal-report-offer";
 import { EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath } from "@/lib/report-offer";
+import { natalPrice as PRICE } from "./NatalSales";
+import styles from "./NatalSales.module.css";
 import { useOfferViewGoal } from "../useOfferViewGoal";
 
 // Блок продажи «Разбор натальной карты» под результатом: оглавление девяти глав с положениями человека и кнопка по состоянию.
 // Данные рождения уходят на сервер только запросом покупки; портрет они не меняют
-type Props = { state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
-
-const PRICE = `${NATAL_REPORT_PRICE_KOPECKS / 100} ₽`;
+type Props = { anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
 
 function birthBody(input: NatalInput, choice: ZoneChoice | null) {
   const { city } = input;
@@ -102,18 +102,25 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
   );
 }
 
-export function NatalReportOffer({ state, chart, input, choice, free = false }: Props) {
+export function NatalReportOffer({ anchor, state, chart, input, choice, free = false }: Props) {
   const id = useId();
   const headingRef = useOfferViewGoal("natal_offer_view", !free && state.kind !== "no_time");
   const outline = chart.timeKnown ? natalChapterOutline(chart) : [];
   const [topic, setTopic] = useState<OfferTopicId | null>(null);
+  const summary = sunMoonAscSummary(chart);
   const pickedNumber = chapterNumberFor(topic, outline);
   return (
-    <section className="natal-offer card card--accent" aria-labelledby={`${id}-title`}>
+    <section id={anchor} tabIndex={-1} className={`natal-offer card card--accent ${styles.offer}`} aria-labelledby={`${id}-title`}>
       <h3 ref={headingRef} id={`${id}-title`} className="natal-offer__title">
-        {OFFER_TITLE} — <span className="nowrap">{PRICE}</span>
+        {OFFER_TITLE}{!free && <> — <span className="nowrap">{PRICE}</span></>}
       </h3>
-      <p className="lead">{OFFER_LEAD}</p>
+      {state.kind !== "no_time" && (
+        <div className="lead">
+          <p className={styles.label}>9 глав · PDF · Дневник на неделю</p>
+          <p className={styles.pair}>{summary.sun} · {summary.moon}</p>
+          <p>Что придаёт вам уверенности в работе, а что помогает расслабиться рядом с близкими? Разберём, как эти потребности сочетаются в вашей карте. В конце вас ждёт упражнение на семь дней.</p>
+        </div>
+      )}
       {state.kind !== "no_time" && (
         <p>
           <Link className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
@@ -129,7 +136,9 @@ export function NatalReportOffer({ state, chart, input, choice, free = false }: 
       )}
       {state.kind === "buy" && <BuyForm input={input} choice={choice} free={free} inputId={`${id}-email`} />}
       {/* Одним абзацем: в сетке карточки `.natal-offer > .muted` занимает одну область, второй такой абзац лёг бы поверх */}
-      <p className="muted">{state.kind === "no_time" ? OFFER_TERMS : `${OFFER_TERMS} ${OFFER_AI_NOTE}`}</p>
+      {(!free || state.kind !== "no_time") && (
+        <p className="muted">{!free && OFFER_TERMS}{state.kind !== "no_time" && <> {OFFER_AI_NOTE}</>}</p>
+      )}
       {state.kind !== "no_time" && !free && <p className="muted natal-offer__refund">{offerRefundLine(NATAL_REPORT_REFUND_DAYS)}</p>}
       {outline.length > 0 && state.kind !== "no_time" && (
         <div className="natal-offer__topics" role="group" aria-label={OFFER_TOPIC_GROUP_LABEL}>

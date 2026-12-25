@@ -1,0 +1,88 @@
+.showcase, .invite, section.offer {
+  min-width: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at top left, var(--surface-3), transparent 66%), var(--surface);
+}
+.showcase {
+  width: min(1120px, calc(100% - 32px));
+  margin: clamp(24px, 4vw, 56px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 54px);
+  align-items: center;
+  padding: clamp(18px, 4.4vw, 56px);
+}
+.copy, .invite { display: grid; justify-items: start; gap: 14px; }
+.copy > *, .invite > *, .offer :global(.lead) p { margin: 0; }
+.copy h2, .invite .question {
+  font: 400 clamp(32px, 4vw, 52px)/1.12 var(--font-display);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.copy p, .invite p, .hint { font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+.copy .label, .invite .label, .offer .label {
+  font: 600 14px/1.55 var(--font-body);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+.copy button { margin-top: 6px; }
+.copy .note, .hint { font-size: 14px; }
+.preview { min-width: 0; text-align: center; }
+.preview :global(.book) { margin: 0 auto; gap: 12px; }
+.preview :global(.book__spread) { height: clamp(375px, 50svh, 454px); text-align: left; }
+.preview :global(.book__page) { padding: 22px 18px; border-color: var(--accent-line); }
+.preview :global(.book__cover) { gap: 10px; }
+.preview :global(.book__cover) img {
+  width: min(76%, 20svh, 184px);
+  border-radius: 50%;
+  padding: 4px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--accent-line);
+  margin-bottom: 9px;
+}
+.preview :global(.book__chapter) { line-height: 1.6; overflow-wrap: anywhere; }
+.preview :global(.book__controls) { gap: 6px; }
+.preview :global(.book__controls) button { min-height: 44px; padding: 10px 14px; }
+.preview > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-hover); }
+.invite { padding: clamp(16px, 2.2vw, 28px); gap: 10px; margin-top: 20px; }
+.invite .question { font-size: clamp(24px, 2.2vw, 31px); line-height: 1.22; }
+.invite a:global(.button) { margin-top: 6px; color: var(--accent-ink); text-decoration: none; }
+.hint { margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--accent-line); }
+section.offer { scroll-margin-top: 28px; margin-top: 40px; }
+.offer :global(.lead) .pair { margin-block: 12px 6px; color: var(--ink); font-weight: 600; }
+.offer :global(.natal-offer__example) { color: var(--accent-hover); }
+.offer :global(.natal-offer__chapter) { border-bottom: 1px solid var(--line); }
+.offer:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (min-width: 800px) {
+  .showcase { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+@media (min-width: 960px) {
+  /* CSS Modules also scopes named grid areas. Assign both sides here. */
+  section.offer > :global(.natal-offer__title) { grid-area: title; }
+  section.offer > :global(.lead) { grid-area: lead; }
+  section.offer > p:has(:global(.natal-offer__example)) { grid-area: example; }
+  section.offer > :global(.natal-offer__cta),
+  section.offer > :global(.natal-offer__form) { grid-area: action; }
+  section.offer > :global(.muted) { grid-area: terms; }
+  section.offer > :global(.natal-offer__refund) { grid-area: refund; }
+  section.offer > :global(.natal-offer__topics) { grid-area: topics; }
+  section.offer > :global(.natal-offer__chapters) { grid-area: chapters; }
+  section.offer:has(:global(.natal-offer__chapters)) {
+    grid-template-areas:
+      "title chapters"
+      "lead chapters"
+      "example chapters"
+      "action chapters"
+      "terms chapters"
+      "refund chapters"
+      "topics chapters";
+    align-items: start;
+  }
+}
+@media (max-width: 540px) {
+  .copy button, .invite a { width: 100%; text-align: center; padding-inline: 10px; }
+  .preview :global(.book__controls) button { font-size: 14px; padding-inline: 10px; }
+  .preview :global(.book__controls) span { line-height: 1.3; }
+}
