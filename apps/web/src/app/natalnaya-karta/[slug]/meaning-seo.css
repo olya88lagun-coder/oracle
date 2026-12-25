@@ -23,3 +23,22 @@
 @media (min-width: 768px) {
   .natal-meaning .natal-meaning-summary { font-size: 17px; }
 }
+
+/* Заголовок значения: используем всю колонку, не отделяем «в/во» от положения. */
+.natal-meaning .natal-meaning-hero #meaning-title {
+  max-width: 100%;
+  min-width: 0;
+  text-wrap: balance;
+}
+.natal-meaning .natal-meaning-title__position {
+  white-space: nowrap;
+}
+.natal-meaning .natal-section h2,
+.natal-meaning .natal-related h2 {
+  text-wrap: pretty;
+}
+@media (max-width: 480px) {
+  .natal-meaning .natal-meaning-hero #meaning-title {
+    font-size: clamp(36px, 12vw, 48px);
+  }
+}
