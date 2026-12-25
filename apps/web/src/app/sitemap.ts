@@ -9,13 +9,15 @@ import { LILA_PATH } from "@/lib/lila-paths";
 import { LUNAR_CALENDAR_PATH, parseDaySlug } from "@/lib/lunar-calendar-paths";
 import { MOON_PATH } from "@/lib/moon-paths";
 import { GLOSSARY_PATH } from "@/lib/natal-glossary";
-import { NATAL_PATH } from "@/lib/natal-paths";
+import { NATAL_PATH, natalPagePath } from "@/lib/natal-paths";
+import { acceptedHousePages, acceptedNatalPages } from "@/lib/natal-pages";
 import { CLOCK_PATH, NUMEROLOGY_PATH, PERSONAL_YEAR_PATH } from "@/lib/numerology";
 import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
 import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { TARO_DAY_PATH, TARO_PATH, taroCardPathsForSitemap } from "@/lib/taro-paths";
 import { ARCANA_EDITORIAL_UPDATED } from "./matrica-sudby/arcana-seo";
+import { NATAL_MEANING_EDITORIAL_UPDATED, natalEditorialSummary } from "./natalnaya-karta/meaning-seo";
 import { COMPAT_ARCANA_EDITORIAL_UPDATED } from "./sovmestimost/compat-arcana-seo";
 
 // Приоритет — подсказка, а не команда (Google его не учитывает, Яндекс учитывает как намёк), но разведём виды страниц:
@@ -49,6 +51,9 @@ for (const arcanum of ARCANA) {
 }
 
 PUBLISHED.set(NATAL_PATH, new Date("2026-12-25"));
+for (const page of [...acceptedNatalPages(), ...acceptedHousePages()]) {
+  if (natalEditorialSummary(page)) PUBLISHED.set(natalPagePath(page), new Date(NATAL_MEANING_EDITORIAL_UPDATED));
+}
 
 const noindexLegal = new Set<string>(NOINDEX_DOCUMENT_PATHS);
 const tarotCardPrefix = `${TARO_PATH}/karty/`;
