@@ -1,4 +1,7 @@
 import { ARCANA } from "@oracle/content";
+import { acceptedHousePages, acceptedNatalPages } from "@/lib/natal-pages";
+import { natalPagePath } from "@/lib/natal-paths";
+import { NATAL_MEANING_EDITORIAL_UPDATED, natalEditorialSummary } from "./natalnaya-karta/meaning-seo";
 import { describe, expect, test } from "vitest";
 import { arcanumPath } from "@/lib/arcana-paths";
 import { compatArcanumPath } from "@/lib/compat";
@@ -38,6 +41,9 @@ describe("sitemap.xml", () => {
     for (const arcanum of ARCANA) expect(entry(arcanumPath(arcanum))?.lastModified).toEqual(new Date(ARCANA_EDITORIAL_UPDATED));
     for (const arcanum of ARCANA) expect(entry(compatArcanumPath(arcanum))?.lastModified).toEqual(new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
     expect(entry("/natalnaya-karta")?.lastModified).toEqual(new Date("2026-12-25"));
+    const edited = [...acceptedNatalPages(), ...acceptedHousePages()].filter(natalEditorialSummary);
+    expect(edited).toHaveLength(156);
+    for (const page of edited) expect(entry(natalPagePath(page))?.lastModified, page.slug).toEqual(new Date(NATAL_MEANING_EDITORIAL_UPDATED));
     expect(entry("/lila")?.lastModified).toBeUndefined();
     expect(entry("/")?.lastModified).toBeUndefined();
   });
