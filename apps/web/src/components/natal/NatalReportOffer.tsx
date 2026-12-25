@@ -129,7 +129,10 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
               <p>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
             </div>
           </div>
-          <p>{bookQuestion(chart)} В первой главе сопоставим то, что вы чувствуете внутри, с тем, как вас видят другие. В конце — практика на семь дней.</p>
+          <p>
+            <strong className={styles.bookQuestion}>{bookQuestion(chart)}</strong>
+            В первой главе сопоставим ваши чувства с тем, как вас видят другие. В конце — практика на семь дней.
+          </p>
           {state.kind === "guest" && <p className={styles.notice}>При входе данные карты временно останутся в этой вкладке. Ваш портрет не изменится.</p>}
           {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
         </div>
