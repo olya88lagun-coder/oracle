@@ -7,20 +7,27 @@ export const YEAR_ARCANA_PATH = "/arkan-na-god";
 export const yearArcanumPath = (a: { number: number; slug: string }): string => `${YEAR_ARCANA_PATH}/arkan-${a.number}-${a.slug}`;
 const HANDOFF_KEY = "oracle-year-matrix-date";
 
-export function prepareMatrixHandoff(storage: IntentStorage | null, iso: string): boolean {
+export function prepareMatrixHandoff(storage: IntentStorage | null, iso: string, source?: "year"): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(HANDOFF_KEY, iso);
+    storage.setItem(HANDOFF_KEY, source === "year" ? `year:${iso}` : iso);
     return true;
   } catch { return false; }
 }
 
 export function takeMatrixHandoff(storage: IntentStorage | null, today: Date): string | null {
+  return takeMatrixEntry(storage, today)?.iso ?? null;
+}
+
+// Все калькуляторы используют один одноразовый ключ. Метку получает только бесплатный переход с аркана года.
+export function takeMatrixEntry(storage: IntentStorage | null, today: Date) {
   try {
     const raw = storage?.getItem(HANDOFF_KEY);
     storage?.removeItem(HANDOFF_KEY);
-    const date = parseBirthDate(raw, today);
-    return date ? toIsoDate(date) : null;
+    if (!raw) return null;
+    const fromYear = raw.startsWith("year:");
+    const date = parseBirthDate(fromYear ? raw.slice(5) : raw, today);
+    return date ? { iso: toIsoDate(date), fromYear } : null;
   } catch { return null; }
 }
 

@@ -1,0 +1,25 @@
+import { arcanumByNumber } from "@oracle/content";
+import { calculateYearArcana } from "@oracle/core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+import { yearPrompts } from "@/lib/year-prompts";
+import { YearResult } from "./YearResult";
+
+test("all 22 cards have a unique introduction and a follow-up question", () => {
+  const cards = Array.from({ length: 22 }, (_, index) => yearPrompts[index + 1]);
+  for (const index of [0, 1] as const) {
+    const lines = cards.map(card => card?.[index]?.trim());
+    expect(lines.every(Boolean)).toBe(true);
+    expect(new Set(lines).size).toBe(22);
+  }
+});
+
+test("the free reading and personal matrix precede the paid offer", () => {
+  const iso = "1992-03-14";
+  const result = calculateYearArcana(iso, new Date("2026-12-25"))!;
+  const html = renderToStaticMarkup(<YearResult iso={iso} day={14} month={3}
+    result={result} arcanum={arcanumByNumber(result.arcanum)} />);
+  expect(html).toContain(yearPrompts[result.arcanum]![0]);
+  expect(html).toMatch(/year-prompt.*Отношения.*Деньги и работа.*Самореализация.*Открыть Матрицу бесплатно.*Три практических совета.*Полный разбор Матрицы/s);
+  expect(html).not.toContain(iso);
+});

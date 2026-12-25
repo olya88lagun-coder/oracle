@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { prepareMatrixHandoff, takeMatrixHandoff, yearShareContent, yearSocialLinks, YEAR_PATH } from "./year-arcana";
+import { takeMatrixEntry, prepareMatrixHandoff, takeMatrixHandoff, yearShareContent, yearSocialLinks, YEAR_PATH } from "./year-arcana";
 
 test("share links carry campaign tags but no birth data or result parameters", () => {
   const content = yearShareContent({ number: 5, name: "Иерофант" }, "https://oracle.test");
@@ -16,6 +16,12 @@ test("one-use tab handoff preserves date without changing profile or localStorag
   expect(prepareMatrixHandoff(storage, "1992-03-14")).toBe(true);
   expect(takeMatrixHandoff(storage, new Date("2026-10-25"))).toBe("1992-03-14");
   expect(takeMatrixHandoff(storage, new Date("2026-10-25"))).toBeNull();
+  const today = new Date("2026-10-25");
+  prepareMatrixHandoff(storage, "1992-03-14", "year");
+  expect(takeMatrixEntry(storage, today)).toEqual({ iso: "1992-03-14", fromYear: true });
+  expect(takeMatrixEntry(storage, today)).toBeNull();
+  prepareMatrixHandoff(storage, "1992-03-14");
+  expect(takeMatrixEntry(storage, today)?.fromYear).toBe(false);
   prepareMatrixHandoff(storage, "invalid");
   expect(takeMatrixHandoff(storage, new Date("2026-10-25"))).toBeNull();
 });
