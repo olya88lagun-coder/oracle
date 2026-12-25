@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRODUCT, THREAD_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRODUCT } from "@oracle/core";
 import { HomeDateStart } from "@/components/HomeDateStart";
+import { HomeNavigationAnalytics } from "@/components/HomeNavigationAnalytics";
 import { HomeArtwork } from "@/components/HomeArtwork";
 import { MoonTile } from "@/components/moon/MoonTile";
 import { ThreadPromo } from "@/components/numerology/ThreadPromo";
@@ -20,13 +21,21 @@ import { salesEnabled } from "@/server/payments-deps";
 
 export const metadata: Metadata = publicMetadata({
   title: "Твой оракул — символические практики для самопознания",
-  description: "Матрица судьбы, совместимость, Лила, таро и натальная карта как инструменты самопознания — без обещаний предсказать будущее.",
+  description: "Рассчитайте матрицу судьбы, совместимость и натальную карту, сыграйте в Лилу, вытяните карту дня Таро. Бесплатные инструменты для самопознания.",
   path: "/",
   absoluteTitle: true,
   image: SITE_PREVIEW_IMAGE,
 });
 
 const OPEN = PRACTICES.filter((practice) => practice.href);
+const HOME_SUMMARIES: Record<(typeof PRACTICES)[number]["slug"], string> = {
+  matrix: "Личность, Центр и Задача — три ключевые позиции вашей матрицы по дате рождения.",
+  lila: "Игра с личным вопросом: 72 клетки, символы и вопросы для размышления.",
+  compat: "Общий аркан пары по двум датам и темы для разговора вдвоём.",
+  tarot: "Карта дня, расклады и значения всех 78 карт.",
+  natal: "Планеты, асцендент, дома и аспекты по дате, времени и месту рождения.",
+  numerology: "Число судьбы, личный год и другие расчёты по дате рождения.",
+};
 const SOON = PRACTICES.filter((practice) => !practice.href);
 const LATEST_POSTS = BLOG_POSTS.slice(0, 3);
 const formatPostDate = (iso: string): string => new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
@@ -50,6 +59,7 @@ function freePaidLine(): string {
 export default function HomePage() {
   return (
     <main className="home">
+      <HomeNavigationAnalytics />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
       {/* Декоративная нить у левого края: рисуется при прокрутке (CSS), только на широком экране */}
       <svg className="page-thread-line" viewBox="0 0 24 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -72,11 +82,10 @@ export default function HomePage() {
             <br />А другой взгляд.
           </h1>
           <p className="lead">
-            «Твой оракул» помогает исследовать личный вопрос через символы матрицы судьбы, Лилы, совместимости и таро. Мы не предсказываем будущее —
-            помогаем увидеть, что происходит сейчас.
+            Бесплатные расчёты по дате рождения, натальная карта, Лила и Таро. Исследуйте себя, отношения и личные вопросы — без предсказаний.
           </p>
           <div className="hero__cta stack">
-            <HomeDateStart />
+            <div className="home-hero-form"><HomeDateStart /></div>
             <p className="hero__promise">
               {FREE_RESULT_PROMISE}
               <br />
@@ -89,11 +98,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="page page--wide stack">
+      <div className="page page--wide stack home-content">
+        <div className="home-seasonal"><YearPromo context="home" id="home-year" /></div>
         <section className="home-intents" aria-labelledby="home-intents">
           <div className="home-intents__intro">
             <h2 id="home-intents">{HOME_INTENTS_TITLE}</h2>
-            <p>{HOME_INTENTS_LEAD}</p>
+            <p className="visually-hidden">{HOME_INTENTS_LEAD}</p>
           </div>
           <ul className="home-intents__list">
             {HOME_INTENTS.map((intent, index) => (
@@ -103,9 +113,8 @@ export default function HomePage() {
                     {intent.title}
                   </Link>
                 </h3>
-                <p id={`home-intent-description-${index}`}>{intent.text}</p>
+                <p className="visually-hidden" id={`home-intent-description-${index}`}>{intent.text}</p>
                 <span className="home-intents__action" aria-hidden="true">
-                  Начать
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false">
                     <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -115,7 +124,20 @@ export default function HomePage() {
           </ul>
         </section>
 
-        <MoonTile data={buildMoonTile(new Date())} />
+        <section className="home-daily" aria-labelledby="home-daily-title">
+          <h2 id="home-daily-title">Практики на сегодня</h2>
+          <div className="home-daily__grid">
+            <MoonTile data={buildMoonTile(new Date())} />
+            <article className="home-day-card">
+              <HomeArtwork className="home-day-card__art" src="/practices/tarot.webp" sizes="(min-width: 900px) 36vw, 100vw" />
+              <div className="home-day-card__body">
+                <h3>Карта дня</h3>
+                <p>Один образ, маленькое действие и вопрос для размышления.</p>
+                <Link className="button button--lavender" href="/taro/karta-dnya">Вытянуть карту дня</Link>
+              </div>
+            </article>
+          </div>
+        </section>
 
         <section className="stack home-practices" aria-labelledby="practices">
           <h2 id="practices">Практики</h2>
@@ -134,7 +156,7 @@ export default function HomePage() {
                       practice.title
                     )}
                   </h3>
-                  <p>{practice.summary}</p>
+                  <p>{HOME_SUMMARIES[practice.slug]}</p>
                   {/* Вся карточка — ссылка (растянутая practice-card__link); это надпись-подсказка, а не вторая ссылка */}
                   {practice.href && <span className="button button--lavender practice-card__cta">{practice.slug === "matrix" || practice.slug === "natal" || practice.slug === "numerology" ? "Рассчитать бесплатно" : practice.slug === "compat" ? "Проверить бесплатно" : practice.slug === "tarot" ? "Вытянуть карту" : "Играть бесплатно"}</span>}
                 </div>
@@ -156,10 +178,7 @@ export default function HomePage() {
           )}
         </section>
 
-        <div className="home-promos">
-          <YearPromo context="home" id="home-year" />
-          {acceptedThreadPaths().length > 0 && <ThreadPromo id="home-thread" />}
-        </div>
+        {acceptedThreadPaths().length > 0 && <ThreadPromo id="home-thread" />}
 
         <section className="stack home-principles" aria-labelledby="home-principles">
           <h2 id="home-principles">{HOME_PRINCIPLES_TITLE}</h2>

@@ -5,10 +5,23 @@ const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("./home-intents.css", import.meta.url), "utf8");
 
 describe("home page density", () => {
-  test("marks the practice catalogue and groups seasonal offers", () => {
-    expect(page).toContain('className="stack home-practices"');
-    expect(page).toContain('className="home-promos"');
-    expect(css).toMatch(/\.home-promos\s*>\s*:only-child\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
+  test("keeps the seasonal feature, quick routes and daily practices ahead of the catalogue", () => {
+    const sections = [
+      'className="home-seasonal"',
+      'className="home-intents"',
+      'className="home-daily"',
+      'className="stack home-practices"',
+      '<ThreadPromo id="home-thread" />',
+    ];
+    for (const section of sections) expect(page).toContain(section);
+    const positions = sections.map((section) => page.indexOf(section));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(page).toContain('<YearPromo context="home" id="home-year" />');
+    expect(page).toContain('<MoonTile data={buildMoonTile(new Date())} />');
+    expect(page).toContain('href="/taro/karta-dnya"');
+    expect(page).toContain('acceptedThreadPaths().length > 0 && <ThreadPromo');
+    expect(css).toMatch(/\.home \.home-daily__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(css).toMatch(/\.home \.home-daily__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.26fr\)\s+minmax\(0,\s*1fr\)/);
   });
 
   test("keeps the practice illustrations in the mobile catalogue", () => {
