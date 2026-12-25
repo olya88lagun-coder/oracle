@@ -68,9 +68,14 @@ export function ThreadResult({ thread: actual, texts, iso, offer, initialYear }:
         </div>
         {current && <p className="thread-now__year"><strong>{`Год ${current.value}`}</strong> · {YEAR_NAMES[current.value]} <span className="muted">{`· с ${endDateRu(current.start)} до ${endDateRu(current.end)}`}</span></p>}
         {intro && <p>{intro}</p>}
-        {offer && iso && <a className="button button--ghost thread-jump" href="#thread-offer">
+        {offer && iso && <button type="button" className="button button--ghost thread-jump" aria-controls="thread-offer" onClick={() => {
+          // Keep the calculator history entry intact when opening the example afterwards.
+          const target = document.getElementById("thread-offer");
+          target?.focus({ preventScroll: true });
+          target?.scrollIntoView({ block: "start" });
+        }}>
           {offer.owner ? "К полному разбору ↓" : `Полный разбор и PDF · ${THREAD_REPORT_PRICE_KOPECKS / 100} ₽ ↓`}
-        </a>}
+        </button>}
       </div>
     </div>
     <div className="thread-expand">
@@ -80,7 +85,7 @@ export function ThreadResult({ thread: actual, texts, iso, offer, initialYear }:
       </details> : !intro && <p className="muted">Описание появится позже.</p>}
       <details><summary>Что означают пики, кольца и периоды?</summary><ThreadLegend /></details>
     </div>
-    {offer && iso && <ThreadReportOffer iso={iso} year={focus} signedIn={offer.signedIn} owner={offer.owner} />}
+    {offer && iso && <ThreadReportOffer iso={iso} year={focus} currentValue={actual.years.find((item) => item.year === actual.currentYear)?.value} signedIn={offer.signedIn} owner={offer.owner} />}
     <div className="thread-actions" onClickCapture={() => { reachNumerologyGoal("thread_poster"); }}><PosterButton spec={threadPosterSpec(actual)} /></div>
 
     <div className="thread-periods stack">
