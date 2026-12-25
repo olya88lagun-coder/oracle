@@ -3,7 +3,9 @@ import "@/app/home-intents.css";
 import Image from "next/image";
 import Link from "next/link";
 import { LILA_SESSION_PRICE_KOPECKS, LILA_SESSION_PRODUCT, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRODUCT, THREAD_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRODUCT } from "@oracle/core";
-import { HomeDateStart } from "@/components/HomeDateStart";
+import { HomeObservatoryNav } from "@/components/HomeObservatoryNav";
+import { HomeObservatory } from "@/components/HomeObservatory";
+import { drawCards } from "@/components/taro/draw-cards";
 import { HomeNavigationAnalytics } from "@/components/HomeNavigationAnalytics";
 import { HomeArtwork } from "@/components/HomeArtwork";
 import { MoonTile } from "@/components/moon/MoonTile";
@@ -15,7 +17,7 @@ import { HOME_INTENTS, HOME_INTENTS_LEAD, HOME_INTENTS_TITLE } from "@/lib/home-
 import { HOME_PRINCIPLES, HOME_PRINCIPLES_TITLE } from "@/lib/home-principles";
 import { buildMoonTile } from "@/lib/moon-tile";
 import { acceptedThreadPaths } from "@/lib/numerology-pages";
-import { FREE_RESULT_PROMISE, FREE_RESULT_TERMS, PRACTICES } from "@/lib/practices";
+import { PRACTICES } from "@/lib/practices";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE, websiteJsonLd } from "@/lib/seo";
 import { salesEnabled } from "@/server/payments-deps";
 
@@ -59,6 +61,7 @@ function freePaidLine(): string {
 export default function HomePage() {
   return (
     <main className="home">
+      <HomeObservatoryNav />
       <HomeNavigationAnalytics />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
       {/* Декоративная нить у левого края: рисуется при прокрутке (CSS), только на широком экране */}
@@ -68,35 +71,7 @@ export default function HomePage() {
           <path key={layer} className={`page-thread-line__${layer}`} d="M12 0 C 5 120, 19 240, 12 360 S 5 600, 12 720 S 19 880, 12 1000" pathLength="1" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
-      <section className="hero">
-        <div className="hero__art">
-          <HomeArtwork src="/hero.webp" sizes="100vw" eager />
-        </div>
-        <div className="hero__text">
-          {/* Бренд в первом экране: без шапки имя сайта всё ещё читается */}
-          <p className="hero__brand">
-            Твой <em>оракул</em>
-          </p>
-          <h1 className="display">
-            Иногда нужен не&nbsp;ответ.
-            <br />А другой взгляд.
-          </h1>
-          <p className="lead">
-            Бесплатные расчёты по дате рождения, натальная карта, Лила и Таро. Исследуйте себя, отношения и личные вопросы — без предсказаний.
-          </p>
-          <div className="hero__cta stack">
-            <div className="home-hero-form"><HomeDateStart /></div>
-            <p className="hero__promise">
-              {FREE_RESULT_PROMISE}
-              <br />
-              <span className="muted">{FREE_RESULT_TERMS}</span>
-            </p>
-            <a className="matrix-link hero__all" href="#practices">
-              Все практики
-            </a>
-          </div>
-        </div>
-      </section>
+      <HomeObservatory cards={drawCards().map(({slug,name,thumb,question,path}) => ({slug,name,thumb,question,path}))} />
 
       <div className="page page--wide stack home-content">
         <div className="home-seasonal"><YearPromo context="home" id="home-year" /></div>
@@ -108,12 +83,13 @@ export default function HomePage() {
           <ul className="home-intents__list">
             {HOME_INTENTS.map((intent, index) => (
               <li key={intent.title} className="home-intents__item">
-                <h3>
+                <span className="obs-intent-symbol" aria-hidden="true">{["✧","♡","◇","☽"][index]}</span>
+                <div className="obs-intent-copy"><h3>
                   <Link className="home-intents__link" href={intent.href} aria-describedby={`home-intent-description-${index}`}>
                     {intent.title}
                   </Link>
                 </h3>
-                <p className="visually-hidden" id={`home-intent-description-${index}`}>{intent.text}</p>
+                <p id={`home-intent-description-${index}`}>{intent.text}</p></div>
                 <span className="home-intents__action" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false">
                     <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -124,7 +100,7 @@ export default function HomePage() {
           </ul>
         </section>
 
-        <section className="home-daily" aria-labelledby="home-daily-title">
+        <section id="today" className="home-daily" aria-labelledby="home-daily-title">
           <h2 id="home-daily-title">Практики на сегодня</h2>
           <div className="home-daily__grid">
             <MoonTile data={buildMoonTile(new Date())} />
@@ -238,3 +214,4 @@ export default function HomePage() {
     </main>
   );
 }
+

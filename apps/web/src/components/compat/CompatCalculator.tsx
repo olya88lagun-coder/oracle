@@ -2,7 +2,7 @@
 
 import { calculateCompatibility, calculateMatrix, formatBirthDateRu, parseBirthDate, toIsoDate, type Compatibility } from "@oracle/core";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ReportOffer } from "@/components/matrix/ReportOffer";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
@@ -12,6 +12,7 @@ import { offerState, type PaidReport } from "@/lib/report-offer";
 import { COMPAT_CALC_ID } from "./CompatGuide";
 import { CompatResult } from "./CompatResult";
 import { CompatShare } from "./CompatShare";
+import { takeHomeHandoff } from "@/components/observatory-handoff";
 
 const DATE_ERROR = "Проверьте даты: обе должны быть настоящими, не раньше 1900 года и не в будущем.";
 const PDF_ERROR = "Не получилось собрать PDF. Попробуйте ещё раз чуть позже.";
@@ -40,6 +41,10 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
     // Значения читаем из полей: их могли ввести до гидратации
     const rawA = aRef.current?.value ?? a;
     const rawB = bRef.current?.value ?? b;
+    calculateDates(rawA, rawB);
+  }
+
+  function calculateDates(rawA: string, rawB: string) {
     setA(rawA);
     setB(rawB);
     const now = new Date();
@@ -57,6 +62,11 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
     reachGoal("compat_calculated", paidParams("compat"));
     requestAnimationFrame(() => headingRef.current?.focus());
   }
+
+  useEffect(() => {
+    const pending = takeHomeHandoff("compat");
+    if (pending && typeof pending.a === "string" && typeof pending.b === "string") calculateDates(pending.a, pending.b);
+  }, []);
 
   async function downloadPdf() {
     if (!dates || busy) return;
@@ -173,3 +183,4 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
     </>
   );
 }
+
