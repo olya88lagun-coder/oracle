@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icon";
 import { reachGoal } from "@/lib/analytics";
 import { lilaErrorMessage, type ApiResult, type GameApi } from "@/lib/lila-api";
 import { LILA_PATH, lilaHistoryPath } from "@/lib/lila-paths";
-import { describeTurn, movesLabel, openedCells, rollSummary, trailOf } from "@/lib/lila-turn";
+import { isFirstReturn, describeTurn, movesLabel, openedCells, rollSummary, trailOf } from "@/lib/lila-turn";
 import type { GameView } from "@/lib/lila-view";
 import { Board } from "./Board";
 import { BoardZoom } from "./BoardZoom";
@@ -19,7 +19,7 @@ import { MoveHistory } from "./MoveHistory";
 import { TurnPanel } from "./TurnPanel";
 
 // notice — полоса над вкладками: предложение сохранить гостевую партию или выбор при конфликте партий
-type Props = { initial: GameView; api: GameApi; images: readonly string[]; onClosed: (game: GameView) => void; notice?: ReactNode };
+type Props = { offerEnabled?: boolean; initial: GameView; api: GameApi; images: readonly string[]; onClosed: (game: GameView) => void; notice?: ReactNode };
 type Tab = "turn" | "board" | "history";
 const TABS: readonly { id: Tab; label: string; icon: "message-circle" | "grid-3x3" | "list" }[] = [
   { id: "turn", label: "Ход", icon: "message-circle" },
@@ -36,7 +36,7 @@ const FIRST_ROLL_ANIMATION_MS = 700;
 const ROLL_ANIMATION_MS = 480;
 const GOAL_CELL = 68;
 
-export function GamePlay({ initial, api, images, onClosed, notice = null }: Props) {
+export function GamePlay({ offerEnabled = false, initial, api, images, onClosed, notice = null }: Props) {
   const router = useRouter();
   const [game, setGame] = useState(initial);
   const [waitedTooLong, setWaitedTooLong] = useState(false);
@@ -86,6 +86,8 @@ export function GamePlay({ initial, api, images, onClosed, notice = null }: Prop
   const lastIndex = game.moves.length - 1;
   const turn = lastIndex >= 0 ? describeTurn(game, lastIndex, lilaCellByNumber) : null;
   const last = lastIndex >= 0 ? game.moves[lastIndex]! : null;
+  const showExample = offerEnabled && game.mode === "free" && isFirstReturn(game);
+  const movement = game.movesCount > initial.movesCount && last && !last.wasted ? last : undefined;
 
   // Абзацы пишет воркер уже после хода: пока у какого-то хода он не готов, перечитываем партию раз в три секунды
   const anyGuidePending = game.moves.some((move) => move.guidePending);
@@ -165,7 +167,9 @@ export function GamePlay({ initial, api, images, onClosed, notice = null }: Prop
         <div className="play-dice" hidden={tab === "history"}>
           <DiceControls
             die={<Die value={turn?.roll ?? null} rolling={rolling} moveKey={game.movesCount} rollMs={rollMs} />}
-            caption={turn ? rollSummary(turn) : "Чтобы войти, нужна шестёрка."}
+            caption={turn?.arrival && turn.landed
+              ? `Выпало ${turn.roll} · ${last?.transition === "snake" ? "змея" : "стрела"} · ${turn.landed.number} → ${turn.arrival.number} ${turn.arrival.name}`
+              : turn ? rollSummary(turn) : "Чтобы войти, нужна шестёрка."}
             canRoll={game.canRoll}
             busy={busy}
             rolling={rolling}
@@ -183,10 +187,17 @@ export function GamePlay({ initial, api, images, onClosed, notice = null }: Prop
             transition={last && last.transition !== "none" ? last.transition : null}
             guide={game.mode === "guided" && last ? { text: last.guideText, pending: last.guidePending, waitedTooLong } : null}
           />
+          {showExample && (
+            <aside className="lila-return">
+              <strong>Вы снова на клетке «{lilaCellByNumber(game.position).name}»</strong>
+              <p>Изменился ли ваш ответ с прошлого хода на этой клетке?</p>
+              <Link href="/lila/primer" className="text-link" target="_blank" rel="noopener noreferrer">Как проводник разбирает повторы в новой партии ↗</Link>
+            </aside>
+          )}
         </div>
         <div className="play-board" hidden={tab === "history"}>
-          <Board current={game.position} trail={trailOf(game)} variant="full" legend={false} />
-          <Board current={game.position} trail={trailOf(game)} variant="compact" legend={false} />
+          <Board move={movement} current={game.position} trail={trailOf(game)} variant="full" legend={false} />
+          <Board move={movement} current={game.position} trail={trailOf(game)} variant="compact" legend={false} />
           <div className="board-tools">
             <span>Цель игры · {GOAL_CELL}</span>
             <BoardZoom current={game.position} trail={trailOf(game)} />
@@ -199,7 +210,7 @@ export function GamePlay({ initial, api, images, onClosed, notice = null }: Prop
       <div className="game-ending">
         <p>Это символический способ посмотреть на свой вопрос, а не предсказание.</p>
         {game.canFinish && (
-          <button type="button" className={game.position === GOAL_CELL ? "button button--lavender" : "quiet"} onClick={() => setConfirming(true)}>
+          <button type="button" disabled={busy} className={game.position === GOAL_CELL ? "button button--lavender" : "quiet"} onClick={() => setConfirming(true)}>
             <Icon name="check" />
             Завершить партию
           </button>

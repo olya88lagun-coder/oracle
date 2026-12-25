@@ -1,5 +1,7 @@
 "use client";
 
+import "./play.css";
+import { lilaCellByNumber } from "@oracle/content/lila";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -10,7 +12,7 @@ import { Icon } from "@/components/Icon";
 import { reachGoal } from "@/lib/analytics";
 import { guestApi, importGuestGame, lilaErrorMessage, serverApi, startServerGame } from "@/lib/lila-api";
 import { clearGuestGame, guestStart, guestView, readGuestGame, writeGuestGame, type GuestGame } from "@/lib/lila-guest";
-import { LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
+import { LILA_GAME_PATH, LILA_PATH, lilaCellImage } from "@/lib/lila-paths";
 import { clearLilaDraft, readLilaDraft } from "@/lib/lila-draft";
 import { movesLabel, openedCells, trailOf } from "@/lib/lila-turn";
 import type { GameView } from "@/lib/lila-view";
@@ -41,10 +43,16 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
   const [newGame, setNewGame] = useState(false);
   const [withGuide, setWithGuide] = useState(guidedRequested && guidedEnabled);
 
+  function showGame(next: GameView) {
+    setGame(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function chooseNewGame(guided: boolean) {
     if (guided && !ownerFree) selectGuide("finish");
     setWithGuide(guided);
     setNewGame(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // Гостевая партия читается только в браузере; вошедшему она предлагается к переносу
@@ -68,7 +76,7 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
       writeGuestGame(storage(), next);
       clearLilaDraft(storage());
       setGuest(next);
-      setGame(guestView(next));
+      showGame(guestView(next));
       setNewGame(false);
       reachGoal("lila_start");
       setBusy(false);
@@ -79,7 +87,7 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
     if (!result.ok) return setError(lilaErrorMessage(result.error));
     clearLilaDraft(storage());
     reachGoal("lila_start");
-    setGame(result.game);
+    showGame(result.game);
     setNewGame(false);
   }
 
@@ -110,6 +118,8 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
 
   const active = game && game.status === "active" ? game : null;
   if (!active && game && !newGame) {
+    const path = trailOf(game);
+    const highlights = [...new Set(path)].slice(-4);
     return (
       <div className="lila-play">
         <header className="game-heading">
@@ -125,12 +135,26 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
           <span>Открыто клеток · {openedCells(game)} / 72</span>
           <span>{game.mode === "guided" ? "С проводником" : "Без проводника"}</span>
         </div>
+        {highlights.length > 0 && (
+          <div className="lila-memories">
+            <h2>Какая клетка запомнилась вам больше всего?</h2>
+            <ul>
+              {highlights.map((number) => {
+                const cell = lilaCellByNumber(number);
+                return <li key={number}>
+                  <Image src={lilaCellImage(cell, "thumb")} alt="" width={160} height={160} unoptimized />
+                  <span>{number} · {cell.name}</span>
+                </li>;
+              })}
+            </ul>
+          </div>
+        )}
         <div className="row finished-poster">
-          <PathPosterButton trail={trailOf(game)} moves={game.movesCount} opened={openedCells(game)} />
+          <PathPosterButton trail={path} moves={game.movesCount} opened={openedCells(game)} />
         </div>
         {game.mode !== "guided" && guidedEnabled && (
           <section className="lila-next-guide">
-            <h2>Что повторяется на вашем пути?</h2>
+            <h2>Следующая партия с проводником</h2>
             <p>В новой партии ИИ свяжет ходы с вашим вопросом и записями. В конце вы получите четыре главы с наблюдениями и шагом на неделю, а также PDF.</p>
             <Link href="/lila/primer" className="text-link">Посмотреть пример итога →</Link>
             <button type="button" className="button button--lavender" onClick={() => chooseNewGame(true)}>
@@ -175,10 +199,10 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
     guest ? <SaveGameBanner guest={guest} hasActive onSave={(replace) => void save(replace)} onDiscard={discard} /> : null
   ) : (
     <div className="guest-save">
-      <p>Партия хранится только в этом браузере. Через VK ID её можно сохранить в «Моём портрете».</p>
+      <p>Гостевая партия доступна в этом браузере.</p>
       <Link href={loginHref(LILA_GAME_PATH)}>
         <Icon name="log-in" />
-        Войти и сохранить партию
+        Сохранить в профиле через VK
       </Link>
     </div>
   );
@@ -187,5 +211,5 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
     {withGuide && active.mode !== "guided" && <p className="hint">У вас уже идёт бесплатная партия. Начать новую с проводником можно после её завершения.</p>}
     {notice}
   </>;
-  return <GamePlay key={active.id} initial={active} api={signedIn ? serverApi(active.id) : guestApi(storage())} images={images} onClosed={setGame} notice={banner} />;
+  return <GamePlay offerEnabled={guidedEnabled} key={active.id} initial={active} api={signedIn ? serverApi(active.id) : guestApi(storage())} images={images} onClosed={showGame} notice={banner} />;
 }

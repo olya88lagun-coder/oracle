@@ -6,6 +6,7 @@ export type LilaBoardVariant = "full" | "compact" | "locator";
 
 type BoardProps = {
   current: number;
+  move?: { from: number; landed: number; n: number };
   trail?: number[];
   variant?: LilaBoardVariant;
   // Подписи «стрела / змея / текущая клетка» под полем; на странице партии их заменяет строка «Цель игры» с увеличением
@@ -20,14 +21,22 @@ const PATHS_SRC = { full: "/lila/board-paths.svg", compact: "/lila/board-paths-c
 
 const centerPoint = cellCenter;
 
-export function Board({ current, trail = [], variant = "full", legend = true }: BoardProps) {
+export function Board({ current, move, trail = [], variant = "full", legend = true }: BoardProps) {
   // До первой шестёрки фишки на поле нет: позиция 0 не должна рисовать её на клетке 1
   const onBoard = isLilaCellNumber(current);
   const safeCurrent = onBoard ? current : 1;
   const safeTrail = trail.filter(isLilaCellNumber);
   const currentPoint = centerPoint(safeCurrent);
+  const jump = move && isLilaCellNumber(move.from) && isLilaCellNumber(move.landed) && move.landed !== current && move.landed !== move.from
+    ? { from: centerPoint(move.from), via: centerPoint(move.landed), n: move.n } : null;
   const classes = ["lila-board", `lila-board--${variant}`].join(" ");
   const style = {
+    ...(jump && {
+      "--origin-x": jump.from.x / CANVAS.width * 100,
+      "--origin-y": jump.from.y / CANVAS.width * 100,
+      "--via-x": jump.via.x / CANVAS.width * 100,
+      "--via-y": jump.via.y / CANVAS.width * 100,
+    }),
     "--lila-token-x": ((currentPoint.x / CANVAS.width) * 100).toFixed(3),
     "--lila-token-y": ((currentPoint.y / CANVAS.height) * 100).toFixed(3),
   } as CSSProperties;
@@ -73,7 +82,7 @@ export function Board({ current, trail = [], variant = "full", legend = true }: 
           })}
         </div>
 
-        {onBoard ? <span className="lila-board__token" aria-hidden="true" /> : null}
+        {onBoard ? <span key={jump?.n ?? "step"} className="lila-board__token" data-jump={jump ? "yes" : undefined} aria-hidden="true" /> : null}
       </div>
 
       {variant !== "locator" && legend ? (
