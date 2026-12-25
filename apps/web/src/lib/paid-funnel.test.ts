@@ -151,3 +151,11 @@ describe("paid goal dedup", () => {
     expect(hasPaidSent(storage, "id-54")).toBe(true);
   });
 });
+
+test("guided VK login returns to the Lila pathname exactly once", () => {
+  const storage = memoryStorage();
+  markPaidLogin(storage, "lila");
+  expect(startPaidVk("/lila/igra?mode=guided", storage)).toEqual(paidParams("lila"));
+  expect(takePaidReturn("/lila/igra", storage)).toEqual(paidParams("lila"));
+  expect(takePaidReturn("/lila/igra", storage)).toBeNull();
+});

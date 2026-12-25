@@ -3,6 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LILA_SESSION_PRICE_KOPECKS } from "@oracle/core";
+import { formatRubles } from "@/lib/legal";
+import { selectGuide } from "./GuidedLink";
 import { Icon } from "@/components/Icon";
 import { reachGoal } from "@/lib/analytics";
 import { guestApi, importGuestGame, lilaErrorMessage, serverApi, startServerGame } from "@/lib/lila-api";
@@ -18,7 +21,7 @@ import { MoveHistory } from "./MoveHistory";
 import { PathPosterButton } from "./PathPosterButton";
 import { SaveGameBanner } from "./SaveGameBanner";
 
-type Props = { initialGame: GameView | null; signedIn: boolean; images: string[]; guidedEnabled?: boolean; ownerFree?: boolean };
+type Props = { initialGame: GameView | null; signedIn: boolean; images: string[]; guidedEnabled?: boolean; guidedRequested?: boolean; ownerFree?: boolean };
 
 const storage = (): Storage | null => {
   try {
@@ -28,7 +31,7 @@ const storage = (): Storage | null => {
   }
 };
 
-export function GameShell({ initialGame, signedIn, images, guidedEnabled = false, ownerFree = false }: Props) {
+export function GameShell({ initialGame, signedIn, images, guidedEnabled = false, guidedRequested = false, ownerFree = false }: Props) {
   const [game, setGame] = useState<GameView | null>(initialGame);
   const [guest, setGuest] = useState<GuestGame | null>(null);
   const [ready, setReady] = useState(signedIn);
@@ -36,6 +39,13 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
   const [error, setError] = useState<string | null>(null);
   // Завершённая партия показывается историей, пока игрок не нажмёт «Новая партия»
   const [newGame, setNewGame] = useState(false);
+  const [withGuide, setWithGuide] = useState(guidedRequested && guidedEnabled);
+
+  function chooseNewGame(guided: boolean) {
+    if (guided && !ownerFree) selectGuide("finish");
+    setWithGuide(guided);
+    setNewGame(true);
+  }
 
   // Гостевая партия читается только в браузере; вошедшему она предлагается к переносу
   useEffect(() => {
@@ -43,10 +53,12 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
     const draft = readLilaDraft(storage());
     const started = initialGame ?? (!signedIn && saved ? guestView(saved) : null);
     if (draft && started?.status === "active" && draft.text.replace(/\s+/g, " ").trim() === started.intention) clearLilaDraft(storage());
+    setWithGuide(guidedRequested && guidedEnabled);
+    if (guidedRequested && guidedEnabled && started && started.status !== "active") setNewGame(true);
     setGuest(saved);
     if (!signedIn && saved) setGame(guestView(saved));
     setReady(true);
-  }, [signedIn, initialGame]);
+  }, [signedIn, initialGame, guidedRequested, guidedEnabled]);
 
   async function start(intention: string) {
     setBusy(true);
@@ -116,16 +128,25 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
         <div className="row finished-poster">
           <PathPosterButton trail={trailOf(game)} moves={game.movesCount} opened={openedCells(game)} />
         </div>
+        {game.mode !== "guided" && guidedEnabled && (
+          <section className="lila-next-guide">
+            <h2>Что повторяется на вашем пути?</h2>
+            <p>В новой партии ИИ свяжет ходы с вашим вопросом и записями. В конце вы получите четыре главы с наблюдениями и шагом на неделю, а также PDF.</p>
+            <Link href="/lila/primer" className="text-link">Посмотреть пример итога →</Link>
+            <button type="button" className="button button--lavender" onClick={() => chooseNewGame(true)}>
+              Новая игра с проводником{ownerFree ? " бесплатно" : " · " + formatRubles(LILA_SESSION_PRICE_KOPECKS)}
+            </button>
+            <p className="hint">Проводник подключается с первого хода новой игры. История этой партии ниже.</p>
+          </section>
+        )}
         <div className="finished-history">
           <MoveHistory game={game} />
         </div>
-        {/* Итог и PDF есть только у партии с проводником; предложение начать её — в форме намерения после «Новой партии» */}
-        {game.mode !== "guided" && guidedEnabled && <p className="finished-note">Итог партии и PDF — в игре с проводником.</p>}
         <div className="game-ending">
           <p role="status">
             История партии сохранена {signedIn ? <>в <Link href="/portret">«Моём портрете»</Link></> : "в этом браузере"}.
           </p>
-          <button type="button" className="quiet" onClick={() => setNewGame(true)}>
+          <button type="button" className="quiet" onClick={() => chooseNewGame(false)}>
             <Icon name="plus" />
             Новая партия
           </button>
@@ -144,7 +165,7 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
         </section>
         <div>
           {signedIn && guest && !game && <SaveGameBanner guest={guest} onSave={(replace) => void save(replace)} onDiscard={discard} />}
-          <IntentionForm busy={busy} error={error} onStart={(text) => void start(text)} guided={guidedEnabled ? { signedIn, free: ownerFree } : null} guest={!signedIn} />
+          <IntentionForm withGuide={withGuide} onModeChange={setWithGuide} busy={busy} error={error} onStart={(text) => void start(text)} guided={guidedEnabled ? { signedIn, free: ownerFree } : null} guest={!signedIn} />
         </div>
       </div>
     );
@@ -162,5 +183,9 @@ export function GameShell({ initialGame, signedIn, images, guidedEnabled = false
     </div>
   );
 
-  return <GamePlay key={active.id} initial={active} api={signedIn ? serverApi(active.id) : guestApi(storage())} images={images} onClosed={setGame} notice={notice} />;
+  const banner = <>
+    {withGuide && active.mode !== "guided" && <p className="hint">У вас уже идёт бесплатная партия. Начать новую с проводником можно после её завершения.</p>}
+    {notice}
+  </>;
+  return <GamePlay key={active.id} initial={active} api={signedIn ? serverApi(active.id) : guestApi(storage())} images={images} onClosed={setGame} notice={banner} />;
 }

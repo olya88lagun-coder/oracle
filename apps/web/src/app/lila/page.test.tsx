@@ -41,6 +41,8 @@ describe("/lila", () => {
       expect(paidHtml).toContain('class="lila-home-details lila-home-comparison"');
       expect(paidHtml).toContain('class="lila-modes-table"');
       expect(paidHtml).toContain('href="/lila/primer"');
+      expect(paidHtml).toContain('href="/lila/igra?mode=guided"');
+      expect(paidHtml).toContain('id="guide-demo"');
       expect(paidHtml).toContain('href="/examples/lila.pdf"');
       expect(paidHtml).toContain("Намерение и путь");
       expect(paidHtml.match(/href="\/lila\/kletki\//g)).toHaveLength(72);
