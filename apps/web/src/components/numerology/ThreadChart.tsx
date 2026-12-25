@@ -196,7 +196,7 @@ export function ThreadChart({ thread, initialMode = "window", markLabel, onYear 
         return <g key={band.index} className="thread-band">
           <rect x={a} y={g.bandTop} width={Math.max(0, z - a)} height={g.tickY - g.bandTop} fill={`url(#${uid}band)`} />
           <line x1={a} y1={g.bandTop} x2={a} y2={g.tickY} className="thread-band__edge" />
-          {z - a >= label.length * 10 && <text x={(a + z) / 2} y={g.bandTop + 20} className="thread-band__label" textAnchor="middle">{label}</text>}
+          {(mode === "all" || z - a >= label.length * 10) && <text x={(a + z) / 2} y={g.bandTop + 20} className="thread-band__label" textAnchor="middle">{mode === "all" && (g.narrow || z - a < label.length * 10) ? ROMAN[band.index - 1] : label}</text>}
         </g>;
       })}
 
@@ -249,6 +249,14 @@ export function ThreadChart({ thread, initialMode = "window", markLabel, onYear 
         if (picked) onYear(picked.year);
       } : undefined} onPointerMove={scrub} onPointerDown={scrub} onPointerLeave={(event) => { if (clearsHoverOnLeave(event.pointerType)) setHover(null); }} />
     </svg>
+    {mode === "all" && <ol className="thread-period-key" aria-label="Четыре периода жизни">
+      {thread.periods.map((period) => (
+        <li key={period.index}>
+          <strong>{ROMAN[period.index - 1]} · {["Формирование", "Зрелость", "Плоды", "Мудрость"][period.index - 1]}</strong>
+          <span>{period.toYear === null ? `с ${period.fromYear}` : `${period.fromYear}–${period.toYear}`}</span>
+        </li>
+      ))}
+    </ol>}
     <div className="thread-controls">
       <button className="button button--ghost thread-toggle" type="button" aria-pressed={mode === "all"} onClick={() => setMode(mode === "all" ? "window" : "all")}>Вся жизнь</button>
     </div>

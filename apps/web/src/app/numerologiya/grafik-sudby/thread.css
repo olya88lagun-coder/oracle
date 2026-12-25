@@ -561,3 +561,24 @@ body .thread-report.stack > * + * {
   .thread-front, .thread-note, .thread-months a { background: transparent; }
   .thread-front, .thread-front .display, .thread-front small, .thread-months :is(span,strong) { color: var(--natal-print-ink); }
 }
+
+.thread-scene.thread-art { height: auto; max-height: none; }
+.thread-period-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 8px;
+  list-style: none;
+  margin: 0 12px 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--accent-line);
+}
+.thread-period-key strong, .thread-period-key span { display: block; }
+.thread-period-key strong { color: var(--thread-glint); font: 16px/1.35 var(--font-display); }
+.thread-period-key span { color: var(--ink-soft); font-size: 14px; margin-top: 3px; }
+@media (min-width: 1100px) {
+  .thread-period-key { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .thread-period-key strong { font: 600 13px/1.45 var(--font-body, sans-serif); overflow-wrap: anywhere; }
+  .thread-period-key { margin-inline: 8px; }
+}

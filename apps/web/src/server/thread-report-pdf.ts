@@ -1,10 +1,11 @@
+import { existsSync } from "node:fs";
 import { calculateLifeThread, THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES, type LifeThread } from "@oracle/core";
 import type { StoredThreadChapter } from "@oracle/db";
 import { curveLevels, labelEvery, smoothPath, threadWindow } from "@/lib/life-thread-curve";
 import { THREAD_REPORT_TITLE } from "@/lib/thread-copy";
 import { formatIsoDate } from "@/lib/report-offer";
 import path from "node:path";
-import { PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, type PdfDoc as Doc } from "./pdf-common";
+import { PDF_PAGE, PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, type PdfDoc as Doc } from "./pdf-common";
 import { WHEEL_PALETTE as P } from "./pdf-natal-wheel";
 import { calendarMatches, emblems, horizon, readingBlocks, stars, threadBook, type Book } from "@/lib/thread-book";
 import { DISCLAIMER } from "@/lib/legal";
@@ -14,7 +15,7 @@ import { drawCover } from "./text-report-pdf";
 const THREAD_LEAD = "Шесть глав о вашей нити. Это материал для размышления, а не предсказание.";
 const THREAD_DEMO_LEAD = "Вымышленная дата. Шесть глав собраны из готовых описаний по рассчитанным периодам. Ваш разбор будет другим.";
 const LEGEND = "Высота кривой — символический уровень этапа цикла личного года, а не оценка года. Золотая точка отмечает текущий год.";
-const LEGEND_Y = 718;
+const LEGEND_Y = 739;
 
 // Кривая личных годов на тёмной панели, Catmull-Rom как на сайте. «Окно» — девять лет назад и вперёд с цифрами этапов, «всё» — вся жизнь
 function drawCurve(doc: Doc, thread: LifeThread, mode: "window" | "all", top: number, height: number, caption: string) {
@@ -64,7 +65,13 @@ function drawThreadPage(doc: Doc, thread: LifeThread, birthDate: string) {
   doc.font("body").fontSize(10.5).fillColor(COLORS.muted).text(`Личные годы по дате ${formatIsoDate(birthDate)}`, MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH });
   drawCurve(doc, thread, "window", 128, 320, `Вы здесь · ${thread.currentYear}`);
   drawCurve(doc, thread, "all", 468, 200, "Вся жизнь");
-  doc.font("body").fontSize(9.5).fillColor(COLORS.muted).text(LEGEND, MARGIN.left, LEGEND_Y, { width: CONTENT_WIDTH, lineGap: 2.5 });
+  thread.periods.forEach((period, i) => {
+    const x = MARGIN.left + i * CONTENT_WIDTH / 4;
+    const cell = { width: CONTENT_WIDTH / 4, align: "center" as const };
+    doc.font("bodyBold").fontSize(10).fillColor(COLORS.accent).text(["I · Формирование", "II · Зрелость", "III · Плоды", "IV · Мудрость"][i] ?? "", x, 685, cell);
+    doc.font("body").fontSize(10).fillColor(COLORS.ink).text(period.toYear ? `${period.fromYear}–${period.toYear}` : `с ${period.fromYear}`, x, 704, cell);
+  });
+  doc.font("body").fontSize(10).fillColor(COLORS.muted).text(LEGEND, MARGIN.left, LEGEND_Y, { width: CONTENT_WIDTH, lineGap: 2.5 });
 }
 
 export type ThreadPdfInput = { chapters: readonly StoredThreadChapter[]; birthDate: string; today: Date; assetsDir: string; demo?: boolean };
@@ -72,8 +79,14 @@ export type ThreadPdfInput = { chapters: readonly StoredThreadChapter[]; birthDa
 const left = MARGIN.left;
 const width = CONTENT_WIDTH;
 
-function scene(doc: Doc, id: StoredThreadChapter["id"]) {
+function scene(doc: Doc, id: StoredThreadChapter["id"], assetsDir: string) {
   const top = doc.y;
+  const image = path.join(/*turbopackIgnore: true*/ assetsDir, "../../public/thread-book", `${id}.jpg`);
+  if (existsSync(image)) {
+    doc.image(image, left, top, { width });
+    doc.y = top + width * 358 / 1100 + 18;
+    return;
+  }
   doc.save().translate(left, top).scale(width / 320);
   doc.rect(0, 0, 320, 100).fill(P.panel);
   for (const star of stars) doc.circle(star.x, star.y, star.r).fill(COLORS.coverInk);
@@ -108,11 +121,11 @@ function contents(doc: Doc, chapters: readonly StoredThreadChapter[], calendar: 
   });
 }
 
-function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, book: Book | null, calendar: Book | null) {
+function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, book: Book | null, calendar: Book | null, assetsDir: string) {
   const { id, blocks } = chapter;
   newPage(doc);
   doc.addNamedDestination(id, "Fit");
-  scene(doc, id);
+  scene(doc, id, assetsDir);
   doc.font("bodyBold").fontSize(9).fillColor(COLORS.accent).text(`ГЛАВА 0${number}`, left, doc.y, { characterSpacing: 1.4 });
   doc.font("display").fontSize(24).fillColor(COLORS.ink).text(THREAD_CHAPTER_TITLES[id], left, doc.y + 6, { width });
   const note = book?.notes[id];
@@ -127,26 +140,37 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
     doc.y = y + h;
   }
   doc.y += 18;
-  const body = { width, lineGap: 3, paragraphGap: 8 };
+  const body = { width, lineGap: 2.5, paragraphGap: 7 };
   const heading = { width, paragraphGap: 7 };
   const entries = readingBlocks(id, blocks, book);
   const measure = (block: (typeof entries)[number]) => {
-    doc.font("body").fontSize(11);
+    doc.font("body").fontSize(12.5);
     const height = block.paragraphs.reduce((sum, p) => sum + doc.heightOfString(p, body) + 8, 0);
-    doc.font("bodyBold").fontSize(13);
+    doc.font("bodyBold").fontSize(14);
     const titleHeight = block.heading ? doc.heightOfString(block.heading, heading) + 12 : 0;
-    return titleHeight + (height < 470 ? height : 78);
+    return titleHeight + height;
   };
   entries.forEach((block, i) => {
     // Keep the last two short entries together when possible.
-    const last = i === entries.length - 2 ? entries[i + 1] : undefined;
+    const last = i > 0 && i === entries.length - 2 ? entries[i + 1] : undefined;
     const needed = measure(block);
     const pair = last ? needed + 6 + measure(last) : needed;
-    ensureSpace(doc, pair <= 715 ? pair : needed);
+    const remaining = PDF_PAGE.height - MARGIN.bottom - doc.y;
+    const target = pair <= 690 ? pair : needed;
+    // Split longer sections between paragraphs if the current page still has room.
+    if (id === "rules" && i === entries.length - 1 && remaining < needed + 240 && remaining < 560) {
+      newPage(doc);
+    } else if (target > remaining && needed > 290 && remaining >= 180) {
+      doc.font("body").fontSize(12.5);
+      ensureSpace(doc, 54 + doc.heightOfString(block.paragraphs[0] ?? "", body));
+    } else {
+      ensureSpace(doc, Math.min(target, 690));
+    }
+    doc.font("bodyBold").fontSize(14);
     if (id === "now" && calendar && i >= 2) doc.addNamedDestination(`month-${i - 1}`, "XYZ", 0, doc.y, null);
     if (block.heading) doc.fillColor(COLORS.accent).text(block.heading, left, doc.y + 4, heading);
     for (const p of block.paragraphs) {
-      doc.font("body").fontSize(11);
+      doc.font("body").fontSize(12.5);
       const needed = doc.heightOfString(p, body);
       if (needed < 250) ensureSpace(doc, needed);
       doc.fillColor(COLORS.ink).text(p, left, doc.y, body);
@@ -189,7 +213,19 @@ export function buildThreadReportPdf({ chapters, birthDate, today, assetsDir, de
     }
     newPage(doc);
     contents(doc, ordered, calendar);
-    ordered.forEach((chapter, i) => chapterPage(doc, chapter, i + 1, book, calendar));
+    ordered.forEach((chapter, i) => chapterPage(doc, chapter, i + 1, book, calendar, assetsDir));
+    if (book && ordered.at(-1)?.id === "rules") {
+      const room = PDF_PAGE.height - MARGIN.bottom - doc.y;
+      if (room >= 235) {
+        doc.font("display").fontSize(18).fillColor(COLORS.accent).text("Мой шаг на этой неделе", left, doc.y + 14, { width });
+        doc.font("body").fontSize(12).fillColor(COLORS.ink).text("Что я попробую и как пойму, что это мне подходит?", left, doc.y + 7, { width });
+        const lines = Math.min(7, Math.floor((PDF_PAGE.height - MARGIN.bottom - doc.y - 76) / 28));
+        for (let i = 0; i < lines; i++) {
+          doc.y += 28;
+          doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(0.6).stroke(COLORS.line);
+        }
+      }
+    }
     ensureSpace(doc, 70);
     doc.font("body").fontSize(9).fillColor(COLORS.muted).text(DISCLAIMER, left, doc.y + 10, { width });
     drawFooters(doc);

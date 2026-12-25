@@ -81,6 +81,24 @@ describe("personal calendar", () => {
     }
   });
 
+  test("shows four periods, six chapter scenes and the earlier cycle", () => {
+    const html = render("1990-07-15");
+    for (const id of THREAD_CHAPTER_IDS) expect(html).toContain(`/thread-book/${id}.jpg`);
+    expect(html).toContain("IV · Мудрость");
+    expect(html).toContain("15.07.2018 — 14.07.2019");
+    expect(html).toContain("Вспомните конкретную мелочь");
+  });
+
+  test("keeps stored advice and removes repeated definitions from older editions", () => {
+    const old = chapters.map((ch) => ch.id === "years" ? {
+      ...ch, blocks: [{ heading: "2027 · год 6 · забота", paragraphs: ["Сохранённый совет. Личный год считается от дня рождения и идёт до следующего."] }],
+    } : ch);
+    const html = renderToStaticMarkup(<ThreadReportView chapters={old} birthDate="1990-07-15" today={today} />);
+    expect(html).toContain("Сохранённый совет.");
+    expect(html).not.toContain("Личный год считается от дня рождения");
+    expect(old.find((ch) => ch.id === "years")?.blocks[0]?.paragraphs[0]).toContain("Личный год считается");
+  });
+
   test("uses the calculated start for leap birthdays", () => {
     expect(render("1992-02-29")).toContain("01.03 — 31.03");
   });
