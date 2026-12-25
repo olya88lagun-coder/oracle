@@ -27,7 +27,7 @@ describe("/natalnaya-karta/[slug] «planet in house» pages (batch 6, accepted)"
   test("renders one h1, the «planet in house» label, the emblem without a cover and links to other open houses", async () => {
     const markup = renderToStaticMarkup(await NatalMeaningPage(params("venera-v-7-dome")));
     expect(markup.match(/<h1/g)).toHaveLength(1);
-    expect(markup).toContain('<h1 id="meaning-title">Венера в 7 доме</h1>');
+    expect(markup).toContain('<h1 id="meaning-title">Венера <span class="natal-meaning-title__position">в 7 доме</span></h1>');
     expect(markup).toContain("Планета в доме");
     expect(markup).toContain('aria-label="Венера и 7 дом"');
     expect(markup).toContain("Венера в других домах");
