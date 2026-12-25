@@ -1,0 +1,84 @@
+.lila-volume {
+  --lv-line: 1px solid #dfbb8147;
+  color: #f5ece2;
+  max-width: 66rem;
+  margin: 1.5rem auto;
+  overflow-wrap: anywhere;
+}
+.lv-reader { scroll-margin-top: 90px; perspective: 1600px; }
+.lv-reader nav, .lv-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.lv-reader nav { margin: 0 0 10px; }
+.lv-reader button {
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border-radius: 24px;
+}
+.lv-reader nav button { flex: auto; }
+.lv-reader nav button[aria-current], .lv-reader nav button:hover { background: #d6b3871c; color: #f3cf9c; }
+.lv-reader nav button[aria-current] { box-shadow: inset 0 0 0 1px #dbbc8d99; }
+.lv-reader button:focus-visible { outline: 2px solid #e5c28c; outline-offset: -3px; }
+.lv-paper {
+  position: relative;
+  background: radial-gradient(ellipse at 20% 30%, #39313b, transparent 70%), #191720;
+  border: var(--lv-line);
+  border-radius: 8px 22px 22px 8px;
+  box-shadow: 0 4px #4b4040, 0 6px #211d24, 0 7px #85715b;
+  overflow: hidden;
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lv-paper { animation: lv-unfold .38s ease-out; }
+  @keyframes lv-unfold { from { opacity: .4; transform: rotateY(-24deg); } }
+}
+.lv-cover {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  align-items: center;
+  gap: 7%;
+  margin: 10px;
+  padding: clamp(28px, 3.8vw, 52px);
+  border: var(--lv-line);
+  border-radius: 4px 15px 15px 4px;
+}
+.lv-reader .lv-open { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.lv-label { margin-left: .25rem; }
+.lv-portrait { border-radius: 50% 50% 5px 5px / 40% 40% 5px 5px; padding: 6px; border: 1px solid #d6af78; outline: var(--lv-line); outline-offset: 6px; }
+.lv-portrait img { width: 100%; height: auto; display: block; border-radius: inherit; aspect-ratio: 4/5; object-fit: cover; }
+.lv-gold { color: #e7c392; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; }
+.lila-volume h2 { font-size: clamp(2rem,4.2vw,3.9rem); line-height: 1.07; margin: .55rem 0; }
+.lv-cover p { margin: 4px 0; font-size: .94rem; color: #d1c6c1; }
+.lv-cover .lv-question { margin: 1.3rem 0; color: #f3dfbd; font-size: clamp(1.1rem,2vw,1.5rem); line-height: 1.45; }
+.lv-banner { display: flex; align-items: end; position: relative; isolation: isolate; padding: clamp(20px,4vw,48px); min-height: clamp(200px,29vw,320px); }
+.lv-banner img, .lv-banner::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.lv-banner::after { content: ""; background: linear-gradient(0deg,#191720 1%,#16121bbc 40%,transparent 100%); z-index: -1; }
+.lv-copy { max-width: 48rem; margin: auto; font-size: 1.06rem; line-height: 1.75; padding: 10px clamp(18px,4vw,42px) 28px; }
+.lv-copy p { margin: 1rem 0; }
+.lv-copy p:first-child { font-size: 1.18em; color: #f1d7af; }
+.lv-step { background: #d6b38712; border-left: 2px solid #d6b387; padding: 1rem; }
+.lv-controls { margin: 24px 0; font-size: .88rem; }
+.lv-controls button:first-child { border: var(--lv-line); }
+.lv-controls button:disabled { opacity: .45; cursor: default; }
+.lv-controls button:last-child { background: #c9b8ea; color: #1b1621; padding-inline: 1.3rem; }
+.lv-route { border-block: var(--lv-line); }
+.lv-route summary { padding: 16px 0; cursor: pointer; color: #e7c392; }
+.lila-volume .lv-route ol { list-style: none; margin: 0; padding: 0; }
+.lila-volume .lv-route li { display: flex; gap: 16px; padding: 12px 0; border-top: var(--lv-line); }
+.lila-volume .lv-route img { border-radius: 8px; width: 58px; height: 58px; }
+.lila-volume .lv-route p { margin: 4px 0; }
+.lila-volume .lv-route p + p { color: #ddc9b3; }
+@media(max-width: 960px) { .lv-label { display: none; } }
+@media(max-width: 660px) {
+  .lv-cover { grid-template-columns: 1fr; gap: 22px; text-align: center; padding: 25px 12px 16px; }
+  .lv-portrait { width: min(55%, 165px); margin: auto; }
+  .lv-cover .lv-question { margin: .7rem 0; }
+  .lv-cover p { font-size: .85rem; }
+  .lv-reader button { padding-inline: .6rem; font-size: .84rem; }
+  .lv-controls button:last-child { padding-inline: .85rem; }
+  .lv-copy { font-size: 1rem; }
+}

@@ -1,4 +1,5 @@
-import { lilaFacts, lilaVisitCounts, LILA_CONCLUSION_TITLES, type FactsMove, type LilaConclusionChapterId } from "@oracle/core";
+import { bookCells } from "@/lib/lila-book";
+import { lilaFacts, LILA_CONCLUSION_TITLES, type FactsMove, type LilaConclusionChapterId } from "@oracle/core";
 import { lilaCellByNumber } from "@oracle/content/lila";
 import type { StoredConclusionChapter } from "@oracle/db";
 import { DISCLAIMER } from "@/lib/legal";
@@ -62,38 +63,16 @@ function drawOrnament(doc: PdfDoc, centerX: number, y: number, color: string) {
   doc.restore();
 }
 
-// Какие клетки показывать на обложке и в главах: каждой главе — своя клетка партии, повторов стараемся не допускать
-function pickCells(moves: readonly LilaPdfMove[]) {
-  const visits = lilaVisitCounts(moves.map((move) => ({ landed: move.landed, to: move.to, wasted: move.landed === move.from })));
-  const order = [...visits.keys()];
-  const noted = moves.filter((move) => move.note).map((move) => move.to);
-  const mostVisited = [...visits.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const last = moves.at(-1)?.to ?? order.at(-1) ?? 1;
-  const used = new Set<number>();
-  const take = (candidates: readonly (number | undefined)[]): number => {
-    const list = candidates.filter((cell): cell is number => cell !== undefined);
-    const chosen = list.find((cell) => !used.has(cell)) ?? list[0] ?? 1;
-    used.add(chosen);
-    return chosen;
-  };
-  const cover = take([last]);
-  const chapters: Record<LilaConclusionChapterId, number> = {
-    path: take([order[0]]),
-    repeats: take([mostVisited, ...order]),
-    noticed: take([noted[0], ...noted, ...order]),
-    outcome: take([...[...order].reverse()]),
-  };
-  return { cover, chapters, visits, last };
-}
-
 function drawCover(ctx: Ctx, cell: number, last: number) {
   const { doc, input } = ctx;
   const width = PAGE.width - 2 * COVER_SIDE;
   const centerX = PAGE.width / 2;
-  const size = 300;
+  const size = 284;
   const imageX = centerX - size / 2;
-  const imageY = 92;
+  const imageY = 110;
   doc.rect(0, 0, PAGE.width, PAGE.height).fill(COLORS.coverBg);
+  doc.lineWidth(0.6).strokeColor(COLORS.gold).roundedRect(28, 28, PAGE.width - 56, PAGE.height - 56, 8).stroke();
+  doc.font("display").fontSize(25).fillColor(COLORS.coverInk).text("Книга моего пути", COVER_SIDE, 51, { width, align: "center" });
   drawCellImage(ctx, cell, imageX, imageY, size, size, 4);
   doc.lineWidth(0.9).strokeColor(COLORS.gold).roundedRect(imageX - 8, imageY - 8, size + 16, size + 16, 6).stroke();
   doc.lineWidth(0.4).strokeColor(COLORS.gold).opacity(0.5).roundedRect(imageX - 15, imageY - 15, size + 30, size + 30, 9).stroke().opacity(1);
@@ -106,8 +85,8 @@ function drawCover(ctx: Ctx, cell: number, last: number) {
   doc.text(input.intention, COVER_SIDE, doc.y + 16, { width, align: "center", lineGap: 4 });
   drawOrnament(doc, centerX, doc.y + 20, COLORS.gold);
   doc.font("body").fontSize(11).fillColor(COLORS.coverSoft);
-  const summary = `Ходов: ${input.movesCount} · последняя клетка «${cellName(last)}»`;
-  doc.text(input.demo ? `${summary}\nВымышленный вопрос и записи; главы написал ИИ. Ваш итог будет другим.` : `${summary}\nЭто материал для размышления, а не предсказание.`, COVER_SIDE, doc.y + 32, { width, align: "center", lineGap: 4 });
+  const summary = input.moves.at(-1)?.to ? `Ходов: ${input.movesCount} · последняя клетка «${cellName(last)}»` : `Ходов: ${input.movesCount} · без входа на поле`;
+  doc.text(input.demo ? `${summary}\nПример по вымышленной партии. Текст подготовлен с помощью ИИ.` : `${summary}\nЭто материал для размышления, а не предсказание.`, COVER_SIDE, doc.y + 32, { width, align: "center", lineGap: 4 });
   // Без нулевого нижнего поля подпись у края страницы уходит на новую страницу
   doc.page.margins.bottom = 0;
   doc.font("bodyBold").fontSize(9).fillColor(COLORS.gold);
@@ -126,7 +105,7 @@ function drawOverview(ctx: Ctx, visits: ReadonlyMap<number, number>) {
   newPage(doc);
   doc.font("bodyBold").fontSize(8.5).fillColor(COLORS.accent).text("ВАШ ПУТЬ", MARGIN.left, MARGIN.top, { width: CONTENT_WIDTH, characterSpacing: 1.6 });
   doc.font("display").fontSize(30).fillColor(COLORS.ink).text("Клетки вашей партии", MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH });
-  doc.font("body").fontSize(11).fillColor(COLORS.muted).text("В порядке первого прихода. Число рядом с картинкой — сколько раз вы побывали на клетке.", MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH, lineGap: 3 });
+  doc.font("body").fontSize(11).fillColor(COLORS.muted).text(visits.size ? "В порядке первого прихода. Число рядом с картинкой — сколько раз вы побывали на клетке." : "В этой партии были только паузы. Клетки ещё не открыты.", MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH, lineGap: 3 });
 
   const statsTop = doc.y + 20;
   const gap = 10;
@@ -179,7 +158,7 @@ function drawChapters(ctx: Ctx, chapterCells: Record<LilaConclusionChapterId, nu
     doc.fillOpacity(1);
     doc.font("bodyBold").fontSize(8.5).fillColor(COLORS.gold).text(`ГЛАВА ${index + 1}`, MARGIN.left, BANNER_HEIGHT - 82, { width: CONTENT_WIDTH, characterSpacing: 1.8, lineBreak: false });
     doc.font("display").fontSize(30).fillColor(COLORS.coverInk).text(LILA_CONCLUSION_TITLES[chapter.id], MARGIN.left, BANNER_HEIGHT - 66, { width: CONTENT_WIDTH, lineBreak: false });
-    doc.font("body").fontSize(8).fillColor(COLORS.coverSoft).text(`Клетка ${cell} · ${cellName(cell)}`, MARGIN.left, BANNER_HEIGHT - 22, { width: CONTENT_WIDTH, align: "right", lineBreak: false });
+    doc.font("body").fontSize(8).fillColor(COLORS.coverSoft).text(input.moves.at(-1)?.to ? `Клетка ${cell} · ${cellName(cell)}` : "Иллюстрация · Рождение", MARGIN.left, BANNER_HEIGHT - 22, { width: CONTENT_WIDTH, align: "right", lineBreak: false });
     doc.rect(0, BANNER_HEIGHT, PAGE.width, 2.5).fill(COLORS.gold);
 
     doc.y = BANNER_HEIGHT + 34;
@@ -188,6 +167,14 @@ function drawChapters(ctx: Ctx, chapterCells: Record<LilaConclusionChapterId, nu
       if (paragraphIndex === 0) doc.font("display").fontSize(15).fillColor(COLORS.ink).text(paragraph, MARGIN.left, doc.y, { width: CONTENT_WIDTH, lineGap: 5, paragraphGap: 14 });
       else doc.font("body").fontSize(11).fillColor(COLORS.ink).text(paragraph, MARGIN.left, doc.y, { width: CONTENT_WIDTH, lineGap: 4, paragraphGap: 10 });
     });
+    if (chapter.id === "outcome") {
+      ensureSpace(doc, 125);
+      const top = doc.y + 12;
+      doc.roundedRect(MARGIN.left, top, CONTENT_WIDTH, 102, 8).fill(COLORS.highlight);
+      doc.font("bodyBold").fontSize(10).fillColor(COLORS.accent).text("Через семь дней  ·  Что изменилось после этого шага?", MARGIN.left + 16, top + 14, { width: CONTENT_WIDTH - 32 });
+      for (const dy of [54, 80]) doc.lineWidth(0.5).strokeColor(COLORS.gold).moveTo(MARGIN.left + 16, top + dy).lineTo(PAGE.width - MARGIN.right - 16, top + dy).stroke();
+      doc.y = top + 114;
+    }
     // Украшение — только если помещается: пустая страница ради него не нужна
     if (doc.y + 30 < PAGE.height - MARGIN.bottom) drawOrnament(doc, PAGE.width / 2, doc.y + 14, COLORS.gold);
   });
@@ -195,7 +182,7 @@ function drawChapters(ctx: Ctx, chapterCells: Record<LilaConclusionChapterId, nu
 
 function drawMoves(ctx: Ctx) {
   const { doc, input } = ctx;
-  const moves = input.moves.filter((move) => move.landed !== move.from);
+  const moves = input.moves;
   newPage(doc);
   doc.font("bodyBold").fontSize(8.5).fillColor(COLORS.accent).text("ПАРТИЯ ЦЕЛИКОМ", MARGIN.left, MARGIN.top, { width: CONTENT_WIDTH, characterSpacing: 1.6 });
   doc.font("display").fontSize(30).fillColor(COLORS.ink).text("Ход за ходом", MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH });
@@ -210,10 +197,14 @@ function drawMoves(ctx: Ctx) {
     const top = doc.y;
     // Нить между миниатюрами — путь от хода к ходу
     if (index < moves.length - 1) doc.lineWidth(1).strokeColor(COLORS.gold).opacity(0.6).moveTo(MARGIN.left + THUMB / 2, top + THUMB + 2).lineTo(MARGIN.left + THUMB / 2, top + rowHeight - 2).stroke().opacity(1);
-    drawCellImage(ctx, move.to, MARGIN.left, top, THUMB, THUMB, 6);
+    const pause = move.landed === move.from;
+    if (pause) doc.font("bodyBold").fontSize(15).fillColor(COLORS.accent).text("II", MARGIN.left, top + 14, { width: THUMB, align: "center" });
+    else drawCellImage(ctx, move.to, MARGIN.left, top, THUMB, THUMB, 6);
     doc.lineWidth(0.6).strokeColor(COLORS.gold).roundedRect(MARGIN.left, top, THUMB, THUMB, 6).stroke();
     doc.font("bodyBold").fontSize(8).fillColor(COLORS.accent).text(`ХОД ${move.n}`, textX, top + 2, { width: textWidth, characterSpacing: 1.2, lineBreak: false });
-    doc.font("display").fontSize(14).fillColor(COLORS.ink).text(`${cellName(move.to)}`, textX, top + 14, { width: textWidth - 60, lineBreak: false, ellipsis: true });
+    const route = pause ? "Пауза" : move.landed === move.to ? cellName(move.to) : `${move.landed} · ${cellName(move.landed)} — ${move.to} · ${cellName(move.to)}`;
+    const routeWidth = doc.font("display").fontSize(14).widthOfString(route);
+    doc.fontSize(Math.min(14, 14 * (textWidth - 62) / routeWidth)).fillColor(COLORS.ink).text(route, textX, top + 14, { width: textWidth - 60, lineBreak: false });
     if (move.transition !== "none") {
       const label = move.transition === "snake" ? "ЗМЕЯ" : "СТРЕЛА";
       doc.roundedRect(MARGIN.left + CONTENT_WIDTH - 52, top + 15, 52, 15, 7.5).lineWidth(0.6).strokeColor(COLORS.accent).stroke();
@@ -239,7 +230,7 @@ function drawNext(ctx: Ctx, last: number) {
   // Текст у нижнего края не должен переносить страницу
   doc.page.margins.bottom = 0;
   doc.font("bodyBold").fontSize(8.5).fillColor(COLORS.gold).text("КУДА СМОТРЕТЬ ДАЛЬШЕ", COVER_SIDE, 84, { width, align: "center", characterSpacing: 1.8 });
-  doc.font("display").fontSize(26).fillColor(COLORS.coverInk).text(`Вопросы клетки «${cell.name}»`, COVER_SIDE, doc.y + 14, { width, align: "center", lineGap: 3 });
+  doc.font("display").fontSize(26).fillColor(COLORS.coverInk).text(ctx.input.moves.at(-1)?.to ? `Вопросы клетки «${cell.name}»` : "Вопросы для размышления перед входом", COVER_SIDE, doc.y + 14, { width, align: "center", lineGap: 3 });
   drawOrnament(doc, PAGE.width / 2, doc.y + 18, COLORS.gold);
   let y = doc.y + 56;
   cell.questions.forEach((question, index) => {
@@ -271,7 +262,7 @@ export function buildLilaPdf(input: LilaPdfInput): Promise<Buffer> {
     try {
       registerPdfFonts(doc, input.assetsDir);
       const ctx: Ctx = { doc, input, image: (cell) => pdfLilaCellImagePath(input.assetsDir, lilaCellByNumber(cell)) };
-      const picked = pickCells(input.moves);
+      const picked = bookCells(input.moves);
       drawCover(ctx, picked.cover, picked.last);
       paintPagesLight(doc);
       drawOverview(ctx, picked.visits);

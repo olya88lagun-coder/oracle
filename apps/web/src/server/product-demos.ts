@@ -17,7 +17,7 @@ export const DEMO_INTENTION = "Как спокойнее планировать 
 const rolls = [6, 5, 6, 4, 4, 4, 2, 1, 3, 2];
 const notes: Readonly<Record<number, string>> = { 2: "Сравниваю свой темп с чужим.", 3: "Вижу, как сравнение отвлекает от моего плана.", 5: "Можно попросить коллегу уточнить срок.", 8: "Хочу оставить в плане место для отдыха." };
 export const DEMO_MOVES = replayLila(rolls).results.map((move, index) => ({ ...move, n: index + 1, note: notes[index + 1] ?? null }));
-// Настоящий итог от ИИ по этой партии (снимок в lila-demo-ai.ts), а не сборка из готовых текстов
+// Пример по вымышленной партии используется и в книге, и в PDF.
 export const DEMO_CONCLUSION: readonly StoredConclusionChapter[] = DEMO_LILA_AI_CHAPTERS;
 
 // Пример натального разбора: условный момент (Москва, 7 марта 1990, 12:25) и настоящий разбор, который по нему написал ИИ-редактор (снимок в natal-demo-ai.ts)

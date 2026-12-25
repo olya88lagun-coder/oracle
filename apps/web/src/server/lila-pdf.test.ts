@@ -25,6 +25,12 @@ describe("buildLilaPdf", () => {
     expect(pdf.length).toBeGreaterThan(5_000);
   });
 
+  test("can finish after ten pauses before entering the board", async () => {
+    const moves = Array.from({ length: 10 }, (_, i) => ({ n: i + 1, from: 0, landed: 0, to: 0, transition: "none" as const, note: null }));
+    const pdf = await buildLilaPdf({ intention: "Что стоит обдумать?", movesCount: moves.length, finishedAt: new Date("2026-12-25T12:00:00Z"), chapters, moves, assetsDir: pdfAssetsDir() });
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
   test("copes with a long game of 120 moves with notes", async () => {
     const moves = Array.from({ length: 120 }, (_, i) => ({ n: i + 1, from: i + 1, landed: (i % 68) + 2, to: (i % 68) + 2, transition: "none" as const, note: i % 3 === 0 ? "Запись мысли. ".repeat(10) : null }));
     const pdf = await buildLilaPdf({ intention: "Я".repeat(300), movesCount: 120, finishedAt: new Date("2026-10-05T10:00:00Z"), chapters, moves, assetsDir: pdfAssetsDir() });
