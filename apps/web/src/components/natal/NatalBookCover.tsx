@@ -13,7 +13,12 @@ function engraving(key: string) {
 
 export function chapterArt(id: NatalChapterId, outline?: NatalChapterOutline) {
   const point = outline?.points[0];
-  const ruler = outline?.houseDetails.find(({ house }) => house === 10);
+  // Prefer the career ruler, then the income or daily work ruler to avoid reusing a chapter portrait.
+  const houses = outline?.houseDetails ?? [];
+  const career = houses.find(({ house }) => house === 10);
+  const ruler = id === "work"
+    ? [career, ...houses].find(detail => detail && ["moon", "saturn", "neptune", "pluto"].includes(detail.ruler)) ?? career
+    : undefined;
   const image = point ? engraving(natalKeyId(point.body, point.sign))
     : ruler ? engraving(natalKeyId(ruler.ruler, ruler.rulerSign)) : null;
   return image ?? (id === "scenario" ? "/images/natal/report-scenario.webp" : "/images/natal/natal-hero-960.webp");

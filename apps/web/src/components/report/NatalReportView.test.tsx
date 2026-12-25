@@ -42,6 +42,16 @@ describe("NatalReportView", () => {
     for (const field of ["Паттерн-текст.", "Напряжение-текст.", "Ресурс-текст.", "Слепая-текст.", "Точка-текст.", "Эксперимент-текст.", "Вопрос-текст?"]) expect(markup).toContain(field);
   });
 
+  test("keeps chapter text once and adds practice only to narrative chapters", () => {
+    expect(markup.match(/Первый абзац ядра\./g)).toHaveLength(1);
+    for (const label of ["Ключевая мысль", "Сильная сторона", "Зона роста", "Попробуйте сегодня"]) {
+      expect(markup.split(label)).toHaveLength(3);
+    }
+    expect(markup.match(/aria-label="День [1-7]"/g)).toHaveLength(7);
+    expect(markup).toContain("В какой ситуации сегодня возникла привычная реакция?");
+    expect(markup).toContain("Отметить день");
+  });
+
   test("works without a place", () => {
     expect(renderToStaticMarkup(<NatalReportView chapters={CHAPTERS} date="1990-03-07" placeName={null} />)).toContain("по дате 07.03.1990</p>");
   });
