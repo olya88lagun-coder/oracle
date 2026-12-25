@@ -2,7 +2,7 @@
 
 import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
-import { useReducer } from "react";
+import { createContext, useContext, useReducer, type ReactNode } from "react";
 import { ANGLE_AXIS_LABELS, ANGLE_NAMES, BODY_NAMES } from "@/lib/natal-copy";
 import type { NatalKeyRegistry } from "@/lib/natal-texts";
 import {
@@ -59,7 +59,11 @@ function CardBody({ card }: { card: WheelCard }) {
 
 type Props = { chart: NatalChart; birth: NatalBirth; keyTexts?: NatalKeyRegistry; initialSelection?: WheelSelection };
 
+// Optional content supplied by the calculator. The wheel itself has no sales logic.
+export const BelowWheel = createContext<ReactNode>(null);
+
 export function NatalWheelExplorer({ chart, birth, keyTexts, initialSelection }: Props) {
+  const belowWheel = useContext(BelowWheel);
   const [state, dispatch] = useReducer(wheelReducer, initialSelection ? { pinned: initialSelection, hover: null } : initialWheelState);
   const selection = shownSelection(state);
   const card = selection ? describeSelection(chart, selection, keyTexts) : null;
@@ -89,6 +93,7 @@ export function NatalWheelExplorer({ chart, birth, keyTexts, initialSelection }:
           </button>
         ))}
       </div>
+      {belowWheel}
     </div>
   );
 }

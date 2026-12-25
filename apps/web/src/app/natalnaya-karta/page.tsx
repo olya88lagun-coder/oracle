@@ -1,5 +1,6 @@
 import { NATAL_REPORT_PRODUCT, toIsoDate } from "@oracle/core";
 import type { Metadata } from "next";
+import { NatalSampleBook } from "@/components/natal/NatalSampleBook";
 import { NatalCalculator } from "@/components/natal/NatalCalculator";
 import { NatalCatalog, NatalHouseCatalog } from "@/components/natal/NatalCatalog";
 import { NatalGuide, natalFaqJsonLd } from "@/components/natal/NatalGuide";
@@ -30,6 +31,7 @@ export default async function NatalPage() {
   const portrait = user ? await loadPortrait({ db: getDb(), now: () => new Date() }, user.id) : null;
   const savedProfile: SavedBirth | null = portrait?.birthDate ? { date: toIsoDate(portrait.birthDate), time: portrait.time, place: portrait.place } : null;
 
+  const offerEnabled = salesEnabled(NATAL_REPORT_PRODUCT);
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(natalFaqJsonLd()) }} />
@@ -39,7 +41,7 @@ export default async function NatalPage() {
       </header>
       {/* Спрайт глифов один на страницу: колесо, таблица и сводка ссылаются на него через <use> */}
       <NatalSprite />
-      <NatalCalculator signedIn={Boolean(user)} savedProfile={savedProfile} offerEnabled={salesEnabled(NATAL_REPORT_PRODUCT)} ownerFree={user ? await isOwnerUser(user.id) : false} />
+      <NatalCalculator signedIn={Boolean(user)} savedProfile={savedProfile} offerEnabled={offerEnabled} preview={offerEnabled ? <NatalSampleBook /> : null} ownerFree={user ? await isOwnerUser(user.id) : false} />
       <NatalMoreLinks />
       <NatalReadingExample />
       <NatalHouseCatalog />
