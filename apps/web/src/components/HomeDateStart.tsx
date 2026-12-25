@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { DATE_ERROR, sessionStore } from "@/lib/matrix-save";
 import { FREE_MATRIX_CTA } from "@/lib/practices";
 import { prepareMatrixHandoff } from "@/lib/year-arcana";
+import { reachGoal } from "@/lib/analytics";
 import { MATRIX_PATH } from "@/lib/arcana-paths";
 
 const RU_DATE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
@@ -35,7 +36,10 @@ export function HomeDateStart() {
 
   function start(event: React.MouseEvent) {
     const raw = input.current?.value ?? "";
-    if (!raw.trim()) return;
+    if (!raw.trim()) {
+      reachGoal("home_matrix_start", { mode: "calculator" });
+      return;
+    }
     const iso = parseHomeBirthInput(raw, new Date());
     if (!iso) {
       event.preventDefault();
@@ -44,6 +48,7 @@ export function HomeDateStart() {
       return;
     }
     prepareMatrixHandoff(sessionStore(), iso);
+    reachGoal("home_matrix_start", { mode: "handoff" });
   }
 
   return (
