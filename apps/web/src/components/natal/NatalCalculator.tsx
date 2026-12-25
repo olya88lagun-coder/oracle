@@ -23,6 +23,8 @@ import { NatalOutcome, type Outcome } from "./NatalOutcome";
 import { natalOfferState } from "@/lib/natal-report-offer";
 import { BelowWheel } from "./NatalWheelExplorer";
 import { NatalInvitation, NatalShowcase } from "./NatalSales";
+import { takeBook } from "./bookReturn";
+import type { OfferTopicId } from "@/lib/natal-offer-topics";
 import { NatalReportOffer } from "./NatalReportOffer";
 import { SaveToPortrait } from "./SaveToPortrait";
 
@@ -66,6 +68,8 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   const [reveal, setReveal] = useState<{ target: "outcome" | "choice"; count: number }>({ target: "outcome", count: 0 });
   const titleId = `${useId()}-result-title`;
   const run = useRef(0); // номер расчёта: ответ устаревшего расчёта отбрасывается
+  const resume = useRef(false);
+  const [initialTopic, setInitialTopic] = useState<OfferTopicId | null>(null);
   const offerId = `${useId()}-offer`;
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
@@ -81,7 +85,17 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     target?.focus({ preventScroll: true });
   }, [reveal]);
 
+  useEffect(() => {
+    if (!resume.current || !outcome?.chart) return;
+    resume.current = false;
+    const card = document.getElementById(offerId);
+    card?.scrollIntoView({ block: "start" });
+    card?.focus({ preventScroll: true });
+  }, [outcome, offerId]);
+
   const discardOutcome = useCallback(() => {
+    resume.current = false;
+    setInitialTopic(null);
     run.current += 1; // расчёт, который ещё идёт, больше не нужен
     setBusy(false);
     setFailed(false);
@@ -163,7 +177,16 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   useEffect(() => {
     if (initRan.current) return;
     initRan.current = true;
-    const pending = takeNatalSaveIntent(sessionStore());
+    const storage = sessionStore();
+    const pending = takeNatalSaveIntent(storage);
+    const book = takeBook(storage);
+    if (!pending && signedIn && offerEnabled && book) {
+      resume.current = true;
+      setInitialTopic(book.topic);
+      setValues(valuesFromInput(book.input));
+      void calculate(book.input, book.choice, true);
+      return;
+    }
     if (signedIn && pending) {
       setValues(valuesFromInput(pending));
       void calculate(pending, null, true);
@@ -202,7 +225,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     if (!current.chart) return undefined;
     const state = natalOfferState({ enabled: offerEnabled, signedIn, timeKnown: current.chart.timeKnown });
     if (state.kind === "hidden") return undefined;
-    return <NatalReportOffer anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
+    return <NatalReportOffer initialTopic={initialTopic} anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
   }
 
   function recalculate() {
@@ -229,10 +252,11 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
         dateRef={dateRef}
         timeRef={timeRef}
         cityRef={cityRef}
+        showBookInfo={Boolean(offerEnabled && preview)}
         prefillStoredDate={savedProfile === null}
       />
       {offerEnabled && preview && !outcome && (
-        <NatalShowcase free={ownerFree} onStart={() => dateRef.current?.focus()}>
+        <NatalShowcase free={ownerFree}>
           {preview}
         </NatalShowcase>
       )}

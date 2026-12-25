@@ -1,6 +1,6 @@
 import { NATAL_REPORT_PRICE_KOPECKS } from "@oracle/core";
 import type { NatalChart } from "@oracle/core/natal";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { sunMoonAscSummary } from "@/lib/natal-copy";
 import { NATAL_PATH } from "@/lib/natal-paths";
@@ -24,36 +24,58 @@ const questions = [
 ];
 
 export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; anchor: string; free: boolean }) {
+  const invite = useRef<HTMLElement>(null);
+  const [floating, setFloating] = useState(false);
+  useEffect(() => {
+    const card = invite.current;
+    const offer = document.getElementById(anchor);
+    if (!card || !offer) return;
+    const mobile = window.matchMedia("(max-width: 760px)");
+    function update() {
+      setFloating(mobile.matches && card!.getBoundingClientRect().bottom < 0 &&
+        offer!.getBoundingClientRect().top > window.innerHeight);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [anchor, chart]);
   if (!chart.timeKnown) {
     return <p className={styles.hint}>Карта без времени рождения доступна бесплатно. Чтобы получить книгу с разбором домов и асцендента, укажите время рождения.</p>;
   }
   const house = chart.points.find(({ id }) => id === "sun")?.house;
   const { sun } = sunMoonAscSummary(chart);
   return (
-    <aside className={styles.invite} aria-label="Персональный разбор">
+    <aside ref={invite} className={styles.invite} aria-label="Персональный разбор">
       <p className={styles.label}>{sun}{house ? ` · ${house} дом` : ""}</p>
       <p className={styles.question}>{questions[(house ?? 0) - 1] ?? "Как вас видят другие и как вы ощущаете себя рядом с ними?"}</p>
       <p>В главе «Ядро» вы прочтёте, как в вашей карте связаны Солнце, Луна и асцендент.</p>
       <a className="button" href={`#${anchor}`}>К полному разбору{free ? "" : ` · ${natalPrice}`}</a>
+      <div className={styles.cover} aria-hidden="true">
+        <span>Натальная карта</span>
+        <small>9 глав · PDF</small>
+      </div>
+      {floating && <a className={`button ${styles.floating}`} href={`#${anchor}`}>Полный разбор{free ? "" : ` · ${natalPrice}`}</a>}
     </aside>
   );
 }
 
-export function NatalShowcase({ free, onStart, children }: { free: boolean; onStart: () => void; children: ReactNode }) {
+export function NatalShowcase({ free, children }: { free: boolean; children: ReactNode }) {
   return (
     <section className={styles.showcase} aria-label="Книга по вашей натальной карте">
       <div className={styles.copy}>
-        <p className={styles.label}>Персональная книга · {free ? "Доступ владельца" : natalPrice}</p>
-        <h2>Что ваша карта говорит о вас?</h2>
-        <p>Почему на работе легко взять слово, а дома трудно попросить о помощи? В девяти главах вы увидите, как положения планет связаны с привычными решениями в отношениях, работе и деньгах.</p>
-        <p>Вместе с разбором вы получите PDF с вашей картой и дневником на семь дней.</p>
-        <button type="button" className="button" onClick={onStart}>Рассчитать карту бесплатно</button>
-        <p className={styles.note}>Для книги нужно время рождения. {free ? "Для вас разбор бесплатный." : "Разовая покупка после расчёта, без подписки."}</p>
+        <p className={styles.label}>Персональная книга · 9 глав и PDF</p>
+        <h2>А что всё это значит именно для вас?</h2>
+        <p>Почему на работе легко взять слово, а дома трудно попросить о помощи? Как вы выбираете партнёра и что помогает вам решиться на перемены?</p>
+        <p>В книге мы свяжем положения планет в вашей карте с привычными решениями в отношениях, работе и деньгах. В конце — дневник наблюдений на семь дней.</p>
+        <p className={styles.price}>{free ? "Для вас разбор бесплатный." : <><strong>{natalPrice}</strong> · Разовая покупка без подписки</>}</p>
+        <a className="button" href={NATAL_PATH + "/primer"} target="_blank" rel="noopener">Посмотреть пример книги ↗</a>
+        <p className={styles.note}>Карту можно рассчитать бесплатно. Книгу вы сможете заказать отдельно после расчёта с точным временем рождения.</p>
       </div>
-      <div className={styles.preview}>
-        {children}
-        <Link href={NATAL_PATH + "/primer"}>Читать пример целиком →</Link>
-      </div>
+      <div className={styles.preview}>{children}</div>
     </section>
   );
 }

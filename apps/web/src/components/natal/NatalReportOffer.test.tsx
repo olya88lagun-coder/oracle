@@ -33,7 +33,9 @@ describe("NatalReportOffer", () => {
   test("a guest is led to the login and back to the calculator", () => {
     const markup = render({ kind: "guest" });
     expect(text(markup)).toContain("Войти и купить разбор — 490 ₽");
-    expect(markup).toContain('href="/login?next=%2Fnatalnaya-karta"');
+    expect(markup).toContain('target="_blank"');
+    expect(markup).toContain('rel="noopener"');
+    expect(markup).toContain('href="/login?next=%2Fnatalnaya-karta&amp;book=natal"');
     expect(markup).not.toContain("<form");
   });
 

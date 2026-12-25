@@ -27,7 +27,42 @@
   text-transform: uppercase;
   color: var(--accent-hover);
 }
-.copy button { margin-top: 6px; }
+.copy a:global(.button) { color: var(--accent-ink); text-decoration: none; }
+.copy .price { color: var(--ink); }
+.price strong { font-size: 22px; white-space: nowrap; }
+.invite, .hint { grid-column: 1 / -1; grid-row: 2; }
+.cover { display: none; }
+@media (min-width: 761px) {
+  .invite { grid-template-columns: minmax(0, 1fr) 32%; align-items: center; column-gap: 24px; }
+  .invite .cover {
+    grid-area: 1 / 2 / 5 / 3;
+    display: grid;
+    justify-self: center;
+    align-content: end;
+    gap: 6px;
+    width: min(100%, 188px);
+    aspect-ratio: 3 / 4;
+    padding: 16px 10px;
+    text-align: center;
+    background: var(--bg) url("/natal/solntse-v-rybah.webp") center 13% / 62% auto no-repeat;
+    border: 1px solid var(--accent-line);
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: 4px 3px var(--surface-3), 5px 4px var(--accent-line);
+    font: 400 20px/1.1 var(--font-display);
+  }
+  .cover small { font: 500 14px/1.4 var(--font-body); color: var(--accent); }
+}
+.invite a.floating {
+  position: fixed;
+  z-index: 10;
+  inset: auto 16px calc(12px + env(safe-area-inset-bottom));
+  width: auto;
+  text-align: center;
+  box-shadow: 0 3px 20px var(--bg);
+}
+@media (min-width: 761px), (max-height: 420px) {
+  .invite a.floating { display: none; }
+}
 .copy .note, .hint { font-size: 14px; }
 .preview { min-width: 0; text-align: center; }
 .preview :global(.book) { margin: 0 auto; gap: 12px; }
@@ -45,7 +80,6 @@
 .preview :global(.book__chapter) { line-height: 1.6; overflow-wrap: anywhere; }
 .preview :global(.book__controls) { gap: 6px; }
 .preview :global(.book__controls) button { min-height: 44px; padding: 10px 14px; }
-.preview > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-hover); }
 .invite { padding: clamp(16px, 2.2vw, 28px); gap: 10px; margin-top: 20px; }
 .invite .question { font-size: clamp(24px, 2.2vw, 31px); line-height: 1.22; }
 .invite a:global(.button) { margin-top: 6px; color: var(--accent-ink); text-decoration: none; }
@@ -82,7 +116,9 @@ section.offer { scroll-margin-top: 28px; margin-top: 40px; }
   }
 }
 @media (max-width: 540px) {
-  .copy button, .invite a { width: 100%; text-align: center; padding-inline: 10px; }
+  .copy a, .invite a { width: 100%; text-align: center; padding-inline: 10px; }
   .preview :global(.book__controls) button { font-size: 14px; padding-inline: 10px; }
   .preview :global(.book__controls) span { line-height: 1.3; }
 }
+
+.offer :global(.lead) p.notice { font-size: 14px; margin-top: 12px; color: var(--ink-soft); }

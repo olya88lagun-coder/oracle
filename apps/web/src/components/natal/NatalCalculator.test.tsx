@@ -35,6 +35,10 @@ describe("natal book before calculation", () => {
     expect(html).toContain("Страница 1 из 10");
     expect(html).toContain('href="/natalnaya-karta/primer"');
     expect(html).toContain("Рассчитать карту бесплатно");
+    const book = html.slice(html.indexOf("Персональная книга"));
+    expect(book).toContain("Посмотреть пример книги");
+    expect(book).toContain("Разовая покупка без подписки");
+    expect(book).not.toContain("Рассчитать карту бесплатно");
     expect(html).not.toContain("Войти и купить");
     expect(html).not.toContain("E-mail для чека");
   });
