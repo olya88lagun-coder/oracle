@@ -13,18 +13,19 @@ import { Scene } from "@/components/Scene";
 import { DISCLAIMER, formatRubles } from "@/lib/legal";
 import { LILA_MODE_ROWS } from "@/lib/lila-modes";
 import { lilaCellPath, LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
-import { jsonLdScript, lilaGameJsonLd, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
+import { jsonLdScript, lilaGameJsonLd, publicMetadata } from "@/lib/seo";
 import { availableCellImages } from "@/server/lila-images";
 import { salesEnabled } from "@/server/payments-deps";
 import { DEMO_INTENTION } from "@/server/product-demos";
+import { LILA_HOME_DESCRIPTION, LILA_HOME_TITLE } from "./lila-seo";
 import "./lila-home.css";
 
 export const metadata: Metadata = publicMetadata({
-  title: "Игра Лила онлайн — играть бесплатно, поле из 72 клеток",
-  description: "Играйте в Лилу онлайн бесплатно, одному и без регистрации: выберите намерение, бросайте кубик и проходите 72 клетки с вопросами для размышления.",
+  title: LILA_HOME_TITLE,
+  description: LILA_HOME_DESCRIPTION,
   path: LILA_PATH,
   absoluteTitle: true,
-  image: SITE_PREVIEW_IMAGE,
+  image: { url: "/practices/lila.webp", alt: "Игровое поле Лилы с фишкой", width: 1200, height: 675 },
 });
 
 // Продажа зависит от настроек работающего сервера, а не окружения сборки.
@@ -44,7 +45,7 @@ export default function LilaPage() {
         <div className="scene__intro stack">
           <p className="eyebrow eyebrow--line">Практика</p>
           <h1 className="display"><span className="lila-home-title-line">Игра Лила онлайн</span>{" "}<span className="lila-home-title-line">— путь по <span className="lila-home-keep">72 клеткам</span></span></h1>
-          <p className="lead">Выберите личный вопрос, бросайте кубик и исследуйте 72 клетки с темами и вопросами для размышления. Играйте в своём темпе — это самопознание, а не предсказание.</p>
+          <p className="lead">Трансформационная игра Лила — практика самопознания. Выберите личный вопрос, бросайте кубик и исследуйте 72 клетки в своём темпе. Это размышление, а не предсказание.</p>
           <p className="row">
             <Link className="button" href={LILA_GAME_PATH}>Играть бесплатно <Icon name="arrow-right" /></Link>
             <a className="button button--ghost" href="#try">Попробовать бросок</a>
@@ -86,7 +87,7 @@ export default function LilaPage() {
       </section>
 
       <section className="lila-home-section stack" id="how" aria-labelledby="how-title">
-        <h2 id="how-title">Как играть</h2>
+        <h2 id="how-title">Как играть в Лилу онлайн</h2>
         <ol className="lila-home-steps">
           <li><Icon name="message-circle" size={24} /><h3>Выберите намерение</h3><p>Один личный вопрос, к которому вы готовы возвращаться.</p></li>
           <li><Icon name="dice-6" size={24} /><h3>Бросайте кубик</h3><p>Чтобы начать, нужна шестёрка. Затем фишка движется по полю.</p></li>
@@ -100,7 +101,7 @@ export default function LilaPage() {
       </section>
 
       <section className="lila-home-section stack" aria-labelledby="field">
-        <h2 id="field">Поле Лилы</h2>
+        <h2 id="field">Поле игры Лила</h2>
         <div className="lila-home-field">
           <div className="lila-home-board"><Board current={1} variant="full" /><Board current={1} variant="compact" /></div>
           <div className="lila-home-field-copy stack">
@@ -186,7 +187,7 @@ export default function LilaPage() {
 
       <section className="card stack lila-home-section lila-home-catalog" aria-labelledby="cells">
         <h2 id="cells">72 клетки</h2>
-        <p>Хотите разобраться в устройстве поля и значениях клеток? Откройте <Link className="text-link" href="/blog/kletki-lily-znachenie">справочник всех 72 клеток Лилы</Link>: как читать их темы, вопросы, змей и стрел.</p>
+        <p>Узнайте значения всех 72 клеток Лилы. Найдите клетку по номеру или названию: на каждой странице — значение, вопросы для размышления, пример из жизни и положение на поле. Разобраться в общей карте поможет <Link className="text-link" href="/blog/kletki-lily-znachenie">справочник всех 72 клеток Лилы</Link>.</p>
         <LilaCellSearch
           cells={LILA_CELLS.map((cell) => ({
             number: cell.number,

@@ -1,4 +1,7 @@
 import { ARCANA } from "@oracle/content";
+import { LILA_CELLS } from "@oracle/content/lila";
+import { lilaCellPath, LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
+import { LILA_EDITORIAL_UPDATED } from "./lila/lila-seo";
 import { acceptedHousePages, acceptedNatalPages } from "@/lib/natal-pages";
 import { natalPagePath } from "@/lib/natal-paths";
 import { NATAL_MEANING_EDITORIAL_UPDATED, natalEditorialSummary } from "./natalnaya-karta/meaning-seo";
@@ -44,7 +47,9 @@ describe("sitemap.xml", () => {
     const edited = [...acceptedNatalPages(), ...acceptedHousePages()].filter(natalEditorialSummary);
     expect(edited).toHaveLength(156);
     for (const page of edited) expect(entry(natalPagePath(page))?.lastModified, page.slug).toEqual(new Date(NATAL_MEANING_EDITORIAL_UPDATED));
-    expect(entry("/lila")?.lastModified).toBeUndefined();
+    expect(entry(LILA_PATH)?.lastModified).toEqual(new Date(LILA_EDITORIAL_UPDATED));
+    for (const cell of LILA_CELLS) expect(entry(lilaCellPath(cell))?.lastModified, cell.slug).toEqual(new Date(LILA_EDITORIAL_UPDATED));
+    expect(entry(LILA_GAME_PATH)).toBeUndefined();
     expect(entry("/")?.lastModified).toBeUndefined();
   });
 

@@ -1,11 +1,12 @@
 import { ARCANA } from "@oracle/content";
+import { LILA_CELLS } from "@oracle/content/lila";
 import type { MetadataRoute } from "next";
 import { arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { BLOG_PATH, BLOG_POSTS, blogPath } from "@/lib/blog";
 import { COMPAT_PATH, compatArcanumPath } from "@/lib/compat";
 import { DOCUMENT_PATHS, NOINDEX_DOCUMENT_PATHS } from "@/lib/legal";
 import { THREAD_PATH } from "@/lib/life-thread";
-import { LILA_PATH } from "@/lib/lila-paths";
+import { lilaCellPath, LILA_PATH } from "@/lib/lila-paths";
 import { LUNAR_CALENDAR_PATH, parseDaySlug } from "@/lib/lunar-calendar-paths";
 import { MOON_PATH } from "@/lib/moon-paths";
 import { GLOSSARY_PATH } from "@/lib/natal-glossary";
@@ -16,6 +17,7 @@ import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
 import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { TARO_DAY_PATH, TARO_PATH, taroCardPathsForSitemap } from "@/lib/taro-paths";
+import { LILA_EDITORIAL_UPDATED } from "./lila/lila-seo";
 import { ARCANA_EDITORIAL_UPDATED } from "./matrica-sudby/arcana-seo";
 import { NATAL_MEANING_EDITORIAL_UPDATED, natalEditorialSummary } from "./natalnaya-karta/meaning-seo";
 import { COMPAT_ARCANA_EDITORIAL_UPDATED } from "./sovmestimost/compat-arcana-seo";
@@ -49,6 +51,9 @@ for (const arcanum of ARCANA) {
   PUBLISHED.set(arcanumPath(arcanum), new Date(ARCANA_EDITORIAL_UPDATED));
   PUBLISHED.set(compatArcanumPath(arcanum), new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
 }
+
+PUBLISHED.set(LILA_PATH, new Date(LILA_EDITORIAL_UPDATED));
+for (const cell of LILA_CELLS) PUBLISHED.set(lilaCellPath(cell), new Date(LILA_EDITORIAL_UPDATED));
 
 PUBLISHED.set(NATAL_PATH, new Date("2026-12-25"));
 for (const page of [...acceptedNatalPages(), ...acceptedHousePages()]) {
