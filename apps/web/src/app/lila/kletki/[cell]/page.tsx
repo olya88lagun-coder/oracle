@@ -9,11 +9,13 @@ import { DetailToc } from "@/components/detail/DetailToc";
 import { ImageZoom } from "@/components/detail/ImageZoom";
 import { Board } from "@/components/lila/Board";
 import { CellArt } from "@/components/lila/CellArt";
-import { lilaCellDescription, lilaCellFromParam, lilaCellImage, lilaCellJsonLd, lilaCellPath, lilaImageFile, lilaParam, LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
-import { publicMetadata } from "@/lib/seo";
+import { lilaCellFromParam, lilaCellImage, lilaCellPath, lilaImageFile, lilaParam, LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
+import { breadcrumbJsonLd, jsonLdScript, publicMetadata } from "@/lib/seo";
+import { LILA_CELL_SUMMARIES, lilaEditorialDescription, lilaEditorialJsonLd, lilaEditorialTitle } from "../../lila-seo";
 import { SITE_URL } from "@/lib/site";
 import { LILA_EXAMPLES } from "@/lib/lila-examples";
 import { availableCellImages } from "@/server/lila-images";
+import "./cell-seo.css";
 
 type Params = { params: Promise<{ cell: string }> };
 
@@ -27,8 +29,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const cell = lilaCellFromParam((await params).cell);
   if (!cell) return {};
   return publicMetadata({
-    title: `Клетка ${cell.number} «${cell.name}» в игре Лила — значение`,
-    description: lilaCellDescription(cell),
+    title: lilaEditorialTitle(cell),
+    absoluteTitle: true,
+    description: lilaEditorialDescription(cell),
     path: lilaCellPath(cell),
     image: { url: lilaCellImage(cell, "page"), alt: `Клетка ${cell.number} «${cell.name}» в игре Лила` },
   });
@@ -49,13 +52,14 @@ export default async function LilaCellPage({ params }: Params) {
   const previous = neighbour(cell.number - 1);
   const next = neighbour(cell.number + 1);
   const available = availableCellImages();
-  const jsonLd = JSON.stringify(lilaCellJsonLd(cell, SITE_URL)).replace(/</g, "\\u003c");
+  const jsonLd = jsonLdScript(lilaEditorialJsonLd(cell, SITE_URL));
+  const breadcrumbs = jsonLdScript(breadcrumbJsonLd([{ name: "Лила", path: LILA_PATH }, { name: `Клетка ${cell.number} — ${cell.name}`, path: lilaCellPath(cell) }]));
   const hasTransition = targetCell !== undefined && Boolean(cell.transition);
   const practice = LILA_EXAMPLES[cell.number]!;
   const related = lilaCellByNumber(practice.related);
   const incoming = [...Object.entries(LILA_SNAKES), ...Object.entries(LILA_ARROWS)].filter(([, to]) => to === cell.number).map(([from]) => lilaCellByNumber(Number(from)));
   const toc = [
-    { id: "o-chem-eto", title: "О чём это" },
+    { id: "o-chem-eto", title: "Значение клетки" },
     { id: "voprosy", title: "Вопросы для размышления" },
     { id: "primer", title: "Пример из повседневности" },
     ...(hasTransition ? [{ id: "perehod", title: kind }] : []),
@@ -65,11 +69,12 @@ export default async function LilaCellPage({ params }: Params) {
   return (
     <main className="detail-page lila-cell-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs }} />
       <nav aria-label="Навигация" className="detail-crumbs">
         <Link className="touch-link" href={LILA_PATH}>
           Лила
         </Link>{" "}
-        › Клетка {cell.number}
+        › Клетка {cell.number} · {cell.name}
       </nav>
 
       <div className="detail-grid">
@@ -89,7 +94,9 @@ export default async function LilaCellPage({ params }: Params) {
 
         <div className="detail-main">
           <header className="detail-head">
+            <p className="lila-cell-heading-prefix">Клетка {cell.number} в игре Лила</p>
             <h1 className={`display detail-title${cell.name.length > 14 ? " detail-title--long" : ""}`}>{cell.name}</h1>
+            <p className="lila-cell-summary">{LILA_CELL_SUMMARIES[cell.number]}</p>
             {target !== undefined && (
               <p className="detail-note">
                 <span aria-hidden="true">{snakeTo !== undefined ? "↘" : "↗"}</span> {kind}: {cell.number} → {target}
@@ -107,13 +114,13 @@ export default async function LilaCellPage({ params }: Params) {
               Впервые на поле? <Link className="touch-link" href={`${LILA_PATH}#how`}>Правила игры Лила онлайн</Link>: как начать с шестёрки и пройти путь по 72 клеткам.
             </p>
             <p className="detail-note">
-              Ищете другую клетку? Откройте <Link className="touch-link" href="/blog/kletki-lily-znachenie">справочник значений всех 72 клеток</Link>.
+              Ищете другую клетку? <Link className="touch-link" href={`${LILA_PATH}#cells`}>Все 72 клетки Лилы</Link> · <Link className="touch-link" href="/blog/kletki-lily-znachenie">Как читать значения клеток</Link>.
             </p>
           </header>
 
           <div className="detail-sections">
             <section id="o-chem-eto" className="detail-section" aria-labelledby="o-chem-eto-title">
-              <h2 id="o-chem-eto-title">О чём это</h2>
+              <h2 id="o-chem-eto-title">Значение клетки {cell.number} в Лиле</h2>
               <p>{cell.about}</p>
             </section>
 
@@ -156,7 +163,7 @@ export default async function LilaCellPage({ params }: Params) {
 
             <section id="kletka-na-pole" className="detail-section" aria-labelledby="board-title">
               <h2 id="board-title">Клетка на поле</h2>
-              <p>Клетка {cell.number} находится в {Math.floor((cell.number - 1) / 9) + 1}-м ряду из восьми. Номер обозначает место на поле, а не уровень человека. Цель этой версии игры — клетка {GOAL_CELL}, попасть на неё нужно точным броском.</p>
+              <p>Клетка {cell.number} находится в {Math.floor((cell.number - 1) / 9) + 1}-м ряду из восьми. Номер обозначает место на поле, а не уровень человека. Цель этой версии игры — клетка {GOAL_CELL}: на неё можно попасть точным броском или по стреле с клетки 54.</p>
               {incoming.length > 0 && <p>Сюда ведёт переход с клетки {incoming.map((from, index) => <span key={from.number}>{index > 0 && ", "}<Link href={lilaCellPath(from)}>{from.number} · {from.name}</Link></span>)}. Переход задан правилами поля и не оценивает события вашей жизни.</p>}
               <div className="detail-board">
                 <Board current={cell.number} variant="locator" />

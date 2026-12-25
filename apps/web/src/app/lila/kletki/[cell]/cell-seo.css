@@ -1,0 +1,18 @@
+/* Стили только публичных страниц значений клеток. */
+.lila-cell-page .lila-cell-heading-prefix {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-bottom: -6px;
+}
+.lila-cell-page .lila-cell-summary {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 60ch;
+}
+.lila-cell-page .detail-title { overflow-wrap: break-word; }
