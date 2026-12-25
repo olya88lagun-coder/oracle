@@ -4,22 +4,41 @@ import { HOME_PRINCIPLES, HOME_PRINCIPLES_TITLE } from "@/lib/home-principles";
 
 // Платные предложения в строке под «Практиками» зависят от флагов продажи; здесь они выключены
 vi.mock("@/server/payments-deps", () => ({ salesEnabled: () => false }));
+// Автономный SSR-рендер в Vitest выполняется вне App Router. Навигация
+// обсерватории использует реальный useRouter в приложении; здесь она не запускается.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const { default: HomePage } = await import("./page");
 const markup = renderToStaticMarkup(<HomePage />);
 
 describe("home page", () => {
-  test("keeps its one h1 and the free matrix call to action once", () => {
+  test("keeps one h1 and both responsive matrix entry points in the observatory", () => {
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(markup.match(/>Рассчитать матрицу бесплатно<\/a>/g)).toHaveLength(1);
+    expect(markup.match(/>Рассчитать матрицу бесплатно<\/a>/g)).toHaveLength(2);
+    expect(markup).toMatch(/<a[^>]*href="\/matrica-sudby"[^>]*class="primary obs-short-start"[^>]*>Рассчитать матрицу бесплатно<\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/matrica-sudby"[^>]*class="primary obs-matrix-link"[^>]*>Рассчитать матрицу бесплатно<\/a>/);
   });
 
-  test("shows the brand name in the hero, not only in the site header", () => {
-    const hero = markup.slice(markup.indexOf('class="hero"'), markup.indexOf('id="home-intents"'));
-    expect(hero).toMatch(/class="hero__brand"/);
-    expect(hero).toContain("Твой ");
-    expect(hero).toContain("<em>оракул</em>");
-    expect(hero.indexOf('class="hero__brand"')).toBeLessThan(hero.indexOf("<h1"));
+  test("renders all six medallions, with matrix selected and its form available", () => {
+    const hero = markup.slice(markup.indexOf('class="oracle-observatory"'), markup.indexOf('class="home-seasonal"'));
+    for (const practice of ["matrix", "taro", "lila", "natal", "moon", "compat"]) {
+      expect(hero).toContain(`data-node="${practice}"`);
+    }
+    expect(hero.match(/data-node=/g)).toHaveLength(6);
+    expect(hero).toMatch(/data-node="matrix"[^>]*aria-pressed="true"/);
+    expect(hero).toContain('id="home-birth-date"');
+    expect(hero).toContain('id="observatory-workbench"');
+  });
+
+  test("shows the branded homepage navigation before the observatory", () => {
+    const nav = markup.slice(markup.indexOf('class="obs-home-header"'), markup.indexOf('class="oracle-observatory"'));
+    expect(nav).toContain('class="obs-brand"');
+    expect(nav).toContain("Твой ");
+    expect(nav).toContain("<em>Оракул</em>");
+    expect(markup.indexOf('class="obs-brand"')).toBeLessThan(markup.indexOf("<h1"));
   });
 
   test("shows what sets the site apart, after the practices and before the portrait", () => {
@@ -32,9 +51,10 @@ describe("home page", () => {
 
   test("has the Moon tile after the hero and before the practices, linking to the Moon today page once", () => {
     expect(markup).toMatch(/<h2 id="moon-portal-title">/);
-    expect(markup.indexOf('id="moon-portal"')).toBeGreaterThan(markup.indexOf('class="hero"'));
+    expect(markup.indexOf('id="moon-portal"')).toBeGreaterThan(markup.indexOf('class="oracle-observatory"'));
     expect(markup.indexOf('id="moon-portal"')).toBeLessThan(markup.indexOf('id="practices"'));
-    expect(markup.match(/href="\/luna-segodnya"/g)).toHaveLength(1);
+    const daily = markup.slice(markup.indexOf('id="home-daily-title"'), markup.indexOf('id="practices"'));
+    expect(daily.match(/href="\/luna-segodnya"/g)).toHaveLength(1);
   });
 
   test("numerology is one of the practice cards on the home page", () => {
@@ -43,13 +63,14 @@ describe("home page", () => {
     expect(practices).toContain("/practices/numerology.webp");
   });
 
-  test("links the seasonal free 2027 arcana once, above the catalog, without a second matrix call to action", () => {
+  test("links the seasonal free 2027 arcana once, above the catalog, without an extra matrix call to action", () => {
     expect(markup.match(/href="\/arkan-2027"/g)).toHaveLength(1);
     expect(markup).toContain(">Узнать аркан 2027</a>");
-    expect(markup.indexOf('href="/arkan-2027"')).toBeGreaterThan(markup.indexOf('class="hero"'));
+    expect(markup.indexOf('href="/arkan-2027"')).toBeGreaterThan(markup.indexOf('class="oracle-observatory"'));
     expect(markup.indexOf('href="/arkan-2027"')).toBeLessThan(markup.indexOf('id="practices"'));
     expect(markup.indexOf('href="/arkan-2027"')).toBeLessThan(markup.indexOf('id="home-principles"'));
-    expect(markup.match(/>Рассчитать матрицу бесплатно<\/a>/g)).toHaveLength(1);
+    const seasonal = markup.slice(markup.indexOf('class="home-seasonal"'), markup.indexOf('id="home-intents"'));
+    expect(seasonal).not.toContain(">Рассчитать матрицу бесплатно</a>");
   });
 
   test("groups the daily entry points without removing the direct routes", () => {
