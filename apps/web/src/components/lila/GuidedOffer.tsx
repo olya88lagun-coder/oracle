@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/Icon";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { useCheckoutGoals } from "../useCheckoutGoals";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { LILA_GAME_PATH } from "@/lib/lila-paths";
 import { loginHref } from "@/lib/next-path";
@@ -22,6 +23,7 @@ type Props = { intention: string; signedIn: boolean; free?: boolean };
 export function GuidedOffer({ intention, signedIn, free = false }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const checkout = useCheckoutGoals("lila", free);
   const emailRef = useRef<HTMLInputElement>(null);
   const ready = intention.trim().length >= INTENTION_MIN_CHARS;
   const titleRef = useOfferViewGoal("lila_offer_view", !free);
@@ -31,11 +33,13 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
     if (busy || !ready) return;
     const email = emailRef.current?.value.trim() ?? "";
     if (!free && !EMAIL_PATTERN.test(email)) {
+      checkout.invalidEmail();
       setError(EMAIL_ERROR);
       emailRef.current?.focus();
       return;
     }
     if (!free) reachGoal("lila_offer_click", paidParams("lila"));
+    checkout.submit();
     setBusy(true);
     setError(null);
     try {
@@ -75,7 +79,7 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
           {!free && (
             <>
               <label htmlFor="lila-receipt-email">E-mail для чека <span aria-hidden="true">*</span></label>
-              <input ref={emailRef} id="lila-receipt-email" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" required aria-describedby="lila-receipt-hint" />
+              <input ref={emailRef} onInput={checkout.start} id="lila-receipt-email" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" required aria-describedby="lila-receipt-hint" />
               <p id="lila-receipt-hint" className="hint">На этот адрес придёт чек. Укажите почту, к которой у вас есть доступ.</p>
             </>
           )}
@@ -90,7 +94,7 @@ export function GuidedOffer({ intention, signedIn, free = false }: Props) {
         </form>
       ) : (
         <>
-          <Link className="button button--lavender" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); rememberPaidLogin("lila"); }}>
+          <Link className="button button--lavender" href={loginHref(LILA_GAME_PATH)} onClick={() => { reachGoal("lila_login_click", paidParams("lila")); reachGoal("vk_login_start", paidParams("lila")); rememberPaidLogin("lila"); }}>
             Войти и начать — {PRICE}
             <Icon name="arrow-up-right" />
           </Link>

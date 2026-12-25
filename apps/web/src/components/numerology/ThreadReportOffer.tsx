@@ -4,6 +4,7 @@ import { THREAD_REPORT_PRICE_KOPECKS } from "@oracle/core";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { useCheckoutGoals } from "../useCheckoutGoals";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { THREAD_PATH, THREAD_PRIMER_PATH } from "@/lib/life-thread";
 import { REFUND_DAYS } from "@/lib/legal";
@@ -36,6 +37,7 @@ const PRICE = `${THREAD_REPORT_PRICE_KOPECKS / 100} ₽`;
 function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const checkout = useCheckoutGoals("thread", free);
   const emailRef = useRef<HTMLInputElement>(null);
 
   async function buy(event: FormEvent<HTMLFormElement>) {
@@ -43,11 +45,13 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
     if (busy) return;
     const email = emailRef.current?.value.trim() ?? "";
     if (!free && !EMAIL_PATTERN.test(email)) {
+      checkout.invalidEmail();
       setError(EMAIL_ERROR);
       emailRef.current?.focus();
       return;
     }
     if (!free) reachGoal("thread_offer_click", paidParams("thread"));
+    checkout.submit();
     setBusy(true);
     setError(null);
     try {
@@ -72,7 +76,7 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
       {!free && (
         <div className="field">
           <label htmlFor={inputId}>{THREAD_OFFER_EMAIL_LABEL}</label>
-          <input ref={emailRef} id={inputId} className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
+          <input ref={emailRef} onInput={checkout.start} id={inputId} className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
         </div>
       )}
       <button type="submit" className="button button--lavender" disabled={busy}>

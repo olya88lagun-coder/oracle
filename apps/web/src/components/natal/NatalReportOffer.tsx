@@ -7,6 +7,7 @@ import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { useCheckoutGoals } from "../useCheckoutGoals";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { sessionStore } from "@/lib/matrix-save";
 import { rememberBook } from "./bookReturn";
@@ -49,6 +50,7 @@ function birthBody(input: NatalInput, choice: ZoneChoice | null) {
 function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: ZoneChoice | null; free: boolean; inputId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const checkout = useCheckoutGoals("natal", free);
   const emailRef = useRef<HTMLInputElement>(null);
 
   async function buy(event: FormEvent<HTMLFormElement>) {
@@ -56,11 +58,13 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
     if (busy) return;
     const email = emailRef.current?.value.trim() ?? "";
     if (!free && !EMAIL_PATTERN.test(email)) {
+      checkout.invalidEmail();
       setError(EMAIL_ERROR);
       emailRef.current?.focus();
       return;
     }
     if (!free) reachGoal("natal_offer_click", paidParams("natal"));
+    checkout.submit();
     setBusy(true);
     setError(null);
     try {
@@ -89,7 +93,7 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
       {!free && (
         <div className="field">
           <label htmlFor={inputId}>{OFFER_EMAIL_LABEL}</label>
-          <input ref={emailRef} id={inputId} className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
+          <input ref={emailRef} onInput={checkout.start} id={inputId} className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
         </div>
       )}
       <button type="submit" className="button button--lavender" disabled={busy}>
@@ -149,6 +153,7 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
         <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH) + "&book=natal"} onClick={(event) => {
           if (!rememberBook(sessionStore(), { input, choice, topic })) {
             event.preventDefault();
+            if (!free) reachGoal("paid_date_error", paidParams("natal"));
             setStorageError(true);
             return;
           }
