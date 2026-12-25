@@ -1,5 +1,8 @@
 import { calculateLifeThread, THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES } from "@oracle/core";
 import type { StoredThreadChapter } from "@oracle/db";
+import { calendarMatches, readingBlocks, threadBook } from "@/lib/thread-book";
+import { formatIsoDate } from "@/lib/report-offer";
+import { MonthIndex, NightScene } from "./ThreadBook";
 import Link from "next/link";
 import "@/app/numerologiya/grafik-sudby/thread.css";
 import { ThreadChart } from "@/components/numerology/ThreadChart";
@@ -13,14 +16,21 @@ export function ThreadReportView({ chapters, birthDate, today, purchaseId }: { p
   const byId = new Map(chapters.map((chapter) => [chapter.id, chapter]));
   const ordered = THREAD_CHAPTER_IDS.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const thread = calculateLifeThread(birthDate, today ?? new Date());
+  const book = thread && threadBook(thread);
+  const now = byId.get("now");
+  const calendar = book && now && calendarMatches(book, now.blocks) ? book : null;
   return (
     <article className="report thread-report stack">
       <header className="stack">
-        <h1 className="display">{THREAD_REPORT_TITLE}</h1>
+        <div className="thread-front">
+          <NightScene id="now" />
+          {book && <p className="eyebrow">Моя нить · {formatIsoDate(birthDate)}</p>}
+          <h1 className="display">{THREAD_REPORT_TITLE}</h1>
+          {book && <p>Личный год {book.year.value} · {book.theme}<br /><small>{formatIsoDate(book.year.start)} — {formatIsoDate(book.year.end)}</small></p>}
+        </div>
         <p>
           {purchaseId ? <ReportPdfLink purchaseId={purchaseId} /> : <a className="button button--ghost report-pdf" href="/examples/thread.pdf" download>Скачать пример PDF</a>}
         </p>
-        {thread && <ThreadChart thread={thread} initialMode="all" />}
         {ordered.length > 0 && (
           <nav className="card report-contents thread-report__contents" aria-labelledby="thread-report-contents">
             <h2 id="thread-report-contents">Оглавление</h2>
@@ -38,22 +48,28 @@ export function ThreadReportView({ chapters, birthDate, today, purchaseId }: { p
             </ol>
           </nav>
         )}
+        {thread && <ThreadChart thread={thread} initialMode="all" />}
       </header>
 
       {ordered.map((chapter, index) => (
         <section key={chapter.id} id={`thread-chapter-${chapter.id}`} className="report-chapter thread-report__chapter stack" aria-labelledby={`thread-chapter-${chapter.id}-title`}>
+          <NightScene id={chapter.id} />
           <p className="eyebrow">Глава {index + 1}</p>
           <h2 id={`thread-chapter-${chapter.id}-title`}>{THREAD_CHAPTER_TITLES[chapter.id]}</h2>
-          {chapter.blocks.map((block, position) => (
-            <div key={position} className="thread-report__block stack">
+          {book?.notes[chapter.id] && <p className="thread-note">{book.notes[chapter.id]}</p>}
+          {chapter.id === "now" && calendar && <MonthIndex book={calendar} />}
+          {readingBlocks(chapter.id, chapter.blocks, book).map((block, position) => (
+            <div key={position} id={chapter.id === "now" && calendar && position >= 2 ? `thread-month-${position - 1}` : undefined} className="thread-report__block stack">
               {block.heading && <h3>{block.heading}</h3>}
               {block.paragraphs.map((paragraph, i) => (
                 <p key={i} className="report-text">
                   {paragraph}
                 </p>
               ))}
+              {chapter.id === "now" && calendar && position >= 2 && <a className="thread-up" href="#thread-calendar">К календарю ↑</a>}
             </div>
           ))}
+          <a className="thread-up" href="#thread-report-contents">К оглавлению ↑</a>
         </section>
       ))}
 

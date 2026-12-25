@@ -1,4 +1,6 @@
-import { THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES } from "@oracle/core";
+import { buildThreadReport } from "@oracle/content/thread-report";
+import { numerologyText } from "@oracle/content/numerology";
+import { calculateLifeThread, THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES } from "@oracle/core";
 import type { StoredThreadChapter } from "@oracle/db";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
@@ -58,5 +60,32 @@ describe("ThreadReportView", () => {
     // личный год 15.07.1990: 2026 → 5, 2027 → 6; разбор куплен в 2026, смотреть его можно позже
     expect(label(new Date("2026-11-18T12:00:00Z"))).toBe("5");
     expect(label(new Date("2027-11-18T12:00:00Z"))).toBe("6");
+  });
+});
+
+describe("personal calendar", () => {
+  const today = new Date("2026-11-18T12:00:00Z");
+  const render = (birthDate: string, date = today) => {
+    const report = buildThreadReport(calculateLifeThread(birthDate, today)!, numerologyText);
+    return renderToStaticMarkup(<ThreadReportView chapters={report} birthDate={birthDate} today={date} />);
+  };
+
+  test("links the twelve dates to their texts and back", () => {
+    const html = render("1990-07-15");
+    expect(html).toContain("15.07 — 14.08");
+    expect(html).toContain("Личный год 5 · перемены");
+    expect(count(html, /href="#thread-calendar"/g)).toBe(12);
+    for (let i = 1; i <= 12; i++) {
+      expect(html).toContain(`href="#thread-month-${i}"`);
+      expect(html).toContain(`id="thread-month-${i}"`);
+    }
+  });
+
+  test("uses the calculated start for leap birthdays", () => {
+    expect(render("1992-02-29")).toContain("01.03 — 31.03");
+  });
+
+  test("does not attach a different year's calendar to stored chapters", () => {
+    expect(render("1990-07-15", new Date("2027-11-18T12:00:00Z"))).not.toContain('id="thread-calendar"');
   });
 });
