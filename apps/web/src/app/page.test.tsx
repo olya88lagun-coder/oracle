@@ -43,12 +43,21 @@ describe("home page", () => {
     expect(practices).toContain("/practices/numerology.webp");
   });
 
-  test("links the free 2027 arcana once, between the practices and the principles, without a second matrix call to action", () => {
+  test("links the seasonal free 2027 arcana once, above the catalog, without a second matrix call to action", () => {
     expect(markup.match(/href="\/arkan-2027"/g)).toHaveLength(1);
     expect(markup).toContain(">Узнать аркан 2027</a>");
-    expect(markup.indexOf('href="/arkan-2027"')).toBeGreaterThan(markup.indexOf('id="practices"'));
+    expect(markup.indexOf('href="/arkan-2027"')).toBeGreaterThan(markup.indexOf('class="hero"'));
+    expect(markup.indexOf('href="/arkan-2027"')).toBeLessThan(markup.indexOf('id="practices"'));
     expect(markup.indexOf('href="/arkan-2027"')).toBeLessThan(markup.indexOf('id="home-principles"'));
     expect(markup.match(/>Рассчитать матрицу бесплатно<\/a>/g)).toHaveLength(1);
+  });
+
+  test("groups the daily entry points without removing the direct routes", () => {
+    expect(markup.indexOf('id="home-daily-title"')).toBeLessThan(markup.indexOf('id="moon-portal"'));
+    expect(markup).toContain('href="/taro/karta-dnya"');
+    expect(markup).toContain(">Вытянуть карту дня</a>");
+    expect(markup).toContain('href="/taro/rasklady/vybor"');
+    expect(markup.indexOf('id="home-daily-title"')).toBeLessThan(markup.indexOf('id="practices"'));
   });
 
   test("states the AI mark of the guide in the same words as the game", () => {
