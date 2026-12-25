@@ -47,6 +47,9 @@ describe("thread report PDF", () => {
     const chapters = buildThreadReport(thread, numerologyText);
     const pdf = await buildThreadReportPdf({ chapters, birthDate: DEMO_THREAD_BIRTH, today: DEMO_TODAY, assetsDir });
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
-    expect(images(pdf)).toBe(1);
+    // One cover plus a separate illustration for each chapter.
+    expect(chapters).toHaveLength(6);
+    expect(images(pdf)).toBe(1 + chapters.length);
+    expect(pdf.toString("latin1").match(/\/Subtype \/Link/g)).toHaveLength(chapters.length + 12);
   });
 });
