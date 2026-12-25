@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { natalCoverPath } from "@/lib/natal-covers";
 import Link from "next/link";
 import { formatDegrees, SIGN_NAMES } from "@/lib/natal-copy";
 import { keyTextFor } from "@/lib/natal-texts";
@@ -10,27 +12,30 @@ export function NatalReadingExample() {
   const sun = chart.points.find((point) => point.id === "sun")!;
   const moon = chart.points.find((point) => point.id === "moon")!;
   const rows = [
-    { name: "Солнце", point: sun, meaning: keyTextFor("sun", sun.sign), text: "С чего начать чтение: в символической трактовке Солнце связывают с самовыражением и тем, чему вы готовы уделять силы." },
-    { name: "Луна", point: moon, meaning: keyTextFor("moon", moon.sign), text: "Следующий вопрос — о привычных реакциях и ощущении безопасности. Сравните эту тему с Солнцем, не сводя всю карту к одному знаку." },
-    { name: "Асцендент", point: chart.ascendant!, meaning: keyTextFor("ascendant", chart.ascendant!.sign), text: "Эту точку связывают со способом входить в новую ситуацию. Она зависит от времени и места рождения: одной даты для расчёта недостаточно." },
+    { name: "Солнце", point: sun, meaning: keyTextFor("sun", sun.sign), text: "Что помогает вам выразить себя? Вспомните занятие, на которое вам всегда хочется найти время." },
+    { name: "Луна", point: moon, meaning: keyTextFor("moon", moon.sign), text: "Что помогает вам успокоиться после трудного дня? Луну связывают с привычными реакциями и чувством безопасности." },
+    { name: "Асцендент", point: chart.ascendant!, meaning: keyTextFor("ascendant", chart.ascendant!.sign), text: "Как вы ведёте себя в новой компании? Асцендент связывают с первым впечатлением." },
   ];
 
   return (
     <section className="natal-guide natal-reading-example" aria-labelledby="natal-reading-title">
       <h2 id="natal-reading-title">Как читать натальную карту: пример с расшифровкой</h2>
       <p>
-        Начните с нескольких положений, а не со всех линий колеса сразу. Ниже — учебный пример: {birth.city}, 7 марта 1990 года, {birth.time} по местному времени.
-        Это условные данные, а не результат вашей формы. Расчёт тот же, что у калькулятора выше.
+        Учебный пример: {birth.city}, 7 марта 1990 года, {birth.time} по местному времени.
+        Это условные данные, а не результат вашей формы.
       </p>
       <ol className="natal-reading-example__points">
-        {rows.map((row) => (
+        {rows.map((row) => {
+          const art = natalCoverPath(row.meaning?.href.split("/").pop() ?? "");
+          return (
           <li key={row.name}>
+            {art && <Image src={art} alt="" className="sky-example" width={112} height={112} unoptimized />}
             <h3>{row.name}</h3>
             <p className="natal-reading-example__position">{SIGN_NAMES[row.point.sign]} · {formatDegrees(row.point.degree)}</p>
             <p>{row.text}</p>
             {row.meaning && <Link className="touch-link" href={row.meaning.href} prefetch={false}>Значение положения</Link>}
           </li>
-        ))}
+        ); })}
       </ol>
       <p>
         Затем посмотрите дом: он обозначает тему жизни, к которой относится положение. Например, 7-й дом связывают с партнёрством и договорённостями,

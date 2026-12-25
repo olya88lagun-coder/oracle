@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { natalCoverPath } from "@/lib/natal-covers";
 import Link from "next/link";
 import { CATALOG_LEAD, CATALOG_TITLE, HOUSES_LEAD, HOUSES_NOTE, HOUSES_TITLE, natalCatalog, natalHouseCatalog, PRIMER_LEAD, PRIMER_LINK } from "@/lib/natal-catalog";
 
@@ -43,9 +45,11 @@ export function NatalCatalog() {
         .
       </p>
       <div className="natal-catalog__groups">
-        {natalCatalog().map((group) => (
+        {natalCatalog().map((group, index) => {
+          const art = natalCoverPath(group.links[index % group.links.length]?.href.split("/").pop() ?? "");
+          return (
           <details key={group.body} className="natal-catalog__group">
-            <summary>{group.title}</summary>
+            <summary>{art && <Image src={art} width={96} height={96} alt="" unoptimized />}{group.title}</summary>
             <ul>
               {group.links.map((link) => (
                 <li key={link.href}>
@@ -56,7 +60,7 @@ export function NatalCatalog() {
               ))}
             </ul>
           </details>
-        ))}
+        ); })}
       </div>
     </nav>
   );
