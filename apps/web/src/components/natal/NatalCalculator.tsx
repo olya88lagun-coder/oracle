@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { reachGoal } from "@/lib/analytics";
+import { takeHomeHandoff } from "@/components/observatory-handoff";
 import { paidParams } from "@/lib/paid-funnel";
 import { sessionStore, type SaveStatus } from "@/lib/matrix-save";
 import { ERROR_CITY_REQUIRED, NOTICE_AMBIGUOUS } from "@/lib/natal-copy";
@@ -177,6 +178,15 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   useEffect(() => {
     if (initRan.current) return;
     initRan.current = true;
+    const fromHome = takeHomeHandoff("natal");
+    if (fromHome && typeof fromHome.date === "string" && typeof fromHome.time === "string" && typeof fromHome.unknownTime === "boolean" && fromHome.city && typeof fromHome.city.name === "string") {
+      const checked = validateNatalInput(fromHome, new Date());
+      if (checked.ok) {
+        setValues(valuesFromInput(checked.value));
+        void calculate(checked.value, null);
+        return;
+      }
+    }
     const storage = sessionStore();
     const pending = takeNatalSaveIntent(storage);
     const book = takeBook(storage);
@@ -287,3 +297,4 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     </>
   );
 }
+

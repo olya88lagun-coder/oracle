@@ -4,6 +4,12 @@ import { THREAD_PATH } from "@/lib/life-thread";
 
 // Платные предложения на главной зависят от флагов продажи; здесь они выключены
 vi.mock("@/server/payments-deps", () => ({ salesEnabled: () => false }));
+// Автономный SSR-рендер в Vitest выполняется вне App Router. Навигация
+// обсерватории использует реальный useRouter в приложении; здесь она не запускается.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe("home page: the life thread promo", () => {
   test("with batch 9 accepted it links the free thread once, between the practices and the principles", async () => {
@@ -14,7 +20,8 @@ describe("home page: the life thread promo", () => {
     expect(markup).toContain(">Показать мою нить</a>");
     expect(markup.indexOf(`href="${THREAD_PATH}"`)).toBeGreaterThan(markup.indexOf('id="practices"'));
     expect(markup.indexOf(`href="${THREAD_PATH}"`)).toBeLessThan(markup.indexOf('id="home-principles"'));
-    expect(markup.match(/>Рассчитать матрицу бесплатно<\/a>/g)).toHaveLength(1);
+    const promo = markup.slice(markup.indexOf('class="home-year home-thread"'), markup.indexOf('id="home-principles"'));
+    expect(promo).not.toContain(">Рассчитать матрицу бесплатно</a>");
     expect((markup.match(/<h1[\s>]/g) ?? []).length).toBe(1);
   });
 

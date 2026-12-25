@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { reachGoal } from "@/lib/analytics";
+import { takeHomeHandoff } from "@/components/observatory-handoff";
 import { pickDistinctIndexes, SUMMARY_FIELDS, spreadSummaryText, type SpreadNext, type SpreadPosition, type SpreadVariant, type SummaryValues } from "@/lib/taro-spreads";
 import { TaroBack } from "./TaroBack";
 import type { SpreadCardData } from "./spread-cards";
@@ -30,7 +31,11 @@ export function SpreadPlay({ name, positions, cards, next }: { name: string; pos
   const slotsRef = useRef<HTMLOListElement>(null);
 
   // Клик до гидратации ничего не делает, поэтому рубашки недоступны, пока страница не ожила
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    const pending = takeHomeHandoff("spread");
+    if (pending && typeof pending.question === "string") setQuestion(pending.question.slice(0, MAX_QUESTION));
+    setReady(true);
+  }, []);
 
   const openedCount = opened.filter(Boolean).length;
   const complete = openedCount === positions.length;
@@ -252,3 +257,4 @@ export function SpreadPlay({ name, positions, cards, next }: { name: string; pos
     </section>
   );
 }
+
