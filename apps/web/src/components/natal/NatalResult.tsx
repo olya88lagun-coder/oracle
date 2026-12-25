@@ -12,7 +12,7 @@ import { NatalShareButton } from "./NatalShareButton";
 import { NatalSpheres } from "./NatalSpheres";
 import { NatalTable } from "./NatalTable";
 import type { NatalBirth } from "./NatalWheel";
-import { NatalWheelExplorer } from "./NatalWheelExplorer";
+import { NatalWheelExplorer, WheelInvitation } from "./NatalWheelExplorer";
 
 type Props = {
   chart: NatalChart;
@@ -68,6 +68,7 @@ export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, sa
       )}
       <div className="natal-result__details" id={guided ? sectionId("wheel") : undefined}>
         <NatalWheelExplorer chart={chart} birth={birth} keyTexts={keyTexts} />
+        <WheelInvitation />
         <NatalTable chart={chart} registry={keyTexts} />
       </div>
       <NatalFocus chart={chart} reportShown={offer !== undefined && chart.timeKnown} />

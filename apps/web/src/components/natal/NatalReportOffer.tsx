@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
+import { sessionStore } from "@/lib/matrix-save";
+import { rememberBook } from "./bookReturn";
 import { loginHref } from "@/lib/next-path";
 import {
   OFFER_BUY,
@@ -35,7 +37,7 @@ import { useOfferViewGoal } from "../useOfferViewGoal";
 
 // Блок продажи «Разбор натальной карты» под результатом: оглавление девяти глав с положениями человека и кнопка по состоянию.
 // Данные рождения уходят на сервер только запросом покупки; портрет они не меняют
-type Props = { anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
+type Props = { initialTopic?: OfferTopicId | null; anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
 
 function birthBody(input: NatalInput, choice: ZoneChoice | null) {
   const { city } = input;
@@ -102,11 +104,12 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
   );
 }
 
-export function NatalReportOffer({ anchor, state, chart, input, choice, free = false }: Props) {
+export function NatalReportOffer({ initialTopic = null, anchor, state, chart, input, choice, free = false }: Props) {
   const id = useId();
   const headingRef = useOfferViewGoal("natal_offer_view", !free && state.kind !== "no_time");
   const outline = chart.timeKnown ? natalChapterOutline(chart) : [];
-  const [topic, setTopic] = useState<OfferTopicId | null>(null);
+  const [topic, setTopic] = useState<OfferTopicId | null>(initialTopic);
+  const [storageError, setStorageError] = useState(false);
   const summary = sunMoonAscSummary(chart);
   const pickedNumber = chapterNumberFor(topic, outline);
   return (
@@ -118,19 +121,31 @@ export function NatalReportOffer({ anchor, state, chart, input, choice, free = f
         <div className="lead">
           <p className={styles.label}>9 глав · PDF · Дневник на неделю</p>
           <p className={styles.pair}>{summary.sun} · {summary.moon}</p>
+          <p>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
           <p>Что придаёт вам уверенности в работе, а что помогает расслабиться рядом с близкими? Разберём, как эти потребности сочетаются в вашей карте. В конце вас ждёт упражнение на семь дней.</p>
+          {state.kind === "guest" && <p className={styles.notice}>При входе данные карты временно останутся в этой вкладке. Ваш портрет не изменится.</p>}
+          {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
         </div>
       )}
       {state.kind !== "no_time" && (
         <p>
-          <Link className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
-            {OFFER_EXAMPLE_LINK}
+          <Link target="_blank" rel="noopener" className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
+            {OFFER_EXAMPLE_LINK} ↗
           </Link>
         </p>
       )}
       {state.kind === "no_time" && <p className="natal-offer__note">{OFFER_NO_TIME}</p>}
       {state.kind === "guest" && (
-        <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH)} onClick={() => { reachGoal("natal_offer_click", paidParams("natal")); reachGoal("vk_login_start", paidParams("natal")); rememberPaidLogin("natal"); }}>
+        <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH) + "&book=natal"} onClick={(event) => {
+          if (!rememberBook(sessionStore(), { input, choice, topic })) {
+            event.preventDefault();
+            setStorageError(true);
+            return;
+          }
+          reachGoal("natal_offer_click", paidParams("natal"));
+          reachGoal("vk_login_start", paidParams("natal"));
+          rememberPaidLogin("natal");
+        }}>
           <span className="button__label">{OFFER_LOGIN_BUY} — <span className="nowrap">{PRICE}</span></span>
         </a>
       )}

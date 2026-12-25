@@ -62,8 +62,11 @@ type Props = { chart: NatalChart; birth: NatalBirth; keyTexts?: NatalKeyRegistry
 // Optional content supplied by the calculator. The wheel itself has no sales logic.
 export const BelowWheel = createContext<ReactNode>(null);
 
+export function WheelInvitation() {
+  return <>{useContext(BelowWheel)}</>;
+}
+
 export function NatalWheelExplorer({ chart, birth, keyTexts, initialSelection }: Props) {
-  const belowWheel = useContext(BelowWheel);
   const [state, dispatch] = useReducer(wheelReducer, initialSelection ? { pinned: initialSelection, hover: null } : initialWheelState);
   const selection = shownSelection(state);
   const card = selection ? describeSelection(chart, selection, keyTexts) : null;
@@ -93,7 +96,6 @@ export function NatalWheelExplorer({ chart, birth, keyTexts, initialSelection }:
           </button>
         ))}
       </div>
-      {belowWheel}
     </div>
   );
 }
