@@ -37,6 +37,7 @@ describe("sitemap.xml", () => {
     for (const post of BLOG_POSTS) expect(entry(blogPath(post))?.lastModified, post.slug).toEqual(new Date(post.updated ?? post.published));
     for (const arcanum of ARCANA) expect(entry(arcanumPath(arcanum))?.lastModified).toEqual(new Date(ARCANA_EDITORIAL_UPDATED));
     for (const arcanum of ARCANA) expect(entry(compatArcanumPath(arcanum))?.lastModified).toEqual(new Date(COMPAT_ARCANA_EDITORIAL_UPDATED));
+    expect(entry("/natalnaya-karta")?.lastModified).toEqual(new Date("2026-12-25"));
     expect(entry("/lila")?.lastModified).toBeUndefined();
     expect(entry("/")?.lastModified).toBeUndefined();
   });
