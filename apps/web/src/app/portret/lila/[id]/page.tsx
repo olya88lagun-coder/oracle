@@ -83,7 +83,7 @@ export default async function LilaHistoryPage({ params }: { params: Promise<{ id
             <summary>Маршрут и записи · {game.movesCount}</summary>
             <MoveHistory game={game} />
           </details>
-        ) : <MoveHistory game={game} />
+        ) : <MoveHistory game={game} />}
         <p className="disclaimer">{DISCLAIMER}</p>
       </div>
     </main>
