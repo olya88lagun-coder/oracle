@@ -1,0 +1,20 @@
+/* Заголовок и прямой ответ до иллюстрации на телефоне; на широком экране — рядом. */
+.arcanum-editorial.compat-arcana-editorial .detail-grid { row-gap: 22px; }
+.arcanum-editorial.compat-arcana-editorial .detail-head { order: 0; min-width: 0; }
+.arcanum-editorial.compat-arcana-editorial .detail-side { order: 1; }
+.arcanum-editorial.compat-arcana-editorial .detail-main { order: 2; }
+.arcanum-editorial.compat-arcana-editorial .compat-detail-essence { margin: 0 0 20px; line-height: 1.7; }
+.arcanum-editorial.compat-arcana-editorial .detail-toc a { min-height: 44px; }
+@media (min-width: 720px) {
+  .arcanum-editorial.compat-arcana-editorial .detail-grid { grid-template-rows: auto 1fr; }
+  .arcanum-editorial.compat-arcana-editorial .detail-head { grid-column: 2; grid-row: 1; }
+  .arcanum-editorial.compat-arcana-editorial .detail-side { grid-column: 1; grid-row: 1 / span 2; }
+  .arcanum-editorial.compat-arcana-editorial .detail-main { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 719px) {
+  .arcanum-editorial.compat-arcana-editorial .detail-title {
+    font-size: clamp(31px, 8.1vw, 44px);
+    max-width: none;
+  }
+  .arcanum-editorial.compat-arcana-editorial .arcanum-intro { gap: 14px; }
+}
