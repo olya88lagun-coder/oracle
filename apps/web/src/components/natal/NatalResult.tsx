@@ -21,12 +21,11 @@ type Props = {
   titleId?: string; // id заголовка h2: на него ссылается обёртка результата; без параметра берётся свой уникальный
   onRecalculate?: () => void;
   answer?: QuickVariant; // страница быстрого расчёта: ответ (асцендент или лунный знак) над картой
-  invitation?: ReactNode;
   offer?: ReactNode; // блок продажи «Разбор натальной карты»: ведёт NatalCalculator, под ключевыми блоками
   saveAction?: ReactNode; // «Сохранить в портрет» и его состояние: ведёт NatalCalculator, первым в ряду действий
 };
 
-export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, saveAction, invitation, offer, answer }: Props) {
+export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, saveAction, offer, answer }: Props) {
   const ownId = useId();
   const headingId = titleId ?? `${ownId}-title`;
   const summary = sunMoonAscSummary(chart);
@@ -58,10 +57,7 @@ export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, sa
       </div>
       {answer && <NatalAnswer chart={chart} variant={answer} registry={keyTexts} />}
       <div className="natal-result__details">
-        <div style={{ minWidth: 0 }}>
-          <NatalWheelExplorer chart={chart} birth={birth} keyTexts={keyTexts} />
-          {invitation}
-        </div>
+        <NatalWheelExplorer chart={chart} birth={birth} keyTexts={keyTexts} />
         <NatalTable chart={chart} registry={keyTexts} />
       </div>
       <NatalFocus chart={chart} reportShown={offer !== undefined && chart.timeKnown} />

@@ -21,6 +21,7 @@ import {
 import { EMPTY_FORM_VALUES, NO_FORM_ERRORS, NatalForm, type NatalFormErrors, type NatalFormValues } from "./NatalForm";
 import { NatalOutcome, type Outcome } from "./NatalOutcome";
 import { natalOfferState } from "@/lib/natal-report-offer";
+import { BelowWheel } from "./NatalWheelExplorer";
 import { NatalInvitation, NatalShowcase } from "./NatalSales";
 import { NatalReportOffer } from "./NatalReportOffer";
 import { SaveToPortrait } from "./SaveToPortrait";
@@ -236,27 +237,28 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
         </NatalShowcase>
       )}
       {outcome && (
-        <NatalOutcome
-          outcome={outcome}
-          titleId={titleId}
-          outcomeRef={outcomeRef}
-          choiceRef={choiceRef}
-          onChoose={(choice) => void calculate(outcome.input, choice)}
-          onRecalculate={recalculate}
-          offer={offerBlock(outcome)}
-          invitation={offerEnabled && outcome.chart ? (
-            <NatalInvitation chart={outcome.chart} free={ownerFree} anchor={offerId} />
-          ) : undefined}
-          answer={answer}
-          saveAction={
-            <SaveToPortrait
-              state={natalSaveState({ signedIn, saved, input: outcome.input, status: saveStatus })}
-              input={outcome.input}
-              replacesOther={replacesOtherBirth(saved, outcome.input)}
-              onSave={() => void save(outcome.input)}
-            />
-          }
-        />
+        <BelowWheel.Provider value={offerEnabled && outcome.chart ? (
+          <NatalInvitation chart={outcome.chart} free={ownerFree} anchor={offerId} />
+        ) : null}>
+          <NatalOutcome
+            outcome={outcome}
+            titleId={titleId}
+            outcomeRef={outcomeRef}
+            choiceRef={choiceRef}
+            onChoose={(choice) => void calculate(outcome.input, choice)}
+            onRecalculate={recalculate}
+            offer={offerBlock(outcome)}
+            answer={answer}
+            saveAction={
+              <SaveToPortrait
+                state={natalSaveState({ signedIn, saved, input: outcome.input, status: saveStatus })}
+                input={outcome.input}
+                replacesOther={replacesOtherBirth(saved, outcome.input)}
+                onSave={() => void save(outcome.input)}
+              />
+            }
+          />
+        </BelowWheel.Provider>
       )}
     </>
   );

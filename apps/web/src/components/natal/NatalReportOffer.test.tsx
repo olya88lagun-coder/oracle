@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import type { NatalInput } from "@/lib/natal-input";
 import { OFFER_NO_TIME } from "@/lib/natal-copy";
+import { BelowWheel } from "./NatalWheelExplorer";
+import { NatalResult } from "./NatalResult";
 import { NatalInvitation } from "./NatalSales";
 import { NatalReportOffer } from "./NatalReportOffer";
 
@@ -101,10 +103,17 @@ describe("NatalReportOffer topic question", () => {
 
 describe("natal invitation under the wheel", () => {
   test("uses the calculated house and points to checkout on this page", () => {
-    const html = renderToStaticMarkup(<>
-      <NatalInvitation anchor="offer" chart={chart} free={false} />
-      <NatalReportOffer anchor="offer" state={{ kind: "guest" }} chart={chart} input={input} choice={null} />
-    </>);
+    const html = renderToStaticMarkup(
+      <BelowWheel.Provider value={<NatalInvitation anchor="offer" chart={chart} free={false} />}>
+        <NatalResult
+          chart={chart}
+          birth={{ date: input.date, time: input.time, city: input.city.name }}
+          offer={<NatalReportOffer anchor="offer" state={{ kind: "guest" }} chart={chart} input={input} choice={null} />}
+        />
+      </BelowWheel.Provider>,
+    );
+    expect(html.indexOf('href="#offer"')).toBeGreaterThan(html.indexOf("natal-wheel-explorer"));
+    expect(html.indexOf('href="#offer"')).toBeLessThan(html.indexOf("natal-positions"));
     const house = chart.points.find((point) => point.id === "sun")!.house;
     expect(text(html)).toContain(`Солнце в Рыбах · ${house} дом`);
     expect(html).toContain('href="#offer"');
