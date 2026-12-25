@@ -14,16 +14,21 @@ const traits: Record<SignId, string> = {
   capricorn: "Решимость Козерога", aquarius: "Независимость Водолея", pisces: "Чуткость Рыб",
 };
 
-type SymbolItem = { label: string; trait: string; src: string };
+type SymbolItem = { label: string; trait: string; headline: string; src: string };
 
 function symbols(chart: NatalChart): SymbolItem[] {
   if (!chart.timeKnown || !chart.ascendant) return [];
   const labels = sunMoonAscSummary(chart);
+  const seen = new Set<SignId>();
   return (["sun", "moon", "ascendant"] as const).flatMap(body => {
     const point = body === "ascendant" ? chart.ascendant : chart.points.find(p => p.id === body);
     if (!point) return [];
     const src = natalCoverPath(keyTextFor(body, point.sign)?.href.split("/").pop() ?? "");
-    return src ? [{ src, label: labels[body], trait: traits[point.sign] }] : [];
+    const trait = seen.has(point.sign)
+      ? (body === "moon" ? "Эмоции и привычки" : "Первое впечатление")
+      : traits[point.sign];
+    seen.add(point.sign);
+    return src ? [{ src, label: labels[body], trait, headline: traits[point.sign] }] : [];
   });
 }
 
@@ -126,7 +131,7 @@ export function NatalPortrait({ chart }: { chart: NatalChart }) {
     </div>
     <div>
       <h3>Ваш небесный портрет</h3>
-      <p>{items.map(item => item.trait).join(". ")}.</p>
+      <p>{[...new Set(items.map(item => item.headline))].join(". ")}.</p>
       <div className="sky-actions">
         <button type="button" disabled={!file || busy} onClick={() => void send(false)}>Сохранить открытку</button>
         <button type="button" disabled={!file || busy} onClick={() => void send(true)}>Поделиться</button>
