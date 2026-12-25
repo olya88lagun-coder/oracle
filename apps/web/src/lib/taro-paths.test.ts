@@ -10,12 +10,13 @@ describe("taro paths", () => {
     expect(taroCardImage(mag, "thumb")).toBe("/taro/02-mag-160.webp");
   });
 
-  test("the sitemap lists only the 22 major arcana", () => {
+  test("the sitemap lists the entire deck of 78 unique cards", () => {
     const paths = taroCardPathsForSitemap();
-    expect(paths).toHaveLength(22);
+    expect(paths).toHaveLength(78);
+    expect(new Set(paths).size).toBe(78);
     expect(paths).toContain("/taro/karty/mag");
     expect(paths).toContain("/taro/karty/shut");
-    expect(paths).not.toContain("/taro/karty/zhezly-tuz");
+    expect(paths).toContain("/taro/karty/zhezly-tuz");
   });
 
   test("resolves only known slugs in exact form", () => {
