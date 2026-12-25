@@ -243,6 +243,10 @@ describe("guided free natal result", () => {
     expect(markup.match(/class="sky-emblem"/g)).toHaveLength(6);
     expect(markup.match(/class="sky-key"/g)).toHaveLength(3);
     expect(markup).toContain("sky-aspect-list");
+    expect(markup).toContain("одной песни");
+    expect(markup).toContain("кто и как любит пить чай");
+    expect(markup).toContain("подвигаете стул");
+    expect(markup.match(/class="natal-spheres__text">[^<]+\?<\/p>/g)).toHaveLength(6);
     for (const target of targets) expect(markup).toContain(`id="${target}"`);
     expect(markup.indexOf("natal-keys")).toBeLessThan(markup.indexOf("natal-aspects-section"));
     expect(markup.indexOf("natal-table")).toBeLessThan(markup.indexOf("natal-keys"));

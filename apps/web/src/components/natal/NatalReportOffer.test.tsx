@@ -17,6 +17,16 @@ const render = (state: Parameters<typeof NatalReportOffer>[0]["state"], options:
   renderToStaticMarkup(<NatalReportOffer state={state} chart={options.withChart ?? chart} input={input} choice={null} free={options.free} />);
 
 describe("NatalReportOffer", () => {
+  test("the offer picks up the Moon story only when a book is available", () => {
+    const question = "Как попросить о той заботе";
+    expect(text(render({ kind: "guest" }))).toContain(question);
+    const changed = { ...chart, points: chart.points.map(p => p.id === "moon" ? { ...p, sign: "pisces" as const } : p) };
+    const other = text(render({ kind: "guest" }, { withChart: changed }));
+    expect(other).not.toContain(question);
+    expect(other).toContain("отголосок чужого настроения");
+    expect(text(render({ kind: "no_time" }, { withChart: noTime }))).not.toContain("В первой главе сопоставим");
+  });
+
   test("shows the title with the price and the nine chapters with the person's positions", () => {
     const markup = render({ kind: "guest" });
     expect(text(markup)).toContain("Разбор натальной карты — 490 ₽");
