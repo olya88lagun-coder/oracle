@@ -30,6 +30,15 @@ describe("NatalReportOffer", () => {
     expect(text(render({ kind: "no_time" }, { withChart: noTime }))).not.toContain("с помощью ИИ");
   });
 
+  test("shows the calculated cover and illustrated contents before purchase", () => {
+    for (const kind of ["guest", "buy"] as const) {
+      const html = render({ kind });
+      expect(html.split('class="lead"')[1]?.split("</div>")[0]).toContain("/natal/solntse-v-rybah.webp");
+      expect(html).toContain("/images/natal/report-scenario.webp");
+    }
+    expect(render({ kind: "no_time" }, { withChart: noTime })).not.toContain("background-image");
+  });
+
   test("a guest is led to the login and back to the calculator", () => {
     const markup = render({ kind: "guest" });
     expect(text(markup)).toContain("Войти и купить разбор — 490 ₽");

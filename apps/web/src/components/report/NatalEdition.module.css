@@ -104,3 +104,106 @@ article:global(.natal-report) > p:last-child a.calculate:global(.button) {
 @media print {
   .book, .actions, .calculate { display: none; }
 }
+
+.front { display: grid; align-content: center; gap: 16px; min-width: 0; }
+.views {
+  justify-self: center;
+  display: flex;
+  padding: 4px;
+  border-radius: 32px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+.views button {
+  border: 0;
+  border-radius: inherit;
+  padding: 8px clamp(12px, 2vw, 22px);
+  min-height: 44px;
+  font: 600 14px/1.4 var(--font-body);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.views button:focus-visible, .insight summary:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 3px; }
+.binding:not([hidden]) {
+  display: grid;
+  place-items: center;
+  perspective: 960px;
+  position: relative;
+  isolation: isolate;
+  padding: 36px 24px 48px;
+  background:
+    radial-gradient(circle at 12% 35%, var(--accent) 1px, transparent 2px),
+    radial-gradient(circle at 84% 66%, var(--accent-hover) 1px, transparent 2px),
+    radial-gradient(ellipse closest-side, var(--accent-line), transparent);
+}
+.binding::before, .binding::after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  width: 92%;
+  height: 58%;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+.binding::after { transform: rotate(24deg); border-color: var(--line-strong); }
+.binding > span { width: min(90%, 250px); }
+@media (prefers-reduced-motion: no-preference) {
+  .binding:not([hidden]), .diagram:not([hidden]) { animation: revealChart 350ms var(--ease-out); }
+  .medallion { transition: transform var(--dur-base) var(--ease-out); }
+  .contents a:is(:hover, :focus-visible) .medallion { transform: scale(1.1); }
+}
+@keyframes revealChart {
+  from { opacity: .45; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.contents a:has(.medallion) { gap: 10px; align-items: center; }
+.medallion {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg) center / cover;
+  border: 1px solid var(--accent-line);
+}
+@media screen and (min-width: 960px) {
+  article:global(.natal-report) header nav.contents ol li:has(.medallion) { align-items: center; gap: 4px; }
+  article:global(.natal-report) header nav.contents ol li a:has(.medallion) { padding-block: 6px; }
+}
+@media screen and (max-width: 959px) {
+  .binding > span { width: min(90%, 190px); }
+  article:global(.natal-report) header nav.contents ol li:has(.medallion) { display: block; position: relative; }
+  .contents li:has(.medallion) > :global(.report-toc__number) { position: absolute; top: 12px; left: 0; pointer-events: none; }
+  article:global(.natal-report) header nav.contents ol li a:has(.medallion) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+    text-align: center;
+    font-size: 14px;
+  }
+  .medallion { width: 52px; height: 52px; flex-basis: 52px; }
+}
+article li:global(.natal-report__placement):has(.insight) { padding: 0; }
+.insight { min-width: 0; width: 100%; }
+.insight summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.insight summary::-webkit-details-marker { display: none; }
+.insight summary::after { content: "+"; margin-left: auto; font-size: 19px; }
+.insight[open] summary::after { content: "−"; }
+.insight[open] { background: var(--surface-2); border-radius: var(--radius); }
+.insight p { margin: 0; padding: 0 16px 16px; font-size: 16px; line-height: 1.65; color: var(--ink); }
+@media print {
+  .views, .binding, .medallion, .insight summary::after { display: none !important; }
+  .diagram[hidden] { display: block; }
+}

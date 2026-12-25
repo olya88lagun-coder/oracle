@@ -32,6 +32,7 @@ import { OFFER_TOPICS, OFFER_TOPIC_GROUP_LABEL, OFFER_TOPIC_QUESTION, PICKED_MAR
 import { chapterLabel, type NatalOfferState } from "@/lib/natal-report-offer";
 import { EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath } from "@/lib/report-offer";
 import { natalPrice as PRICE } from "./NatalSales";
+import { NatalBookCover, chapterArt } from "./NatalBookCover";
 import styles from "./NatalSales.module.css";
 import { useOfferViewGoal } from "../useOfferViewGoal";
 
@@ -119,9 +120,14 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
       </h3>
       {state.kind !== "no_time" && (
         <div className="lead">
-          <p className={styles.label}>9 глав · PDF · Дневник на неделю</p>
-          <p className={styles.pair}>{summary.sun} · {summary.moon}</p>
-          <p>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
+          <div className={styles.orderIntro}>
+            <NatalBookCover chart={chart} compact />
+            <div>
+              <p className={styles.label}>9 глав · PDF · Дневник на неделю</p>
+              <p className={styles.pair}>{summary.sun} · {summary.moon}</p>
+              <p>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
+            </div>
+          </div>
           <p>Что придаёт вам уверенности в работе, а что помогает расслабиться рядом с близкими? Разберём, как эти потребности сочетаются в вашей карте. В конце вас ждёт упражнение на семь дней.</p>
           {state.kind === "guest" && <p className={styles.notice}>При входе данные карты временно останутся в этой вкладке. Ваш портрет не изменится.</p>}
           {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
@@ -174,6 +180,7 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
         <ol className="natal-offer__chapters report-toc">
           {outline.map((chapter, index) => (
             <li key={chapter.id} className={pickedNumber === index + 1 ? "natal-offer__chapter natal-offer__chapter--picked" : "natal-offer__chapter"}>
+              <span aria-hidden="true" className={styles.seal} style={{ backgroundImage: `url("${chapterArt(chapter.id, chapter)}")` }} />
               <span className="report-toc__number" aria-hidden="true">
                 {index + 1}
               </span>
