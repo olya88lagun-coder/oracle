@@ -1,4 +1,6 @@
-import { natalPageSlug } from "@oracle/content/natal";
+import { NatalBookCover, chapterArt } from "@/components/natal/NatalBookCover";
+import { keyTextFor } from "@/lib/natal-texts";
+import { NatalFrontispiece } from "./NatalFrontispiece";
 import { natalQuestions } from "@/lib/natal-questions";
 import { Bookmark, ReadingProvider, Resume, Week } from "./ReadingTools";
 import styles from "./Edition.module.css";
@@ -23,9 +25,9 @@ import { Scenario } from "./ReportView";
 export type NatalReportChart = { chart: NatalChart; birth: NatalBirth };
 
 // Положения, о которых глава: планеты в знаках и домах, затем дома без планет. У глав про аспекты и сценарий их нет
-function placementsOf(outline: NatalChapterOutline | undefined): { key: string; glyph: string | null; label: string }[] {
+function placementsOf(outline: NatalChapterOutline | undefined): { key: string; glyph: string | null; label: string; note?: string }[] {
   if (!outline) return [];
-  const points = outline.points.map((point) => ({ key: point.body, glyph: point.body === "ascendant" ? null : bodyGlyphId(point.body), label: pointLabel(point) }));
+  const points = outline.points.map((point) => ({ key: point.body, glyph: point.body === "ascendant" ? null : bodyGlyphId(point.body), label: pointLabel(point), note: keyTextFor(point.body, point.sign)?.summary ?? "" }));
   return outline.houses.length > 0 ? [...points, { key: "houses", glyph: null, label: housesLabel(outline.houses) }] : points;
 }
 
@@ -70,7 +72,10 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
             <div className="natal-report__cover">
               <NatalSprite />
               <div className="natal-report__wheel">
-                <NatalWheel chart={chartData.chart} birth={chartData.birth} />
+                <NatalFrontispiece
+                  cover={<NatalBookCover chart={chartData.chart} />}
+                  wheel={<NatalWheel chart={chartData.chart} birth={chartData.birth} />}
+                />
               </div>
               <div className="natal-summary natal-report__big-three" role="group" aria-label="Главные положения карты">
                 <div className="natal-summary__item natal-report__big-three-item">
@@ -101,7 +106,8 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
                     {index + 1}
                   </span>
                   <a className="report-toc__title" href={`#natal-chapter-${chapter.id}`}>
-                    {NATAL_CHAPTER_TITLES[chapter.id]}
+                    {chartData && <span className={natal.medallion} aria-hidden="true" style={{ backgroundImage: `url("${chapterArt(chapter.id, outlines.get(chapter.id))}")` }} />}
+                    <span>{NATAL_CHAPTER_TITLES[chapter.id]}</span>
                   </a>
                 </li>
               ))}
@@ -112,10 +118,7 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
         {ordered.map((chapter, index) => {
           const outline = outlines.get(chapter.id);
           const placements = placementsOf(outline);
-          const point = outline?.points[0];
-          const ruler = outline?.houseDetails.find(({ house }) => house === 10);
-          const slug = point ? natalPageSlug(point.body, point.sign) : ruler ? natalPageSlug(ruler.ruler, ruler.rulerSign) : null;
-          const image = slug ? "/natal/" + slug + ".webp" : chapter.id === "scenario" ? "/images/natal/report-scenario.webp" : "/images/natal/natal-hero-960.webp";
+          const image = chapterArt(chapter.id, outline);
           const next = links[index + 1];
           const paragraphs = chapter.paragraphs ?? [];
           const lastIndex = paragraphs.length - 1;
@@ -132,12 +135,19 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
               </div>
               {placements.length > 0 && (
                 <ul className="natal-report__placements" aria-label="Положения в этой главе">
-                  {placements.map((placement) => (
-                    <li key={placement.key} className="natal-report__placement">
-                      {placement.glyph && <NatalGlyph id={placement.glyph} />}
-                      <span>{placement.label}</span>
-                    </li>
-                  ))}
+                  {placements.map(({ key, glyph, label, note }) => {
+                    const title = <>{glyph && <NatalGlyph id={glyph} />}<span>{label}</span></>;
+                    return (
+                      <li key={key} className="natal-report__placement">
+                        {note ? (
+                          <details className={natal.insight}>
+                            <summary>{title}</summary>
+                            <p>{note}</p>
+                          </details>
+                        ) : title}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
               {paragraphs.map((paragraph, position) => (

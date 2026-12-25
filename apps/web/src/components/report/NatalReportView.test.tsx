@@ -85,6 +85,18 @@ describe("NatalReportView with the chart", () => {
   ];
   const markup = renderToStaticMarkup(<NatalReportView chapters={chapters} date="1990-03-07" placeName="Москва" chartData={chartData} />);
 
+  test("shares the personal book, illustrated index and expandable positions with the demo", () => {
+    for (const demo of [false, true]) {
+      const html = renderToStaticMarkup(<NatalReportView demo={demo} chapters={chapters} date="1990-03-07" placeName="Москва" chartData={chartData} />);
+      const header = html.split("</header>")[0]!;
+      expect(header).toContain('aria-label="Вид натальной карты"');
+      expect(header).toContain("Колесо карты");
+      expect(header).toContain("/natal/solntse-v-rybah.webp");
+      expect(header).toContain("/images/natal/report-scenario.webp");
+      expect(html).toMatch(/<summary>.*?Солнце в Рыбах.*?<\/summary><p>[^<]+<\/p>/s);
+    }
+  });
+
   test("opens with the wheel of this chart, the glyph sprite and the three main positions", () => {
     expect(markup).toContain("natal-report__cover");
     expect(markup).toContain("natal-sprite");
@@ -112,6 +124,8 @@ describe("NatalReportView with the chart", () => {
 
   test("without the chart (birth data deleted) it shows the same text, without the wheel and the positions", () => {
     const plain = renderToStaticMarkup(<NatalReportView chapters={chapters} date="1990-03-07" placeName={null} chartData={null} />);
+    expect(plain).not.toContain("Вид натальной карты");
+    expect(plain).not.toContain("background-image");
     expect(plain).not.toContain("natal-report__cover");
     expect(plain).not.toContain("natal-report__placements");
     expect(plain).toContain("Единственный абзац любви.");
