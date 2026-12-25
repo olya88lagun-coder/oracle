@@ -229,3 +229,22 @@ describe("NatalResult save slot", () => {
     expect(markup).toContain('<div class="natal-actions"><button');
   });
 });
+
+describe("guided free natal result", () => {
+  test("the navigation reaches real sections and the free interpretation precedes spheres and aspects", () => {
+    const markup = renderToStaticMarkup(<NatalResult chart={withTime} birth={SAMPLE_BIRTH} guided offer={<p>Offer</p>} />);
+    const nav = markup.match(/<nav class="natal-result__navigation"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+    expect(targets).toHaveLength(4);
+    for (const target of targets) expect(markup).toContain(`id="${target}"`);
+    expect(markup.indexOf("natal-keys")).toBeLessThan(markup.indexOf("natal-aspects-section"));
+    expect(markup.indexOf("natal-table")).toBeLessThan(markup.indexOf("natal-keys"));
+  });
+
+  test("without a known birth time there is no shortcut to buy the full report", () => {
+    const markup = renderToStaticMarkup(<NatalResult chart={noTime} birth={BIRTH_NO_TIME} guided offer={<p>Time is needed</p>} />);
+    const nav = markup.match(/<nav class="natal-result__navigation"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(nav).not.toContain("Полный разбор");
+    expect(nav).toContain("Расшифровка");
+  });
+});
