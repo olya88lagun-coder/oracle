@@ -1,5 +1,7 @@
 "use client";
 
+import { reachGoalThenNavigate } from "@/lib/analytics";
+import { startPaidVk } from "@/lib/paid-funnel";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -15,7 +17,10 @@ export function LoginPanel({ next }: { next: string }) {
     try {
       const response = await fetch("/api/consent", { method: "POST" });
       if (!response.ok) throw new Error(`consent ${response.status}`);
-      window.location.assign(next === "/portret" ? "/api/auth/vk/start" : `/api/auth/vk/start?next=${encodeURIComponent(next)}`);
+      const url = next === "/portret" ? "/api/auth/vk/start" : `/api/auth/vk/start?next=${encodeURIComponent(next)}`;
+      const params = startPaidVk(next);
+      if (params) return reachGoalThenNavigate("paid_vk_redirect", params, url, (target) => window.location.assign(target));
+      window.location.assign(url);
     } catch {
       setError("Не получилось сохранить согласие. Проверьте интернет и попробуйте ещё раз.");
       setSending(false);

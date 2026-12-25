@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { canLoadCounter, COOKIE_SETTINGS_EVENT, hitUrl, LOGIN_MARK, METRIKA_ID, reachGoal, readChoice, sanitizeReferrer, saveChoice, VK_PIXEL_ID } from "@/lib/analytics";
 import { markAnalyticsReady, setAnalyticsConsent } from "@/lib/analytics-runtime";
-import { takePaidLogin } from "@/lib/paid-funnel";
+import { exampleProduct, paidParams, takePaidReturn } from "@/lib/paid-funnel";
 
 type YmWindow = Window & { ym?: ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number }; dataLayer?: unknown[] };
 
@@ -58,13 +58,9 @@ function sendVkHit(pixelId: number, pathname: string): void {
 function takeLoginMark(): void {
   const url = new URL(window.location.href);
   if (url.searchParams.get(LOGIN_MARK.param) !== LOGIN_MARK.value) return;
-  let params: ReturnType<typeof takePaidLogin> | undefined;
-  try {
-    params = takePaidLogin(window.sessionStorage) ?? undefined;
-  } catch {
-    params = undefined;
-  }
-  reachGoal("login", params);
+  const params = takePaidReturn(url.pathname);
+  reachGoal("login", params ?? undefined);
+  if (params) reachGoal("paid_login_return", params);
   url.searchParams.delete(LOGIN_MARK.param);
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
@@ -73,6 +69,7 @@ export function Analytics() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const loaded = useRef(false);
+  const previousPath = useRef<string | null>(null);
 
   useEffect(() => {
     setOpen(readChoice(window.localStorage) === null);
@@ -94,6 +91,9 @@ export function Analytics() {
   useEffect(() => {
     if (loaded.current && METRIKA_ID !== null) {
       sendHit(METRIKA_ID, pathname);
+      const example = exampleProduct(pathname);
+      if (example && previousPath.current !== pathname) reachGoal("paid_example_open", paidParams(example));
+      previousPath.current = pathname;
       if (VK_PIXEL_ID !== null) sendVkHit(VK_PIXEL_ID, pathname);
     }
     takeLoginMark();

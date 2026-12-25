@@ -34,6 +34,7 @@ type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 // Метка платного входа живёт во вкладке и не переживает её закрытие. Чужой и просроченный текст отбрасывается.
 export const PAID_LOGIN_KEY = "oracle-paid-login";
+const VK_RETURN_KEY = "oracle-paid-vk-return";
 const PAID_LOGIN_TTL_MS = 30 * 60 * 1000;
 
 export function markPaidLogin(storage: Store, product: CheckoutProduct, now = Date.now()): void {
@@ -45,10 +46,14 @@ export function markPaidLogin(storage: Store, product: CheckoutProduct, now = Da
 }
 
 export function takePaidLogin(storage: Store, now = Date.now()): PaidParams | null {
+  return takeMark(storage, PAID_LOGIN_KEY, now);
+}
+
+function takeMark(storage: Store, key: string, now: number): PaidParams | null {
   let raw: string | null = null;
   try {
-    raw = storage.getItem(PAID_LOGIN_KEY);
-    storage.removeItem(PAID_LOGIN_KEY);
+    raw = storage.getItem(key);
+    storage.removeItem(key);
   } catch {
     return null;
   }
@@ -58,7 +63,7 @@ export function takePaidLogin(storage: Store, now = Date.now()): PaidParams | nu
     if (typeof value.product !== "string" || !Object.hasOwn(KOPECKS, value.product)) return null;
     if (typeof value.price !== "number" || !Number.isFinite(value.price)) return null;
     if (typeof value.at !== "number" || now - value.at > PAID_LOGIN_TTL_MS || value.at > now + 60_000) return null;
-    return { product: value.product as CheckoutProduct, price: value.price };
+    return paidParams(value.product as CheckoutProduct);
   } catch {
     return null;
   }
@@ -76,6 +81,45 @@ function browserSession(): Storage | null {
 export function rememberPaidLogin(product: CheckoutProduct): void {
   const storage = browserSession();
   if (storage) markPaidLogin(storage, product);
+}
+
+// The sign-in prompt and the VK handoff are different steps. Only the latter
+// can attribute a successful return. Never send a pathname or stored free text.
+const returnPaths: Record<CheckoutProduct, string> = {
+  matrix: "/matrica-sudby",
+  compat: "/matrica-sudby",
+  natal: "/natalnaya-karta",
+  thread: "/numerologiya/grafik-sudby",
+  lila: "/lila/igra",
+};
+
+export function startPaidVk(next: string, storage: Store | null = browserSession(), now = Date.now()): PaidParams | null {
+  if (!storage) return null;
+  const params = takePaidLogin(storage, now);
+  try {
+    storage.removeItem(VK_RETURN_KEY);
+    if (!params || returnPaths[params.product] !== next) return null;
+    storage.setItem(VK_RETURN_KEY, JSON.stringify({ ...params, at: now }));
+    return params;
+  } catch {
+    return null;
+  }
+}
+
+export function takePaidReturn(pathname: string, storage: Store | null = browserSession(), now = Date.now()): PaidParams | null {
+  if (!storage) return null;
+  const params = takeMark(storage, VK_RETURN_KEY, now);
+  return params && returnPaths[params.product] === pathname ? params : null;
+}
+
+export function exampleProduct(pathname: string): CheckoutProduct | null {
+  switch (pathname) {
+    case "/matrica-sudby/primer": return "matrix";
+    case "/natalnaya-karta/primer": return "natal";
+    case "/numerologiya/grafik-sudby/primer": return "thread";
+    case "/lila/primer": return "lila";
+    default: return null;
+  }
 }
 
 // Идентификаторы уже отправленных оплат. Перезагрузка страницы возврата не шлёт цель второй раз.

@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate, type CheckoutProduct, type Goal } from "@/lib/analytics";
+import { useCheckoutGoals } from "../useCheckoutGoals";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { arcanumImage, MATRIX_PATH } from "@/lib/arcana-paths";
 import { loginHref } from "@/lib/next-path";
@@ -53,6 +54,7 @@ function ChapterList({ matrix, topic }: { matrix: Matrix; topic: TeaserChapter }
 function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["onSaveDate"]; clickGoal: Goal; product: CheckoutProduct; free: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const checkout = useCheckoutGoals(product, free);
   const emailRef = useRef<HTMLInputElement>(null);
 
   async function buy(event: FormEvent<HTMLFormElement>) {
@@ -60,11 +62,13 @@ function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["
     if (busy) return;
     const email = emailRef.current?.value.trim() ?? "";
     if (!free && !EMAIL_PATTERN.test(email)) {
+      checkout.invalidEmail();
       setError(EMAIL_ERROR);
       emailRef.current?.focus();
       return;
     }
     if (!free) reachGoal(clickGoal, paidParams(product));
+    checkout.submit();
     setBusy(true);
     setError(null);
     try {
@@ -91,7 +95,7 @@ function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["
       {!free && (
         <div className="field">
           <label htmlFor="receipt-email">E-mail для чека</label>
-          <input ref={emailRef} id="receipt-email" className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" aria-describedby="receipt-note" />
+          <input ref={emailRef} onInput={checkout.start} id="receipt-email" className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" aria-describedby="receipt-note" />
         </div>
       )}
       <button type="submit" className="button button--lavender" disabled={busy}>
@@ -145,7 +149,12 @@ function ChangeProfileDate({ change, onSaveDate }: { change: DateChange; onSaveD
   );
 }
 
-function OfferAction({ state, onSaveDate, goals, compat, free, dateChange }: { dateChange?: DateChange; state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
+function OfferAction({ state, onSaveDate: saveDate, goals, compat, free, dateChange }: { dateChange?: DateChange; state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
+  async function onSaveDate() {
+    const saved = await saveDate();
+    if (!free && !saved) reachGoal("paid_date_error", paidParams(compat ? "compat" : "matrix"));
+    return saved;
+  }
   if (state.kind === "guest") {
     return (
       <a

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { hasPaidSent, markPaidLogin, paidParams, PAID_LOGIN_KEY, PAID_SENT_KEY, purchasePaidParams, rememberPaidLogin, rememberPaidSent, takePaidLogin } from "./paid-funnel";
+import { exampleProduct, startPaidVk, takePaidReturn, hasPaidSent, markPaidLogin, paidParams, PAID_LOGIN_KEY, PAID_SENT_KEY, purchasePaidParams, rememberPaidLogin, rememberPaidSent, takePaidLogin } from "./paid-funnel";
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -79,6 +79,47 @@ describe("paid login mark", () => {
     vi.stubGlobal("sessionStorage", storage);
     rememberPaidLogin("natal");
     expect(takePaidLogin(storage)).toEqual({ product: "natal", price: 490 });
+  });
+});
+
+describe("paid VK handoff", () => {
+  test.each([
+    ["matrix", "/matrica-sudby"],
+    ["compat", "/matrica-sudby"],
+    ["natal", "/natalnaya-karta"],
+    ["thread", "/numerologiya/grafik-sudby"],
+    ["lila", "/lila/igra"],
+  ] as const)("attributes %s only after a matching handoff and once", (product, path) => {
+    const storage = memoryStorage();
+    markPaidLogin(storage, product, 100);
+    expect(takePaidReturn(path, storage, 110)).toBeNull();
+    expect(startPaidVk(path, storage, 120)).toEqual(paidParams(product));
+    expect(takePaidReturn(path, storage, 130)).toEqual(paidParams(product));
+    expect(takePaidReturn(path, storage, 140)).toBeNull();
+  });
+
+  test("discards wrong, stale and unavailable sessions", () => {
+    const storage = memoryStorage();
+    markPaidLogin(storage, "matrix", 1);
+    expect(startPaidVk("/portret", storage, 2)).toBeNull();
+    expect(startPaidVk("/matrica-sudby", storage, 3)).toBeNull();
+    markPaidLogin(storage, "matrix", 4);
+    startPaidVk("/matrica-sudby", storage, 5);
+    expect(takePaidReturn("/portret", storage, 6)).toBeNull();
+    markPaidLogin(storage, "matrix", 7);
+    startPaidVk("/matrica-sudby", storage, 8);
+    expect(takePaidReturn("/matrica-sudby", storage, 1800009)).toBeNull();
+    expect(startPaidVk("/matrica-sudby", brokenStorage)).toBeNull();
+    expect(startPaidVk("/matrica-sudby", null)).toBeNull();
+    expect(takePaidReturn("/matrica-sudby", null)).toBeNull();
+  });
+
+  test("counts only public examples", () => {
+    expect(exampleProduct("/matrica-sudby/primer")).toBe("matrix");
+    expect(exampleProduct("/natalnaya-karta/primer")).toBe("natal");
+    expect(exampleProduct("/numerologiya/grafik-sudby/primer")).toBe("thread");
+    expect(exampleProduct("/lila/primer")).toBe("lila");
+    expect(exampleProduct("/report/private")).toBeNull();
   });
 });
 
