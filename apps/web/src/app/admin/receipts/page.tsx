@@ -32,6 +32,7 @@ export default async function ReceiptsPage() {
     <main className="workspace receipts-page">
       <div className="matrix-wrap">
         <h1>Чеки к отправке</h1>
+        <a className="text-link" href="/admin/sales">Продажи и конверсия →</a>
         <p className="receipts-lead">Оплаченные покупки, по которым чек ещё не отправлен. Название услуги и сумма — как для чека в «Мой налог».</p>
         <ol className="receipts-steps">
           <li>В «Мой налог» создайте продажу: название услуги и сумму скопируйте кнопками ниже.</li>
