@@ -15,6 +15,7 @@ import { Board } from "./Board";
 import { BoardZoom } from "./BoardZoom";
 import { DiceControls } from "./DiceControls";
 import { Die } from "./Die";
+import { GuideBook } from "./GuideBook";
 import { MoveHistory } from "./MoveHistory";
 import { TurnPanel } from "./TurnPanel";
 
@@ -177,6 +178,16 @@ export function GamePlay({ offerEnabled = false, initial, api, images, onClosed,
           />
         </div>
         <div className="play-side" hidden={tab !== "turn"}>
+          {showExample && (
+            <aside className="lila-return">
+              <GuideBook />
+              <div>
+                <strong>Снова «{lilaCellByNumber(game.position).name}»</strong>
+                <p>Что изменилось с прошлого визита?</p>
+                <Link href="/lila/primer" className="text-link" target="_blank" rel="noopener noreferrer">Как проводник разбирает повторы ↗</Link>
+              </div>
+            </aside>
+          )}
           <TurnPanel
             turn={turn}
             moveNumber={game.movesCount}
@@ -187,13 +198,6 @@ export function GamePlay({ offerEnabled = false, initial, api, images, onClosed,
             transition={last && last.transition !== "none" ? last.transition : null}
             guide={game.mode === "guided" && last ? { text: last.guideText, pending: last.guidePending, waitedTooLong } : null}
           />
-          {showExample && (
-            <aside className="lila-return">
-              <strong>Вы снова на клетке «{lilaCellByNumber(game.position).name}»</strong>
-              <p>Изменился ли ваш ответ с прошлого хода на этой клетке?</p>
-              <Link href="/lila/primer" className="text-link" target="_blank" rel="noopener noreferrer">Как проводник разбирает повторы в новой партии ↗</Link>
-            </aside>
-          )}
         </div>
         <div className="play-board" hidden={tab === "history"}>
           <Board move={movement} current={game.position} trail={trailOf(game)} variant="full" legend={false} />
@@ -221,7 +225,7 @@ export function GamePlay({ offerEnabled = false, initial, api, images, onClosed,
         <p>После завершения ходить нельзя. История партии останется в портрете, у гостя — в браузере.</p>
         <div className="dialog-actions">
           <button type="button" className="quiet" onClick={() => setConfirming(false)}>
-            Продолжить партию
+            {game.canRoll ? "Продолжить партию" : "Вернуться к полю"}
           </button>
           <button type="button" className="button button--lavender" disabled={busy} onClick={() => void finish()}>
             Завершить партию
