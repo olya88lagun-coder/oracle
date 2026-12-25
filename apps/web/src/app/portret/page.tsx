@@ -12,6 +12,7 @@ import { portraitNatalLine } from "@/lib/natal-copy";
 import { NATAL_PATH } from "@/lib/natal-paths";
 import { getDb } from "@/server/db";
 import { loadPortrait } from "@/server/profile-service";
+import { isOwnerUser } from "@/server/owner";
 import { currentUser } from "@/server/viewer";
 import { BirthDateForm } from "./BirthDateForm";
 import { PortraitGames, PortraitReports } from "./PortraitHistory";
@@ -43,10 +44,11 @@ export default async function PortraitPage() {
   }
 
   const db = getDb();
-  const [{ birthDate, time, place }, reports, games] = await Promise.all([
+  const [{ birthDate, time, place }, reports, games, owner] = await Promise.all([
     loadPortrait({ db, now: () => new Date() }, user.id),
     listPaidPurchases(db, user.id),
     listLilaGames(db, user.id),
+    isOwnerUser(user.id),
   ]);
   const natalLine = birthDate && place ? portraitNatalLine({ date: toIsoDate(birthDate), time, placeName: place.name }) : null;
   const overview = (
@@ -70,6 +72,7 @@ export default async function PortraitPage() {
           <div><h1>Мой портрет</h1><p>Здравствуйте, {user.displayName.split(" ")[0]}</p><p className="portrait-heading__description">Ваши расчёты, разборы и партии — в одном месте.</p></div>
           <details className="portrait-settings"><summary>Настройки<Icon name="chevron-down" /></summary><div><LogoutButton /><Link href="/portret/delete" className="account-action"><Icon name="trash-2" />Удалить мои данные</Link></div></details>
         </header>
+        {owner && <p><Link className="text-link" prefetch={false} href="/admin/sales">Продажи и конверсия →</Link></p>}
         <Suspense fallback={<p role="status">Открываем ваш день…</p>}>
           <PortraitTabs day={<PortraitDay key={user.id} userId={user.id} cards={drawCards()} />} overview={overview} reportsCount={reports.length} gamesCount={games.length}
             reports={<PortraitReports reports={reports.map((report) => ({ ...report, paidAt: report.paidAt.toISOString() }))} />}
