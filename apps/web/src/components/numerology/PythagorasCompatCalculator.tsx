@@ -2,6 +2,7 @@
 
 import { returningSquare } from "./square-history";
 import Image from "next/image";
+import { useResultScroll } from "./useResultScroll";
 import { takeHomeHandoff } from "../observatory-handoff";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { reachNumerologyGoal } from "@/lib/numerology";
@@ -13,6 +14,7 @@ export function PythagorasCompatCalculator({ texts }: { texts: PairTexts }) {
   const you = useRef<HTMLInputElement>(null);
   const partner = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<PairOutcome | null>(null);
+  useResultScroll(outcome, "pair-result-title");
   useEffect(() => {
     const pending = takeHomeHandoff("squarePair");
     if (!you.current || !partner.current) return;
@@ -27,20 +29,12 @@ export function PythagorasCompatCalculator({ texts }: { texts: PairTexts }) {
     you.current.value = saved.a;
     partner.current.value = saved.b;
     setOutcome(next);
-    requestAnimationFrame(() => document.getElementById("pair-result-title")?.scrollIntoView({ block: "start" }));
   }, []);
   function compare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = pairOutcome(you.current?.value ?? "", partner.current?.value ?? "", new Date());
     setOutcome(next);
-    if (next.ok) {
-      reachNumerologyGoal("pythagoras_compat_calculated");
-      requestAnimationFrame(() => {
-        const title = document.getElementById("pair-result-title");
-        title?.focus({ preventScroll: true });
-        title?.scrollIntoView({ block: "start" });
-      });
-    }
+    if (next.ok) reachNumerologyGoal("pythagoras_compat_calculated");
     else (next.field === "you" ? you : partner).current?.focus();
   }
   const error = (field: "you" | "partner") => (outcome && !outcome.ok && outcome.field === field ? outcome.error : "");

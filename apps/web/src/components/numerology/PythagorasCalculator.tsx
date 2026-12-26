@@ -1,5 +1,6 @@
 "use client";
 
+import { useResultScroll } from "./useResultScroll";
 import { takeHomeHandoff } from "../observatory-handoff";
 import { returningSquare } from "./square-history";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -10,6 +11,7 @@ import { PythagorasResult, type SquareSummaries } from "./PythagorasResult";
 export function PythagorasCalculator({ summaries, fatePages, pairHref }: { summaries: SquareSummaries; fatePages: readonly number[]; pairHref?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<SquareOutcome | null>(null);
+  useResultScroll(outcome, "square-result-title");
   useEffect(() => {
     const pending = takeHomeHandoff("square");
     const iso = pending?.a ?? returningSquare()?.a;
@@ -19,20 +21,12 @@ export function PythagorasCalculator({ summaries, fatePages, pairHref }: { summa
     input.current.value = iso;
     setOutcome(next);
     if (pending) reachNumerologyGoal("pythagoras_calculated");
-    requestAnimationFrame(() => document.getElementById("square-result-title")?.scrollIntoView({ block: "start" }));
   }, []);
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = squareOutcome(input.current?.value ?? "", new Date());
     setOutcome(next);
-    if (next.ok) {
-      reachNumerologyGoal("pythagoras_calculated");
-      requestAnimationFrame(() => {
-        const title = document.getElementById("square-result-title");
-        title?.focus({ preventScroll: true });
-        title?.scrollIntoView({ block: "start" });
-      });
-    }
+    if (next.ok) reachNumerologyGoal("pythagoras_calculated");
     else input.current?.focus();
   }
   const error = outcome && !outcome.ok ? outcome.error : "";
