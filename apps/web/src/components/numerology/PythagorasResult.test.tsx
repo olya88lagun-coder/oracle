@@ -20,6 +20,9 @@ test("working numbers with arithmetic, a captioned table, «—» for an empty c
   expect(html).toContain("1 + 4 + 0 + 5 + 1 + 9 + 8 + 7 = 35");
   expect(html).toMatch(/35.*8.*33.*6/s);
   expect(html).toContain("<caption");
+  expect(html).toContain("Открыть мою Матрицу бесплатно");
+  expect(html.indexOf('class="square-next"')).toBeLessThan(html.indexOf('class="square-fold"'));
+  expect(html).toContain('square-leading');
   expect(html).toContain(">333<");
   expect(html).toContain(">—<");
   expect(html).toContain('href="/numerologiya/kvadrat-pifagora/2#pusto"');

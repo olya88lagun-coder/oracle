@@ -1,6 +1,6 @@
 import { SQUARE_LINES, type SquareLineId } from "@oracle/core";
 import Link from "next/link";
-import { COMPAT_PATH } from "@/lib/compat";
+import { SquareNext } from "./SquareNext";
 import { PYTHAGORAS_PATH, SQUARE_CELL_NAMES, SQUARE_LINE_NAMES, SQUARE_LINES_PATH, squareCellPath, squareVariant } from "@/lib/pythagoras";
 import { LINE_LEVEL_NAMES, type CellRelation, type PairCell, type PairOutcome } from "@/lib/pythagoras-compat";
 import { CompatContext } from "../compat/CompatContext";
@@ -51,14 +51,21 @@ export function PythagorasCompatResult({ outcome, texts }: { outcome: Extract<Pa
   const { pair, youIso, partnerIso } = outcome;
   const similar = pair.cells.filter((item) => item.relation !== "apart");
   const different = pair.cells.filter((item) => item.relation === "apart");
+  const shared = similar.filter(item => item.relation === "close")
+    .sort((a,b) => b.you + b.partner - a.you - a.partner)[0];
+  const gap = (item: PairCell) => Math.abs(item.you - item.partner);
+  const contrast = [...different].sort((a,b) => gap(b) - gap(a))[0];
   const byCell = new Map(pair.cells.map((item) => [item.cell, item]));
   return <section className="year-result numerology-pair" aria-labelledby="pair-result-title">
     <div className="year-result__header stack">
       <p className="eyebrow">Совместимость по квадрату Пифагора</p>
       <h2 id="pair-result-title" tabIndex={-1}>Ваши квадраты Пифагора</h2>
       <p className="muted">Вы — {dateOf(youIso)}, партнёр — {dateOf(partnerIso)}.</p>
-      <p className="muted">«Похоже» и «по-разному» — это сравнение количества цифр по правилам сайта, а не знание о двух людях. Читайте их как гипотезы и сверяйте с примерами из жизни.</p>
+      {shared && <p>Похожи по ячейке «{SQUARE_CELL_NAMES[shared.cell]}».</p>}
+      {contrast && <p>Самая заметная разница в ячейке «{SQUARE_CELL_NAMES[contrast.cell]}». В каких ситуациях вы замечаете её в жизни?</p>}
+      <p className="muted">Сравниваем количество цифр. Это повод для разговора, без оценки совместимости.</p>
     </div>
+    <SquareNext iso={youIso} partner={partnerIso} />
     <ul className="numerology-pair__legend" aria-label="Обозначения">
       <li className="numerology-pair__you">Вы</li>
       <li className="numerology-pair__partner">Партнёр</li>
@@ -84,15 +91,15 @@ export function PythagorasCompatResult({ outcome, texts }: { outcome: Extract<Pa
       </div>
     </details>
     <div className="stack year-reading">
-      {similar.length ? <>
-        <h3>Где вы похожи</h3>
+      {similar.length ? <details className="square-fold">
+        <summary>Где вы похожи</summary>
         <ul className="numerology-pair__cells numerology-pair__cells--similar">{similar.map((item) => <CellCard key={item.cell} item={item} texts={texts} />)}</ul>
-      </> : <p>Во всех ячейках у вас заметные различия.</p>}
-      {different.length ? <>
-        <h3>Где различаетесь</h3>
+      </details> : <p>Во всех ячейках у вас заметные различия.</p>}
+      {different.length ? <details className="square-fold">
+        <summary>Где различаетесь</summary>
         <ul className="numerology-pair__cells numerology-pair__cells--different">{different.map((item) => <CellCard key={item.cell} item={item} texts={texts} />)}</ul>
-      </> : <p>Во всех ячейках у вас похожая картина.</p>}
-      <h3>Линии пары</h3>
+      </details> : <p>Во всех ячейках у вас похожая картина.</p>}
+      <details className="square-fold"><summary>Линии пары · 8 сочетаний</summary>
       <ul className="numerology-pair__lines">{pair.lines.map((line) => {
         const text = texts.lines[line.id]?.[line.relation];
         return <li key={line.id} className="numerology-pair__line">
@@ -115,10 +122,11 @@ export function PythagorasCompatResult({ outcome, texts }: { outcome: Extract<Pa
           <p><Link className="touch-link" href={`${SQUARE_LINES_PATH}#${line.id}`}>Подробнее о линии</Link></p>
         </li>;
       })}</ul>
+      </details>
       <CompatContext />
       <div className="year-action stack numerology-pair__next">
         <p><Link className="touch-link" href={PYTHAGORAS_PATH}>Квадрат Пифагора по одной дате</Link></p>
-        <p><Link className="touch-link" href={COMPAT_PATH}>Совместимость по матрице судьбы</Link></p>
+        <SquareNext iso={youIso} partner={partnerIso} compact />
       </div>
     </div>
   </section>;
