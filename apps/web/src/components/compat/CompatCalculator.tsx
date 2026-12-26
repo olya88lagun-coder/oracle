@@ -164,6 +164,7 @@ export function CompatCalculator({ profileDate, signedIn, paidReports, paid, own
 
       {compat && dates && ownDate && offer && offer.kind !== "hidden" && (
         <ReportOffer
+          orderDate={dates.a}
           state={offer}
           matrix={calculateMatrix(ownDate)}
           free={ownerFree}

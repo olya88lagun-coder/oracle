@@ -12,7 +12,8 @@ import { useCheckoutGoals } from "../useCheckoutGoals";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { arcanumImage, MATRIX_PATH } from "@/lib/arcana-paths";
 import { loginHref } from "@/lib/next-path";
-import type { SaveStatus } from "@/lib/matrix-save";
+import { prepareMatrixHandoff } from "@/lib/year-arcana";
+import { sessionStore, type SaveStatus } from "@/lib/matrix-save";
 import { formatIsoDate, chapterArcanaLabel, EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath, type OfferState } from "@/lib/report-offer";
 import { useOfferViewGoal } from "../useOfferViewGoal";
 import { REPORT_EXAMPLE_EXCERPTS } from "@/lib/report-example";
@@ -24,7 +25,7 @@ import { MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 type CompatContext = { dateLabel: string; saveFirstNote: ReactNode; onLoginClick: () => void };
 // free — владелица сайта: платное для неё бесплатно, почта не нужна, цели Метрики не считаются
 type DateChange = { profileDate: string; date: string; status: SaveStatus };
-type Props = { dateChange?: DateChange; state: Exclude<OfferState, { kind: "hidden" }>; matrix: Matrix; onSaveDate: () => Promise<boolean>; compat?: CompatContext; free?: boolean };
+type Props = { orderDate: string; dateChange?: DateChange; state: Exclude<OfferState, { kind: "hidden" }>; matrix: Matrix; onSaveDate: () => Promise<boolean>; compat?: CompatContext; free?: boolean };
 type Goals = { view: Goal; click: Goal; sticky: Goal };
 
 const PRICE = `${MATRIX_REPORT_PRICE_KOPECKS / 100} ₽`;
@@ -51,7 +52,7 @@ function ChapterList({ matrix, topic }: { matrix: Matrix; topic: TeaserChapter }
   );
 }
 
-function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["onSaveDate"]; clickGoal: Goal; product: CheckoutProduct; free: boolean }) {
+function BuyForm({ orderDate, onSaveDate, clickGoal, product, free }: { orderDate: string; onSaveDate: Props["onSaveDate"]; clickGoal: Goal; product: CheckoutProduct; free: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const checkout = useCheckoutGoals(product, free);
@@ -73,7 +74,7 @@ function BuyForm({ onSaveDate, clickGoal, product, free }: { onSaveDate: Props["
     setError(null);
     try {
       if (!(await onSaveDate())) throw new Error("no_birth_date");
-      const response = await fetch("/api/purchases", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(free ? {} : { email }) });
+      const response = await fetch("/api/purchases", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedBirthDate: orderDate, email: free ? undefined : email }) });
       const body = (await response.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string; purchaseId?: string };
       if (body.ok && body.url) {
         if (free) return window.location.assign(body.url);
@@ -149,7 +150,7 @@ function ChangeProfileDate({ change, onSaveDate }: { change: DateChange; onSaveD
   );
 }
 
-function OfferAction({ state, onSaveDate: saveDate, goals, compat, free, dateChange }: { dateChange?: DateChange; state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
+function OfferAction({ orderDate, state, onSaveDate: saveDate, goals, compat, free, dateChange }: { orderDate: string; dateChange?: DateChange; state: Props["state"]; onSaveDate: Props["onSaveDate"]; goals: Goals; compat?: CompatContext; free: boolean }) {
   async function onSaveDate() {
     const saved = await saveDate();
     if (!free && !saved) reachGoal("paid_date_error", paidParams(compat ? "compat" : "matrix"));
@@ -160,7 +161,9 @@ function OfferAction({ state, onSaveDate: saveDate, goals, compat, free, dateCha
       <a
         className="button button--lavender report-offer__cta"
         href={loginHref(MATRIX_PATH)}
-        onClick={() => {
+        onClick={(event) => {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          prepareMatrixHandoff(sessionStore(), orderDate, "offer");
           compat?.onLoginClick();
           const product: CheckoutProduct = compat ? "compat" : "matrix";
           reachGoal(goals.click, paidParams(product));
@@ -180,7 +183,7 @@ function OfferAction({ state, onSaveDate: saveDate, goals, compat, free, dateCha
     }
     return <p className="muted">{compat?.saveFirstNote ?? "Разбор покупается для даты из портрета. Чтобы купить разбор этой даты, сначала сохраните её в портрет — блок ниже."}</p>;
   }
-  if (state.kind === "buy") return <BuyForm onSaveDate={onSaveDate} clickGoal={goals.click} product={compat ? "compat" : "matrix"} free={free} />;
+  if (state.kind === "buy") return <BuyForm orderDate={orderDate} onSaveDate={onSaveDate} clickGoal={goals.click} product={compat ? "compat" : "matrix"} free={free} />;
   return (
     <Link className="button button--lavender report-offer__cta" href={reportPath(state.purchaseId)}>
       Открыть разбор
@@ -188,7 +191,7 @@ function OfferAction({ state, onSaveDate: saveDate, goals, compat, free, dateCha
   );
 }
 
-export function ReportOffer({ state, matrix, onSaveDate, compat, dateChange, free = false }: Props) {
+export function ReportOffer({ orderDate, state, matrix, onSaveDate, compat, dateChange, free = false }: Props) {
   const center = arcanumByNumber(matrix.E);
   // Тема вопроса меняет только то, какую главу показывает превью справа; цена, кнопки и тексты разбора не меняются
   const [topic, setTopic] = useState<TeaserChapter>("love");
@@ -225,7 +228,10 @@ export function ReportOffer({ state, matrix, onSaveDate, compat, dateChange, fre
   );
   const purchase = (
     <div ref={actionRef} id="report-offer-action" className="stack report-offer__action">
-      <OfferAction dateChange={dateChange} state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
+      {(state.kind === "guest" || state.kind === "buy") && (
+        <p>Разбор на дату <strong>{formatIsoDate(orderDate)}</strong></p>
+      )}
+      <OfferAction key={orderDate} orderDate={orderDate} dateChange={dateChange} state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
       {/* Тот же пример, что и ниже, но у кнопки: сомневающийся видит его до решения. Текст другой, чтобы имена ссылок не совпадали */}
       <p>
         <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>

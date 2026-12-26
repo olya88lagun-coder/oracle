@@ -272,6 +272,7 @@ export function MatrixCalculator({
             showOfferLink={paidReports}
             offer={
               <OfferSlot
+                orderDate={date}
                 state={offerState({
                   enabled: paidReports,
                   signedIn,

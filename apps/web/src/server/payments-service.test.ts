@@ -37,8 +37,8 @@ afterEach(() => {
 
 const paymentOf = (url: string) => url.split("/dev/pay/")[1]!;
 
-async function buy(email = "a@b.ru") {
-  const outcome = await startPurchase(deps, { userId, email });
+async function buy(email = "a@b.ru", expectedBirthDate = DATE) {
+  const outcome = await startPurchase(deps, { expectedBirthDate, userId, email });
   if (!outcome.ok) throw new Error(outcome.error);
   return outcome.url;
 }
@@ -49,6 +49,15 @@ async function pay(url: string, outcome: "succeeded" | "canceled" = "succeeded")
 }
 
 describe("startPurchase", () => {
+  test("rejects missing and stale dates before calling the gateway", async () => {
+    await saveBirthDate(db, userId, "1990-05-14", now);
+    for (const expectedBirthDate of [undefined, DATE]) {
+      expect(await startPurchase(deps, { userId, email: "a@b.ru", expectedBirthDate }))
+        .toEqual({ ok: false, error: "matrix_date_changed" });
+    }
+    expect(store.size).toBe(0);
+  });
+
   test("creates a 390 ₽ payment for the portrait date with the receipt e-mail", async () => {
     const url = await buy(" a@b.ru ");
 
@@ -58,14 +67,14 @@ describe("startPurchase", () => {
   });
 
   test.each([undefined, "", "not-an-email", 42, `${"a".repeat(250)}@b.ru`])("rejects the e-mail %s without creating anything", async (email) => {
-    expect(await startPurchase(deps, { userId, email })).toEqual({ ok: false, error: "invalid_email" });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId, email })).toEqual({ ok: false, error: "invalid_email" });
     expect(store.size).toBe(0);
   });
 
   test("needs a birth date in the portrait", async () => {
     const { userId: noDate } = await seedUser(db, { externalId: "vk-2" });
 
-    expect(await startPurchase(deps, { userId: noDate, email: "a@b.ru" })).toEqual({ ok: false, error: "no_birth_date" });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId: noDate, email: "a@b.ru" })).toEqual({ ok: false, error: "no_birth_date" });
   });
 
   test("reuses the open payment for the same date and e-mail within 30 minutes", async () => {
@@ -82,7 +91,7 @@ describe("startPurchase", () => {
 
     expect(await buy("c@d.ru")).not.toBe(first);
     await saveBirthDate(db, userId, "1990-05-14", now);
-    expect(await buy("c@d.ru")).not.toBe(first);
+    expect(await buy("c@d.ru", "1990-05-14")).not.toBe(first);
     expect(store.size).toBe(3);
   });
 
@@ -90,14 +99,14 @@ describe("startPurchase", () => {
     const url = await buy();
     const paid = await pay(url);
 
-    expect(await startPurchase(deps, { userId, email: "a@b.ru" })).toEqual({ ok: false, error: "already_paid", purchaseId: paid!.id });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId, email: "a@b.ru" })).toEqual({ ok: false, error: "already_paid", purchaseId: paid!.id });
   });
 
   test("cancels the purchase and hides details when the gateway fails", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     deps = { ...deps, gateway: { ...gateway, createPayment: () => Promise.reject(new Error("503")) } };
 
-    expect(await startPurchase(deps, { userId, email: "a@b.ru" })).toEqual({ ok: false, error: "payment_failed" });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId, email: "a@b.ru" })).toEqual({ ok: false, error: "payment_failed" });
     expect(JSON.stringify(error.mock.calls)).not.toMatch(/a@b\.ru|1988/);
   });
 });
@@ -322,7 +331,7 @@ describe("the owner gets paid services for free", () => {
   });
 
   test("a report is granted at once: no payment, no e-mail, generation is queued", async () => {
-    const outcome = await startPurchase(deps, { userId, email: undefined });
+    const outcome = await startPurchase(deps, { expectedBirthDate: DATE, userId, email: undefined });
 
     if (!outcome.ok) throw new Error(outcome.error);
     const purchaseId = outcome.url.split("/").pop()!;
@@ -335,16 +344,16 @@ describe("the owner gets paid services for free", () => {
   });
 
   test("even if an e-mail comes along the owner is not charged", async () => {
-    const outcome = await startPurchase(deps, { userId, email: "a@b.ru" });
+    const outcome = await startPurchase(deps, { expectedBirthDate: DATE, userId, email: "a@b.ru" });
 
     expect(outcome.ok).toBe(true);
     expect(store.size).toBe(0);
   });
 
   test("a second grant for the same date is refused as already paid", async () => {
-    await startPurchase(deps, { userId, email: undefined });
+    await startPurchase(deps, { expectedBirthDate: DATE, userId, email: undefined });
 
-    expect(await startPurchase(deps, { userId, email: undefined })).toMatchObject({ ok: false, error: "already_paid" });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId, email: undefined })).toMatchObject({ ok: false, error: "already_paid" });
   });
 
   test("a guided Lila game starts without payment and an e-mail", async () => {
@@ -362,8 +371,8 @@ describe("the owner gets paid services for free", () => {
     const { userId: stranger } = await seedUser(db, { externalId: "vk-stranger" });
     await saveBirthDate(db, stranger, DATE, now);
 
-    expect(await startPurchase(deps, { userId: stranger, email: undefined })).toEqual({ ok: false, error: "invalid_email" });
-    const outcome = await startPurchase(deps, { userId: stranger, email: "x@y.ru" });
+    expect(await startPurchase(deps, { expectedBirthDate: DATE, userId: stranger, email: undefined })).toEqual({ ok: false, error: "invalid_email" });
+    const outcome = await startPurchase(deps, { expectedBirthDate: DATE, userId: stranger, email: "x@y.ru" });
     expect(outcome.ok && outcome.url.includes("/dev/pay/")).toBe(true);
   });
 });
@@ -404,7 +413,7 @@ describe("the owner is reminded to send the receipt", () => {
   test("not for the owner's free purchase: there is no receipt for 0 ₽", async () => {
     deps = { ...deps, isOwner: async (id) => id === userId };
 
-    await startPurchase(deps, { userId, email: undefined });
+    await startPurchase(deps, { expectedBirthDate: DATE, userId, email: undefined });
 
     expect(remind).not.toHaveBeenCalled();
   });
@@ -467,7 +476,7 @@ describe("startNatalPurchase", () => {
   test("does not sell the same data twice, but sells the matrix of the same date separately", async () => {
     const paid = await pay(await buyNatal());
     expect(await startNatalPurchase(deps, { userId, email: "a@b.ru", birth: BIRTH })).toEqual({ ok: false, error: "already_paid", purchaseId: paid!.id });
-    const matrix = await startPurchase(deps, { userId, email: "a@b.ru" });
+    const matrix = await startPurchase(deps, { expectedBirthDate: DATE, userId, email: "a@b.ru" });
     expect(matrix.ok).toBe(true);
   });
 
@@ -557,7 +566,7 @@ describe("startThreadPurchase", () => {
     const paid = await pay(await buyThread());
     expect(await startThreadPurchase(deps, { userId, email: "a@b.ru", birth: BIRTH })).toEqual({ ok: false, error: "already_paid", purchaseId: paid!.id });
     await saveBirthDate(db, userId, BIRTH, now);
-    expect((await startPurchase(deps, { userId, email: "a@b.ru" })).ok).toBe(true);
+    expect((await startPurchase(deps, { expectedBirthDate: BIRTH, userId, email: "a@b.ru" })).ok).toBe(true);
   });
 
   test("queues the thread job, not the others, and only for the first payment of the same date", async () => {
