@@ -81,8 +81,17 @@
 .study-figure > figcaption { margin-bottom: 20px; font: 400 clamp(22px, 3vw, 30px)/1.25 var(--font-display); color: var(--ink); }
 .study-figure__note { margin: 14px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.65; }
 .study-matrix { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
-.study-matrix svg { display: block; width: 100%; min-width: 560px; max-width: 720px; height: auto; margin-inline: auto; overflow: visible; }
+.study-matrix svg { display: block; width: 100%; max-width: 720px; height: auto; margin-inline: auto; overflow: visible; }
+.study-matrix__drawing { min-width: 0; container-type: inline-size; }
+.study-matrix__controls { display: none; }
 .study-matrix__viewport { min-width: 0; overflow: auto; }
+@media screen {
+  @container (max-width: 559px) {
+    .study-matrix__controls { display: grid; justify-items: center; gap: 6px; margin-bottom: 10px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+    .study-matrix__controls button { min-height: 44px; max-width: 100%; white-space: normal; }
+    .study-matrix__viewport[data-zoomed="true"] svg { min-width: 560px; }
+  }
+}
 .study-matrix__line { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
 .study-matrix__line.is-highlighted { stroke: var(--accent); stroke-width: 2.5; }
 .study-matrix__point circle { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }

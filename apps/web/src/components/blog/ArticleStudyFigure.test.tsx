@@ -21,6 +21,15 @@ describe("article teaching figures", () => {
       expect(html).toContain('data-point="D" data-value="4"');
     }
   });
+  test("a matrix starts in overview mode with a single drawing and an accessible zoom control", () => {
+    const html = renderToStaticMarkup(<ArticleStudyFigure slug="liniya-deneg-v-matritse-sudby" />);
+    expect(html).toContain('data-zoomed="false"');
+    expect(html).toContain("Увеличить схему");
+    expect(html.match(/<svg /g)).toHaveLength(1);
+    const target = html.match(/aria-controls="([^"]+)"/)?.[1];
+    expect(target).toBeTruthy();
+    expect(html).toContain(`id="${target}"`);
+  });
   test("money diagram carries the dates and numbers from its own article", () => {
     const html = renderToStaticMarkup(<ArticleStudyFigure slug="liniya-deneg-v-matritse-sudby" />);
     expect(html).toContain("29.03.1988");
