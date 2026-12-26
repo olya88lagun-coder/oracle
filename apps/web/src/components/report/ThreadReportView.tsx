@@ -24,7 +24,9 @@ export function ThreadReportView({ chapters, birthDate, today, purchaseId }: { p
     <article className="report thread-report stack">
       <header className="stack">
         <div className="thread-front">
-          <NightScene id="now" />
+          {book ? (
+            <Image className="thread-front__art" src={`/${book.cover}`} alt="" width={1024} height={498} unoptimized priority />
+          ) : <NightScene id="now" />}
           {book && <p className="eyebrow">Моя нить · {formatIsoDate(birthDate)}</p>}
           <h1 className="display">{THREAD_REPORT_TITLE}</h1>
           {book && <p>Личный год {book.year.value} · {book.theme}<br /><small>{formatIsoDate(book.year.start)} — {formatIsoDate(book.year.end)}</small></p>}

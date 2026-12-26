@@ -34,7 +34,7 @@ export function threadBook(thread: LifeThread) {
     rhythm: previous ? `Тема «${theme}» уже встречалась в ${previous.year} году. Если мысленно поставить рядом ${previous.year} и ${year.year} годы, какой выбор вы сделали бы иначе?` : "Отметьте на линии ближайший день рождения. Что вам хотелось бы попробовать к этой дате?",
     rules: "Выберите одно правило на ближайшую неделю. В конце недели вспомните момент, когда оно пригодилось или, наоборот, помешало.",
   };
-  return { year, theme, months, notes, years: thread.years };
+  return { year, theme, months, notes, years: thread.years, cover: `thread-book/covers/year-${year.value}.jpg` };
 }
 
 export type Book = NonNullable<ReturnType<typeof threadBook>>;

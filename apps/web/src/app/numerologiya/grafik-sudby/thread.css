@@ -514,13 +514,36 @@ body .thread-report.stack > * + * {
 .thread-scene { display: block; width: 100%; max-height: 200px; }
 .thread-front {
   text-align: center;
-  padding: clamp(20px, 5vw, 44px) 16px;
-  outline: 1px solid var(--accent-line);
-  outline-offset: -9px;
+  overflow: hidden;
+  padding: 0 0 clamp(26px, 4vw, 42px);
+  background: #130f19;
+  position: relative;
 }
+.thread-front::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--accent-line);
+  border-radius: calc(var(--radius-lg) - 7px);
+  pointer-events: none;
+}
+.thread-front__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+@media (max-width: 560px) {
+  .thread-front__art { aspect-ratio: 1.5; }
+  .thread-front__art[src$="year-6.jpg"] { object-position: 77% center; }
+  .thread-front__art[src$="year-7.jpg"] { object-position: 25% center; }
+}
+.thread-front > :is(p, h1) { padding-inline: 16px; }
 .thread-front .thread-scene { background: none; border: 0; filter: drop-shadow(0 0 5px var(--accent-glow)); }
-.thread-front > p { margin: 14px 0 0; }
-.thread-front .display { margin: 10px auto; font-size: clamp(32px, 6vw, 64px); line-height: 1.1; color: var(--ink); }
+.thread-front > p { margin: 14px auto 0; }
+.thread-front > p.eyebrow { margin-top: -0.5em; position: relative; }
+.thread-front .display { margin: 10px auto; font-size: clamp(34px, 8vw, 64px); line-height: 1.1; color: var(--ink); }
 .thread-front small { color: var(--ink-soft); font-size: 15px; }
 .thread-report .thread-front + p { text-align: center; margin-top: 20px; }
 .thread-report .thread-report__chapter > :is(.thread-note, .eyebrow) { margin-top: 18px; }

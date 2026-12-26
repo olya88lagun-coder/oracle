@@ -42,6 +42,13 @@ describe("natal report PDF", () => {
 });
 
 describe("thread report PDF", () => {
+  test("all nine personal years have cover artwork", () => {
+    for (let year = 1; year <= 9; year++) {
+      const file = path.join(assetsDir, "../../public/thread-book/covers", `year-${year}.jpg`);
+      expect(existsSync(file), file).toBe(true);
+    }
+  });
+
   test("builds the cover, the thread page and the chapters", async () => {
     const thread = calculateLifeThread(DEMO_THREAD_BIRTH, DEMO_TODAY)!;
     const chapters = buildThreadReport(thread, numerologyText);
@@ -50,6 +57,7 @@ describe("thread report PDF", () => {
     // One cover plus a separate illustration for each chapter.
     expect(chapters).toHaveLength(6);
     expect(images(pdf)).toBe(1 + chapters.length);
+    expect(pdf.includes(readFileSync(path.join(assetsDir, "../../public/thread-book/covers/year-5.jpg")))).toBe(true);
     expect(pdf.toString("latin1").match(/\/Subtype \/Link/g)).toHaveLength(chapters.length + 12);
   });
 });

@@ -200,13 +200,14 @@ export function buildThreadReportPdf({ chapters, birthDate, today, assetsDir, de
     doc.on("error", reject);
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     registerPdfFonts(doc, assetsDir);
+    const cover = book && path.join(/*turbopackIgnore: true*/ assetsDir, "../../public", book.cover);
     drawCover(doc, {
       title: THREAD_REPORT_TITLE,
       eyebrow: `${demo ? "Демонстрационный пример" : "Моя нить"} · ${formatIsoDate(birthDate)}`,
       lead: demo ? THREAD_DEMO_LEAD : THREAD_LEAD,
       chapters: [],
       assetsDir,
-      coverImage: path.join(/*turbopackIgnore: true*/ assetsDir, "thread", "hero.jpg"),
+      coverImage: cover && existsSync(cover) ? cover : path.join(/*turbopackIgnore: true*/ assetsDir, "thread", "hero.jpg"),
       coverExtra: () => {
         doc.rect(22, 22, 551, 798).lineWidth(0.6).stroke(COLORS.gold);
         if (!book) return;
