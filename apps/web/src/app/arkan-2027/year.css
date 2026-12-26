@@ -44,12 +44,20 @@
 .year-page details p { color: var(--ink-soft); }
 .year-action { padding: 24px; border-left: 2px solid var(--accent); background: var(--surface); }
 .year-calculation { font-size: 14px; }
-.year-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; margin-bottom: 32px; padding: 20px 24px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
-.year-offer h3 { margin: 0 0 4px; font-size: clamp(22px, 3vw, 28px); }
+.year-offer { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); align-items: center; gap: 20px 36px; margin-bottom: 32px; padding: clamp(20px, 4vw, 52px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 80% 45%, var(--lavender-glow), transparent 52%), var(--surface); }
+.year-offer__copy { display: grid; gap: 14px; align-self: end; }
+.year-offer h3 { margin: 0; font: 400 clamp(30px, 4vw, 48px)/1.08 var(--font-display); text-wrap: balance; }
 .year-offer p { margin: 0; }
-.year-offer > .muted { grid-column: 1 / -1; }
-.year-offer__actions { display: grid; justify-items: center; gap: 4px; }
-.year-offer__actions .button { width: 100%; text-align: center; }
+.year-offer > button { grid-column: 2; grid-row: 1 / span 2; }
+.year-offer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; align-self: start; }
+.year-offer__actions .button { text-align: center; white-space: normal; }
+.year-offer__actions .muted { flex-basis: 100%; font-size: 14px; }
+.year-cover { display: grid; width: 90%; aspect-ratio: 3 / 4; grid-template-rows: auto 1fr auto; position: relative; align-items: center; padding: 10% 8% 10% 11%; color: var(--accent-hover); border-radius: 3px 10px 10px 3px; background: linear-gradient(90deg, #100f15, #40343b 4%, #17131a 7%, transparent 10%), #17141c; box-shadow: 4px 2px var(--accent), 7px 4px #493c36, 12px 18px 36px #0006; }
+.year-cover::after { content: ""; position: absolute; inset: 4% 5% 4% 9%; border: 1px solid var(--accent-line); border-radius: 3px; }
+.year-cover span:first-child { font: 400 26px/1.1 var(--font-display); }
+.year-cover span:last-child { font-size: 14px; }
+.year-cover img { width: 100%; height: auto; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent-line); }
+.year-cover-link { display: grid; align-items: center; min-height: 44px; font-size: 15px; color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
 .year-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 72px 0; }
 .year-guide p { color: var(--ink-soft); }
 .year-method { border-left: 1px solid var(--line-strong); padding-left: 32px; }
@@ -97,7 +105,12 @@
   .year-topics details { padding: 5px 0; }
   .year-share-card { max-width: 430px; margin-inline: auto; }
   .year-reading__pair { gap: 16px; }
-  .year-offer { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .year-offer { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 14px; }
+  .year-offer > button { grid-area: auto; }
+  .year-cover { max-width: 194px; }
+  .year-cover span:first-child { font-size: 21px; }
+  .year-offer__actions { justify-content: center; text-align: center; }
+  .year-offer__actions .button { width: 100%; }
   .year-guide { grid-template-columns: 1fr; gap: 32px; padding: 48px 0; }
   .year-method { padding-left: 20px; }
 }

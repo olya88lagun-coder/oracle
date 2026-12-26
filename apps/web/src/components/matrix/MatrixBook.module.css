@@ -98,3 +98,7 @@
     .leaf[data-back=true] { transform-origin:right center; }
   }
 }
+
+.teaser { display: grid; justify-items: center; justify-self: center; gap: 12px; width: min(100%, 270px); border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.teaser:focus-visible { outline: 2px solid var(--lavender); outline-offset: 6px; }
+.reader button.returnLink { min-height: 48px; background: var(--lavender); color: var(--lavender-ink); font-weight: 600; }

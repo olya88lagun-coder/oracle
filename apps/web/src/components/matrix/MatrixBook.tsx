@@ -77,9 +77,9 @@ function preview(matrix: Matrix, chapter: ReportChapter) {
   return { art, labels, question, intro, body };
 }
 
-export function MatrixBook({matrix, children, price}: {matrix: Matrix; children: ReactNode; price?: string | undefined}) {
+export function MatrixBook({matrix, children, price, coverOnly = false}: {coverOnly?: boolean; matrix: Matrix; children: ReactNode; price?: string | undefined}) {
   const chapters = reportChapters(matrix);
-  const [index, setIndex] = useState(2);
+  const [index, setIndex] = useState(coverOnly ? 0 : 2);
   const [contents, setContents] = useState(false);
   const [ending, setEnding] = useState(false);
   const [leaf, setLeaf] = useState<{ index: number; back: boolean; offset: number } | null>(null);
@@ -153,7 +153,7 @@ export function MatrixBook({matrix, children, price}: {matrix: Matrix; children:
     return (
       <div className={styles.spread}>
         <button type="button" className={styles.art} aria-label={chapter.id === "scenario" ? "Что входит в разбор" : "Перелистнуть на следующую главу"} onClick={() => turn(1)}>
-          <Image src={arcanumImage(page.art, "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt={page.art.name} unoptimized loading="eager" />
+          <Image src={arcanumImage(page.art, "page")} width={ARCANUM_IMAGE_SIZE} height={ARCANUM_IMAGE_SIZE} alt={page.art.name} unoptimized loading={coverOnly ? "lazy" : "eager"} />
           <span>{page.art.name}</span>
         </button>
         <div className={styles.sheet} onClick={() => { if (!window.getSelection()?.toString()) turn(1); }}>
@@ -169,6 +169,11 @@ export function MatrixBook({matrix, children, price}: {matrix: Matrix; children:
   }
   return (
     <>
+      {coverOnly ? (
+        <button type="button" className={styles.teaser} aria-haspopup="dialog" onClick={() => open(index)}>
+          {children}
+        </button>
+      ) : <>
       <div className={styles.preview}>
         <div className={styles.copy}>
           <p className="eyebrow">Глава {index+1} · {chapter.title}</p>
@@ -185,6 +190,7 @@ export function MatrixBook({matrix, children, price}: {matrix: Matrix; children:
       {children}
       <p className="eyebrow">Выберите главу для знакомства</p>
       {chapterList(false)}
+      </>}
       <dialog className={styles.reader} ref={dialog} onClose={() => { setContents(false); setEnding(false); setLeaf(null); }} aria-label="Фрагменты глав Матрицы"
         onKeyDown={e => {
           if (contents) return;
@@ -231,7 +237,12 @@ export function MatrixBook({matrix, children, price}: {matrix: Matrix; children:
           <button type="button" onClick={() => turn(1)}>{ending ? "С начала ›" : index === chapters.length - 1 ? "Итог ›" : "Дальше ›"}</button>
         </div>
         )}
-        <a className={styles.returnLink} href="#report-offer-action" onClick={() => dialog.current?.close()}>{price ? `К оформлению разбора · ${price}` : "К полному разбору"}</a>
+        {coverOnly ? (
+          <button type="button" className={styles.returnLink} onClick={() => {
+            dialog.current?.close();
+            document.getElementById("year-link-offer")?.focus();
+          }}>К описанию книги · {price}</button>
+        ) : <a className={styles.returnLink} href="#report-offer-action" onClick={() => dialog.current?.close()}>{price ? `К оформлению разбора · ${price}` : "К полному разбору"}</a>}
       </dialog>
     </>
   );
