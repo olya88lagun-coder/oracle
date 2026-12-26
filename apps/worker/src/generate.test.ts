@@ -31,7 +31,7 @@ function fakeWriter(): ReportWriter & { calls: number } {
       const labels = input.arcana.map(a => `${a.name} (${a.number})`).join(", ");
       return JSON.stringify({ paragraphs: [
         labels + ". " + LONG.repeat(4),
-        "Пример из жизни. " + LONG.repeat(4),
+        "Пример расчёта цены заказа. " + LONG.repeat(4),
         "Вопрос для проверки. " + LONG.repeat(4),
       ] });
     },

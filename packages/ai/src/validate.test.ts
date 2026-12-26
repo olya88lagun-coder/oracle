@@ -157,3 +157,13 @@ describe("chapter length", () => {
     expect(validateChapter(core, ["а".repeat(250), "б".repeat(250), "в".repeat(250)].join("\n\n"))).toEqual({ ok: false, reason: "length" });
   });
 });
+
+test("screens vague openings and the generic advice seen in a paid money chapter", () => {
+  for (const line of ["Что если бы вы могли", "Что, если попробовать", "Колесо может зайти в перекос", "Может помочь помочь"]) {
+    expect(validateChapter(core, line + " " + labels + proseAnswer())).toEqual({ ok: false, reason: "filler" });
+  }
+  const money = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "money")!;
+  const generic = "Иерофант (5), Император (4). Отдохните после работы. " + proseAnswer();
+  expect(validateChapter(money, generic)).toEqual({ ok: false, reason: "off_topic" });
+  expect(validateChapter(money, "Обсудите цену заказа. " + generic).ok).toBe(true);
+});
