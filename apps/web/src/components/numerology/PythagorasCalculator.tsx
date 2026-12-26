@@ -12,7 +12,14 @@ export function PythagorasCalculator({ summaries, fatePages, pairHref }: { summa
     event.preventDefault();
     const next = squareOutcome(input.current?.value ?? "", new Date());
     setOutcome(next);
-    if (next.ok) reachNumerologyGoal("pythagoras_calculated");
+    if (next.ok) {
+      reachNumerologyGoal("pythagoras_calculated");
+      requestAnimationFrame(() => {
+        const title = document.getElementById("square-result-title");
+        title?.focus({ preventScroll: true });
+        title?.scrollIntoView({ block: "start" });
+      });
+    }
     else input.current?.focus();
   }
   const error = outcome && !outcome.ok ? outcome.error : "";

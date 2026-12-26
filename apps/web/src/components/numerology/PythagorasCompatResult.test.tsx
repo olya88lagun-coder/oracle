@@ -20,6 +20,9 @@ test("pair square: captioned table, nine cells with both people and the relation
   const html = render(PAIR_FIXTURES.allRelations);
   expect(html).toContain("Ваши квадраты Пифагора");
   expect(html).toContain("<caption");
+  expect(html).toContain("Узнать общий аркан бесплатно");
+  expect(html.indexOf('class="square-next"')).toBeLessThan(html.indexOf('class="square-fold"'));
+  expect(html).toContain('Похожи по ячейке');
   expect((html.match(/<td/g) ?? []).length).toBe(9);
   expect((html.match(/Вы: /g) ?? []).length).toBeGreaterThanOrEqual(9);
   expect((html.match(/Партнёр: /g) ?? []).length).toBeGreaterThanOrEqual(9);

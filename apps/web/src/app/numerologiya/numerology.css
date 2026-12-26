@@ -892,3 +892,58 @@
 .numerology-page .fate-circle__node.is-active text { fill: var(--accent-ink); font-weight: 700; font-size: 18px; }
 .numerology-page .fate-circle__core { fill: var(--accent); }
 
+
+#square-result-title, #pair-result-title { scroll-margin-top: 100px; }
+.numerology-square__grid { margin-inline: auto; }
+.numerology-square__grid .square-leading {
+  background: radial-gradient(ellipse at top, #d5aa6738, #d5aa6709);
+  box-shadow: inset 0 0 0 1px #d5aa6770;
+}
+.square-next {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 12px 22px;
+  margin: 0 0 24px;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: linear-gradient(125deg, #13121a, #332b40);
+}
+.square-next__art {
+  grid-row: 1 / 4;
+  background: center / cover;
+  border-radius: 12px;
+}
+.square-next h3 { font-size: clamp(23px, 3vw, 30px); line-height: 1.1; margin: 0; }
+.square-next p { color: var(--ink-soft); margin: 0; }
+.square-next .button, .square-repeat .button {
+  justify-self: start;
+  white-space: normal;
+  height: auto;
+  text-align: center;
+  line-height: 1.3;
+  padding: 14px 18px;
+}
+.square-next [role=status] { grid-column: 1/-1; }
+.square-fold { border-bottom: 1px solid var(--line); }
+.square-fold summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .square-next { grid-template-columns: 72px minmax(0,1fr); padding: 14px; gap: 12px; }
+  .square-next__art { grid-row: 1; min-height: 84px; }
+  .square-next p, .square-next .button { grid-column: 1/-1; width: 100%; }
+  .square-next h3 { align-self: center; overflow-wrap: anywhere; font-size: 21px; }
+  .numerology-square__grid td { padding: 8px 3px; overflow-wrap: anywhere; }
+}
+
+.numerology-square .year-result__header { margin-bottom: 12px; padding-bottom: 12px; }
+.numerology-square .year-result__header p:last-child { margin-bottom: 0; }
+.numerology-square__grid .numerology-square__name { hyphens: auto; }
+@media (max-width: 640px) {
+  .numerology-square__grid { margin-bottom: 16px; }
+  .numerology-square__grid .numerology-square__name { font-size: 13px; }
+}

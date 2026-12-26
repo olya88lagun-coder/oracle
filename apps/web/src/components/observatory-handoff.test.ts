@@ -13,6 +13,14 @@ describe("observatory handoff", () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+  test("a single square pre-fills only the first date of the pair, once", () => {
+    const input = { a: "1990-03-07" };
+    expect(writeHomeHandoff("squarePair", input)).toBe(true);
+    expect(takeHomeHandoff("compat")).toBeNull();
+    expect(takeHomeHandoff("squarePair")).toEqual(input);
+    expect(takeHomeHandoff("squarePair")).toBeNull();
+  });
+
   test("passes both dates in the tab only, and consumes them once", () => {
     const input = { a: "1990-05-12", b: "1989-04-06" };
     expect(writeHomeHandoff("compat", input)).toBe(true);

@@ -1,27 +1,35 @@
 "use client";
 
 import Image from "next/image";
+import { takeHomeHandoff } from "../observatory-handoff";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { reachNumerologyGoal } from "@/lib/numerology";
 import { pairOutcome, type PairOutcome } from "@/lib/pythagoras-compat";
 import { PythagorasCompatResult, type PairTexts } from "./PythagorasCompatResult";
 
-// Даты живут только в состоянии страницы: ни в адресе, ни в хранилище браузера, ни на сервере
+// Одноразовый перенос в пределах вкладки только по явному переходу.
 export function PythagorasCompatCalculator({ texts }: { texts: PairTexts }) {
   const you = useRef<HTMLInputElement>(null);
   const partner = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<PairOutcome | null>(null);
+  useEffect(() => {
+    const pending = takeHomeHandoff("squarePair");
+    if (you.current && !you.current.value && typeof pending?.a === "string") you.current.value = pending.a;
+  }, []);
   function compare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = pairOutcome(you.current?.value ?? "", partner.current?.value ?? "", new Date());
     setOutcome(next);
-    if (next.ok) reachNumerologyGoal("pythagoras_compat_calculated");
+    if (next.ok) {
+      reachNumerologyGoal("pythagoras_compat_calculated");
+      requestAnimationFrame(() => {
+        const title = document.getElementById("pair-result-title");
+        title?.focus({ preventScroll: true });
+        title?.scrollIntoView({ block: "start" });
+      });
+    }
     else (next.field === "you" ? you : partner).current?.focus();
   }
-  const resultKey = outcome?.ok ? outcome.key : null;
-  useEffect(() => {
-    if (resultKey) document.getElementById("pair-result-title")?.focus();
-  }, [resultKey]);
   const error = (field: "you" | "partner") => (outcome && !outcome.ok && outcome.field === field ? outcome.error : "");
   const field = (name: "you" | "partner", label: string, ref: typeof you) => {
     const id = `pair-${name}-date`;

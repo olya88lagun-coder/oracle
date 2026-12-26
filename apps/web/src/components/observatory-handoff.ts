@@ -1,8 +1,9 @@
-// Одноразовая передача данных между главной и калькулятором в пределах вкладки.
+// Одноразовая передача данных между страницами в пределах вкладки.
 // Не использовать URL, localStorage или сервер для личных исходных данных.
 import type { City } from "@oracle/geo";
 
 type Inputs = {
+  squarePair: { a: string };
   compat: { a: string; b: string };
   natal: { date: string; time: string; unknownTime: boolean; city: City };
   spread: { question: string };
