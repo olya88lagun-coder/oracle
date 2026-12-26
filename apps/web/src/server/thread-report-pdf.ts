@@ -157,9 +157,12 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
     const pair = last ? needed + 6 + measure(last) : needed;
     const remaining = PDF_PAGE.height - MARGIN.bottom - doc.y;
     const target = pair <= 690 ? pair : needed;
+    const balanceEnd = (id === "years" || id === "periods") && i >= entries.length - 2;
     // Split longer sections between paragraphs if the current page still has room.
     if (id === "rules" && i === entries.length - 1 && remaining < needed + 240 && remaining < 560) {
       newPage(doc);
+    } else if (balanceEnd && pair <= 690) {
+      ensureSpace(doc, target);
     } else if (target > remaining && needed > 290 && remaining >= 180) {
       doc.font("body").fontSize(12.5);
       ensureSpace(doc, 54 + doc.heightOfString(block.paragraphs[0] ?? "", body));
@@ -169,7 +172,12 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
     doc.font("bodyBold").fontSize(14);
     if (id === "now" && calendar && i >= 2) doc.addNamedDestination(`month-${i - 1}`, "XYZ", 0, doc.y, null);
     if (block.heading) doc.fillColor(COLORS.accent).text(block.heading, left, doc.y + 4, heading);
-    for (const p of block.paragraphs) {
+    for (const [index, p] of block.paragraphs.entries()) {
+      // If the last pair is too long, keep the end of the penultimate entry with the final one.
+      if (balanceEnd && last && pair > 690 && index > 0 && index === block.paragraphs.length - 2) {
+        const tail = measure({ paragraphs: block.paragraphs.slice(index) }) + 6 + measure(last);
+        if (tail <= 690) ensureSpace(doc, tail);
+      }
       doc.font("body").fontSize(12.5);
       const needed = doc.heightOfString(p, body);
       if (needed < 250) ensureSpace(doc, needed);

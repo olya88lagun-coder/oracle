@@ -187,7 +187,6 @@
 }
 
 /* Страница разбора нити (/portret/razbor/<id>): оглавление и главы; цвета — переменные globals.css, без движения */
-.thread-report__chapter { scroll-margin-top: 16px; }
 .thread-report__block { min-width: 0; }
 .thread-report__block h3 { margin: 8px 0 0; font-size: 18px; color: var(--accent); }
 .thread-report__toc-link, .thread-report__back { display: inline-flex; align-items: center; min-height: 44px; }
@@ -529,7 +528,8 @@ body .thread-report.stack > * + * {
 .thread-report .thread-report__block + .thread-report__block { border-top: 1px solid var(--line); padding-top: 22px; }
 .thread-report .thread-report__chapter > .eyebrow { border: 0; padding: 0; }
 .thread-note { padding: 16px 20px; background: var(--surface-3); border-left: 2px solid var(--accent); line-height: 1.65; }
-.thread-report :is(.thread-report__chapter, .thread-report__block, #thread-calendar, #thread-report-contents) { scroll-margin-top: 24px; }
+.thread-report .thread-report__chapter { scroll-margin-top: 64px; }
+.thread-report :is(.thread-report__block, #thread-calendar, #thread-report-contents) { scroll-margin-top: 24px; }
 .thread-report .thread-report__block { padding-block: 12px; }
 .thread-report .thread-report__block:target h3 { color: var(--accent-hover); }
 .thread-report .thread-up { display: inline-block; padding-block: 10px; color: var(--accent); font-size: 15px; }

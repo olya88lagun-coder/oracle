@@ -68,6 +68,17 @@ export function calendarMatches(book: Book, blocks: readonly Block[]) {
 }
 
 export function readingBlocks(id: ThreadChapterId, blocks: readonly Block[], book: Book | null) {
+  if (id === "periods") {
+    let explained = false;
+    return blocks.map((block) => ({
+      ...block,
+      paragraphs: block.paragraphs.map((p) => p.replace(/Период считается по дате рождения\./g, (sentence) => {
+        if (explained) return "";
+        explained = true;
+        return sentence;
+      }).replace(/ {2,}/g, " ").trim()).filter(Boolean),
+    }));
+  }
   if (id === "rhythm" && book) {
     const peak = book.years.find((item) => item.year >= book.year.year && item.value === 8);
     if (peak) return blocks.map((block) => ({
