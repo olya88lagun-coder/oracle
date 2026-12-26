@@ -15,7 +15,7 @@ import { prepareMatrixHandoff, yearArcanumPath } from "@/lib/year-arcana";
 import { yearAdvice } from "@/lib/year-arcana-advice";
 import { MATRIX_REPORT_TITLE_ID } from "../matrix/matrix-ids";
 import { YearCardActions } from "./YearCardActions";
-import { YearMatrixBridge } from "./YearMatrixBridge";
+import { YearMatrixBridge, YearTopicLink } from "./YearMatrixBridge";
 
 function YearOffer({ iso }: { iso: string }) {
   const ref = useYearView<HTMLHeadingElement>("year_arcana_offer_view");
@@ -74,11 +74,13 @@ export function YearResult({ result, arcanum, iso, day, month, returnTo }: { res
       <div className="year-topics">
         <h3>Что вас сейчас волнует?</h3>
         {(["love", "money", "task"] as const).map(key => (
-          <details key={key} onToggle={event => {
-            if (event.currentTarget.open) reachYearGoal(`year_arcana_${key}_open`);
+          <details key={key} open={returnTo === key} data-restored={returnTo === key ? "yes" : undefined} onToggle={event => {
+            if (event.currentTarget.open && event.currentTarget.dataset.restored !== "yes") reachYearGoal(`year_arcana_${key}_open`);
+            delete event.currentTarget.dataset.restored;
           }}>
             <summary>{{ love: "Отношения", money: "Деньги и работа", task: "Самореализация" }[key]}</summary>
             {arcanum[key].map(text => <p key={text}>{text}</p>)}
+            <YearTopicLink topic={key} iso={iso} />
           </details>
         ))}
       </div>
