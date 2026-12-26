@@ -35,7 +35,7 @@ function fakeWriter(answer: (input: NatalChapterInput) => string | Promise<strin
   return writer;
 }
 // Глава об аспектах длиннее остальных: ей нужен ответ побольше
-const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : prose(input.chapter === "aspects" ? 6 : 4));
+const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? "Как обсудить оплату? " + prose() : prose(input.chapter === "aspects" ? 6 : 4));
 const inputOf = (id: string) => buildNatalChapterInputs(chart).find((input) => input.chapter === id)!;
 
 describe("buildNatalChapterInputs", () => {
@@ -153,7 +153,7 @@ describe("validateNatalChapter", () => {
     expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Семь дней подряд выполняйте одно простое действие." }))).toEqual({ ok: false, reason: "vague" });
     expect(validateNatalChapter(inputOf("work"), `${prose(3)}
 
-Карьера и профессиональный путь связаны с десятым домом.`).ok).toBe(true);
+Карьера и профессиональный путь связаны с десятым домом. Как обсудить оплату?`).ok).toBe(true);
   });
 
   test("rejects the filler phrases from two on, and lets one through", () => {
@@ -339,5 +339,35 @@ describe("generateNatalReport", () => {
     });
     await generateNatalReport(writer, chart, { concurrency: 2 });
     expect(peak).toBe(2);
+  });
+});
+
+describe("текст для читателя", () => {
+  test("просит заново написать шаблонное начало, повторы и выдуманную историю семьи", () => {
+    for (const opening of ["Представьте, что", "Вы готовы помочь помочь другу.", "От матери вы унаследовали любовь к порядку."]) {
+      expect(validateNatalChapter(inputOf("core"), opening + " " + prose()).ok).toBe(false);
+    }
+  });
+  test("возвращает главу о деньгах на доработку и принимает исправление", async () => {
+    const writer = fakeWriter(() => prose());
+    const input = inputOf("work");
+    expect((await generateNatalChapter(writer, input, { attempts: 2 })).source).toBe("fallback");
+    expect(writer.prompts[1]?.system).toContain("обсуди оплату");
+    expect(validateNatalChapter(input, goodAnswer(input)).ok).toBe(true);
+  });
+  test("сохраняет связь сценария с картой при недоступности модели", async () => {
+    const variants = new Set<string>();
+    for (let month = 0; month < 12; month++) {
+      const sample = computeNatalChart({ instant: new Date(Date.UTC(1990, month, 7, 8)), latitude: 55.7558, longitude: 37.6173, timeKnown: true });
+      const chapters = await generateNatalReport(null, sample);
+      const scene = chapters.at(-1)?.scenario;
+      expect(scene?.pattern).toContain("Асцендент");
+      expect(scene?.resource).toContain("Солнце");
+      expect(scene?.tension).toContain("Луна");
+      expect(scene?.question).toMatch(/\?$/);
+      expect(JSON.stringify(chapters)).not.toMatch(/undefined|\[object Object\]/);
+      variants.add(scene?.resource ?? "");
+    }
+    expect(variants.size).toBe(12);
   });
 });

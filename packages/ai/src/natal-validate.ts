@@ -77,5 +77,8 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
+  if (/^\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
+  if (/вы унаследовали|вам передал(?:а|и)? (?:отец|мать|родители)|вы с детства|через призму|раскрыть свой потенциал|энергия вселенной|ваша звезда тускнеет/iu.test(text)) return { ok: false, reason: "off_topic" };
+  if (input.chapter === "work" && !/оплат|платят|(?:^|\s)цен(?:а|у|ы|е|ой)(?![а-яё])|стоимост|доход|зарплат|гонорар|ставк|деньг|денег|заработ|бюджет/iu.test(text)) return { ok: false, reason: "off_topic" };
   return { ok: true, chapter };
 }
