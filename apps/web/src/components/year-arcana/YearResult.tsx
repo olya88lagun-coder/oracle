@@ -1,7 +1,7 @@
 "use client";
 
-import type { Arcanum } from "@oracle/content";
-import { MATRIX_REPORT_PRICE_KOPECKS, type YearArcana } from "@oracle/core";
+import { arcanumByNumber, type Arcanum } from "@oracle/content";
+import { calculateMatrix, parseBirthDate, MATRIX_REPORT_PRICE_KOPECKS, type YearArcana } from "@oracle/core";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -16,26 +16,42 @@ import { yearAdvice } from "@/lib/year-arcana-advice";
 import { MATRIX_REPORT_TITLE_ID } from "../matrix/matrix-ids";
 import { YearCardActions } from "./YearCardActions";
 import { YearMatrixBridge, YearTopicLink } from "./YearMatrixBridge";
+import { MatrixBook } from "../matrix/MatrixBook";
 
 function YearOffer({ iso }: { iso: string }) {
   const ref = useYearView<HTMLHeadingElement>("year_arcana_offer_view");
+  const date = parseBirthDate(iso, new Date());
+  if (!date) return null;
+  const matrix = calculateMatrix(date);
+  const center = arcanumByNumber(matrix.E);
+  const price = `${MATRIX_REPORT_PRICE_KOPECKS / 100} ₽`;
   return <aside className="year-offer" aria-labelledby="year-offer-title">
-    <div>
-      <h3 id="year-offer-title" ref={ref}>Полный разбор Матрицы</h3>
-      <p>Персональный разбор по вашей дате рождения. Семь глав, в том числе о личности, отношениях и деньгах. В конце — упражнение на 7 дней. Разбор можно скачать в PDF.</p>
+    <div className="year-offer__copy">
+      <p className="eyebrow">Полный разбор Матрицы · {price}</p>
+      <h3 id="year-offer-title" ref={ref}>Что повторяется из года в год?</h3>
+      <p>Когда вы в последний раз согласились, хотя хотели отказать? В книге вы сможете разобрать похожие ситуации через арканы вашей Матрицы.</p>
+      <p>Семь глав о характере, отношениях, деньгах и семейных привычках. В конце — эксперимент на семь дней, чтобы попробовать другой способ действовать.</p>
     </div>
+    <MatrixBook key={iso} matrix={matrix} coverOnly price={price}>
+      <span className="year-cover">
+        <span>Матрица судьбы</span>
+        <Image src={arcanumImage(center, "page")} width={360} height={360} alt="" unoptimized />
+        <span>Центр · {center.number} · {center.name}</span>
+      </span>
+      <span className="year-cover-link">Листать фрагменты бесплатно →</span>
+    </MatrixBook>
     <div className="year-offer__actions">
       <Link className="button" href={`${MATRIX_PATH}#${MATRIX_REPORT_TITLE_ID}`} prefetch={false} id="year-link-offer" onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         rememberYearReturn(iso, "offer");
         prepareMatrixHandoff(sessionStore(), iso, "offer");
         reachYearGoal("year_arcana_offer_click");
-      }}>Что входит в разбор за {MATRIX_REPORT_PRICE_KOPECKS / 100} ₽</Link>
+      }}>Что входит в разбор за {price}</Link>
       <a className="touch-link" href="/examples/matrix.pdf" onClick={() => reachYearGoal("year_arcana_pdf_click")} target="_blank" rel="noopener">
         Посмотреть пример PDF<span className="visually-hidden"> (откроется в новой вкладке)</span>
       </a>
+      <p className="muted">Разовая покупка · Книга в личном кабинете и PDF. Прогноз на 2027 год в книгу не входит.</p>
     </div>
-    <p className="muted">Расчёт Матрицы бесплатный. Полный разбор — отдельная покупка, без годового прогноза. Дата перейдёт в Матрицу только в этой вкладке.</p>
   </aside>;
 }
 
