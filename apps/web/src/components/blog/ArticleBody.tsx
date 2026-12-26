@@ -1,4 +1,5 @@
 import { ARTICLE_BASIS, parseMarkdown, type Article, type Inline } from "@oracle/content/articles";
+import { CycleExample } from "./ArticlePractice";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -23,6 +24,7 @@ export function ArticleBody({ article }: { article: Article }) {
         block.type === "h2" ? (
           <Fragment key={index}>
             <h2>{block.text}</h2>
+            {article.slug === "devyatiletniy-tsikl-v-numerologii" && block.text === "Переход от 9 к 1 на одной дате" && <CycleExample />}
             {article.slug === "matritsa-sovmestimosti-rasshifrovka" && block.text === "Пример: как прочитать результат по порядку" && (
               <figure style={{ maxWidth: 384, marginInline: "auto" }}>
                 <Image

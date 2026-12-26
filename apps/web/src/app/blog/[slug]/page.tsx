@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { articlePractice } from "@/components/blog/ArticlePractice";
 import { ArticleStudyFigure } from "@/components/blog/ArticleStudyFigure";
 import { ArticleBody } from "@/components/blog/ArticleBody";
 import { ArticleToc } from "@/components/blog/ArticleToc";
@@ -63,6 +64,7 @@ export default async function BlogPostPage({ params }: Params) {
   const content = Body ? <Body /> : article ? <ArticleBody article={article} /> : null;
   if (!post || !content) notFound();
   const related = relatedPosts(post);
+  const practice = articlePractice(post.slug) ?? { ...PRACTICE_BY_TOPIC[post.topic], label: "Перейти", example: null };
   return (
     <main className="blog-article-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(blogPostJsonLd(post)) }} />
@@ -102,10 +104,11 @@ export default async function BlogPostPage({ params }: Params) {
         </div>
         <aside className="blog-practice" aria-label="Практика по теме статьи">
           <p className="blog-practice__label">Практика по теме</p>
-          <h2>{PRACTICE_BY_TOPIC[post.topic].title}</h2>
-          <p>{PRACTICE_BY_TOPIC[post.topic].text}</p>
-          <Link className="matrix-link" href={PRACTICE_BY_TOPIC[post.topic].href}>
-            Перейти
+          <h2>{practice.title}</h2>
+          {practice.example}
+          <p>{practice.text}</p>
+          <Link className="matrix-link" href={practice.href}>
+            {practice.label}
           </Link>
           {post.topic === "matrix" && (
             <p><Link className="matrix-link touch-link" href={ARCANA_HUB_PATH}>Справочник: значения всех 22 арканов</Link></p>
