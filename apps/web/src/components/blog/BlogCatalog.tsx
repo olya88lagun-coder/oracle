@@ -1,5 +1,7 @@
 "use client";
 
+import { catalogPath, pageCount, PAGE_SIZE } from "./pagination";
+import styles from "./pagination.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -22,8 +24,6 @@ export type CatalogTopic = { topic: BlogTopic; label: string; count: number };
 
 type Filter = "all" | BlogTopic;
 
-const PAGE_SIZE = 9;
-
 const countWord = (count: number): string => {
   const last = count % 10;
   const tens = count % 100;
@@ -41,7 +41,7 @@ function Meta({ post }: { post: CatalogPost }) {
 }
 
 // Каталог блога: свежий главный материал, фильтр-чипы и сетка с «показать ещё»
-export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; topics: readonly CatalogTopic[] }) {
+export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts: readonly CatalogPost[]; topics: readonly CatalogTopic[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [lead, ...rest] = posts;
@@ -67,13 +67,15 @@ export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; 
   const matches = (post: CatalogPost) => filter === "all" || post.topic === filter;
   const filteredRest = useMemo(() => rest.filter((post) => filter === "all" || post.topic === filter), [rest, filter]);
   const total = posts.filter(matches).length;
-  const shown = filteredRest.slice(0, visible);
-  const hasMore = filteredRest.length > visible;
+  const offset = filter === "all" ? (page - 1) * PAGE_SIZE : 0;
+  const shown = filteredRest.slice(offset, offset + visible);
+  const hasMore = filteredRest.length > offset + visible;
+  const pages = pageCount(posts.length);
   if (!lead) return null;
 
   return (
     <>
-      <section className="blog-lead" aria-labelledby="blog-lead-title" hidden={!matches(lead)}>
+      {offset === 0 && <section className="blog-lead" aria-labelledby="blog-lead-title" hidden={!matches(lead)}>
         <div className="matrix-wrap blog-lead__inner">
           <Link href={lead.path} className="blog-lead__art">
             <Image src={lead.imageUrl} alt={lead.imageAlt} fill preload sizes="(min-width: 860px) calc(100vw - 128px), 100vw" />
@@ -90,7 +92,7 @@ export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; 
             </Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="matrix-wrap blog-cat" aria-label="Все материалы">
         <div className="blog-filters-row">
@@ -138,6 +140,16 @@ export function BlogCatalog({ posts, topics }: { posts: readonly CatalogPost[]; 
             </button>
           </div>
         ) : null}
+        {filter === "all" && pages > 1 && (
+          <nav className={styles.pages} aria-label="Страницы блога">
+            {Array.from({ length: pages }, (_, i) => (
+              <Link key={i} href={catalogPath(i + 1)} aria-label={`Страница ${i + 1}`}
+                aria-current={page === i + 1 ? "page" : undefined}>
+                {i + 1}
+              </Link>
+            ))}
+          </nav>
+        )}
       </section>
     </>
   );
