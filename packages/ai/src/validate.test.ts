@@ -4,12 +4,13 @@ import { buildPrompt } from "./prompt";
 import { EXAMPLE_MATRIX, proseAnswer, SCENARIO_ANSWER } from "./testing";
 import { describeAnswer, validateChapter } from "./validate";
 
+const labels = "Луна (18), Сила (11). ";
 const core = buildChapterInputs(EXAMPLE_MATRIX)[0]!;
 const scenario = buildScenarioInput(EXAMPLE_MATRIX, []);
 
 describe("validateChapter", () => {
   test("accepts prose wrapped in a code fence and trims it", () => {
-    const result = validateChapter(core, "```json\n" + proseAnswer() + "\n```");
+    const result = validateChapter(core, "```json\n" + labels + proseAnswer() + "\n```");
 
     expect(result.ok && result.chapter.id).toBe("core");
     expect(result.ok && result.chapter.source).toBe("ai");
@@ -17,7 +18,7 @@ describe("validateChapter", () => {
   });
 
   test("accepts paragraphs that contain raw line breaks and tabs inside the JSON strings", () => {
-    const paragraph = "а".repeat(200);
+    const paragraph = labels + "а".repeat(200);
     const raw = `{"paragraphs": ["${paragraph}\n${paragraph}", "${"б".repeat(300)}\t${"б".repeat(300)}", "${"в".repeat(400)}"]}`;
 
     const result = validateChapter(core, raw);
@@ -26,7 +27,7 @@ describe("validateChapter", () => {
   });
 
   test("keeps escaped quotes and backslashes while repairing line breaks", () => {
-    const raw = `{"paragraphs": ["${"а".repeat(400)} \\"цитата\\" и слеш \\\\\n${"а".repeat(400)}", "${"б".repeat(400)}", "${"в".repeat(400)}"]}`;
+    const raw = `{"paragraphs": ["${labels}${"а".repeat(400)} \\"цитата\\" и слеш \\\\\n${"а".repeat(400)}", "${"б".repeat(400)}", "${"в".repeat(400)}"]}`;
 
     const result = validateChapter(core, raw);
 
@@ -42,7 +43,7 @@ describe("validateChapter", () => {
   });
 
   test("accepts plain text paragraphs separated by blank lines, with the model's own quotes", () => {
-    const first = `Аркан 11 Сила — это "тихая сила" и мягкая настойчивость. ${"а".repeat(500)}`;
+    const first = `Луна (18). Аркан 11 Сила — это "тихая сила" и мягкая настойчивость. ${"а".repeat(500)}`;
     const raw = [first, "б".repeat(400), "в".repeat(400)].join("\n\n");
 
     const result = validateChapter(core, raw);
@@ -51,18 +52,18 @@ describe("validateChapter", () => {
   });
 
   test("takes single line breaks as paragraph breaks when there are no blank lines", () => {
-    const result = validateChapter(core, ["а".repeat(400), "б".repeat(400), "в".repeat(400)].join("\n"));
+    const result = validateChapter(core, [labels + "а".repeat(400), "б".repeat(400), "в".repeat(400)].join("\n"));
 
     expect(result.ok && result.chapter.paragraphs).toHaveLength(3);
   });
 
   test("joins lines of one paragraph that the model wrapped", () => {
-    const wrapped = `${"а".repeat(200)}\n${"а".repeat(200)}`;
+    const wrapped = `${labels}${"а".repeat(200)}\n${"а".repeat(200)}`;
     const raw = [wrapped, "б".repeat(400), "в".repeat(400)].join("\n\n");
 
     const result = validateChapter(core, raw);
 
-    expect(result.ok && result.chapter.paragraphs?.[0]).toBe(`${"а".repeat(200)} ${"а".repeat(200)}`);
+    expect(result.ok && result.chapter.paragraphs?.[0]).toBe(`${labels}${"а".repeat(200)} ${"а".repeat(200)}`);
   });
 
   test.each([
@@ -94,6 +95,16 @@ describe("validateChapter", () => {
     expect(source).toBeTruthy();
     const copied = [source!, "б".repeat(400), "в".repeat(400)].join("\n\n");
     expect(validateChapter(core, copied)).toEqual({ ok: false, reason: "repeat" });
+  });
+
+  test("rejects duplicates and checks the actual arcana, not just answer length", () => {
+    const p = labels + "Ситуация из разговора. ".repeat(16);
+    expect(validateChapter(core, [p, p, p].join("\n\n"))).toEqual({ ok: false, reason: "repeat" });
+    for (const prefix of ["", "Луна (11), Сила (18). ", labels + "99-й аркан. ", labels + "Маг (1). "]) {
+      expect(validateChapter(core, prefix + proseAnswer())).toEqual({ ok: false, reason: "missing_data" });
+    }
+    const fields = JSON.parse(SCENARIO_ANSWER);
+    expect(validateChapter(scenario, JSON.stringify({ ...fields, tension: fields.resource }))).toEqual({ ok: false, reason: "repeat" });
   });
 
   test("accepts the seven scenario fields", () => {
@@ -136,7 +147,7 @@ describe("buildPrompt", () => {
 
 describe("chapter length", () => {
   test("accepts a chapter of about a thousand characters, which the model often returns", () => {
-    const result = validateChapter(core, ["а".repeat(330), "б".repeat(330), "в".repeat(330)].join("\n\n"));
+    const result = validateChapter(core, [labels + "а".repeat(330), "б".repeat(330), "в".repeat(330)].join("\n\n"));
 
     expect(result.ok).toBe(true);
   });

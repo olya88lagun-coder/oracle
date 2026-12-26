@@ -14,7 +14,13 @@ function writer(answer: (prompt: Prompt, call: number) => Promise<string>): Repo
   return { name: "fake", calls, complete: async (prompt) => answer(prompt, calls.push(prompt)) };
 }
 
-const good = (prompt: Prompt) => Promise.resolve(isScenario(prompt) ? SCENARIO_ANSWER : proseAnswer());
+function answer(prompt: Prompt): string {
+  if (isScenario(prompt)) return SCENARIO_ANSWER;
+  const input: import("./input").ChapterInput = JSON.parse(prompt.user);
+  return input.arcana.map(a => `${a.name} (${a.number})`).join(", ") + ". " + proseAnswer();
+}
+
+const good = (prompt: Prompt) => Promise.resolve(answer(prompt));
 
 describe("generateReport", () => {
   test("without a writer builds all seven chapters from the blocks", async () => {
@@ -40,7 +46,7 @@ describe("generateReport", () => {
     const fake = writer((prompt) => {
       if (JSON.parse(prompt.user).chapter !== "core") return good(prompt);
       core += 1;
-      return Promise.resolve(core < 3 ? "не json" : proseAnswer());
+      return Promise.resolve(core < 3 ? "не json" : answer(prompt));
     });
 
     const chapters = await generateReport(fake, EXAMPLE_MATRIX);
@@ -69,7 +75,7 @@ describe("generateReport", () => {
         peak = Math.max(peak, active);
         await new Promise((resolve) => setTimeout(resolve, 5));
         active -= 1;
-        return isScenario(prompt) ? SCENARIO_ANSWER : proseAnswer();
+        return answer(prompt);
       });
       const chapters = await generateReport(fake, EXAMPLE_MATRIX, { concurrency });
       return { peak, ids: chapters.map((chapter) => chapter.id) };
@@ -106,13 +112,13 @@ describe("generateReport", () => {
 });
 
 describe("fallbackChapter", () => {
-  test("starts with the chapter description and labels arcana in multi-arcana chapters", () => {
+  test("explains the positions in everyday language", () => {
     const [, task, love] = buildChapterInputs(EXAMPLE_MATRIX);
 
     const loveChapter = fallbackChapter(love!);
-    expect(loveChapter.paragraphs![0]).toBe(love!.position);
-    expect(loveChapter.paragraphs![1]).toMatch(/^Точка любви — 7 Колесница\. /);
-    expect(fallbackChapter(task!).paragraphs!.some((paragraph) => paragraph.startsWith("В ресурсе: "))).toBe(true);
+    expect(loveChapter.paragraphs![0]).toContain("Колесница (7)");
+    expect(loveChapter.paragraphs![1]).toMatch(/сердце матрицы/i);
+    expect(fallbackChapter(task!).paragraphs!.some((paragraph) => paragraph.includes("Колесо Фортуны (10)"))).toBe(true);
   });
 
   test("builds a scenario that passes the scenario schema", () => {
@@ -122,4 +128,12 @@ describe("fallbackChapter", () => {
     expect(chapter.source).toBe("fallback");
     expect(validateChapter(input, JSON.stringify(chapter.scenario)).ok).toBe(true);
   });
+});
+
+test("retries the affected chapter and passes the accepted opening to the final chapter", async () => {
+  const fake = writer(async prompt => JSON.parse(prompt.user).chapter === "love" ? proseAnswer() : answer(prompt));
+  const chapters = await generateReport(fake, EXAMPLE_MATRIX, { attempts: 2 });
+  expect(chapters.filter(c => c.source === "fallback").map(c => c.id)).toEqual(["love"]);
+  expect(fake.calls.filter(p => p.system.includes("Проверь подписи выше"))).toHaveLength(1);
+  expect(JSON.parse(fake.calls.at(-1)!.user).previous[2]).toBe(chapters[2]!.paragraphs![0]);
 });

@@ -7,11 +7,11 @@ const LONG = "Этот абзац нужен для проверки длины 
 
 // Так модель отвечает по промпту: абзацы обычным текстом через пустую строку
 export function proseAnswer(paragraphs = 4, repeat = 4): string {
-  return Array.from({ length: paragraphs }, () => LONG.repeat(repeat).trim()).join("\n\n");
+  return Array.from({ length: paragraphs }, (_, i) => `Абзац ${i + 1}. ${LONG.repeat(repeat).trim()}`).join("\n\n");
 }
 
 export const SCENARIO_ANSWER = JSON.stringify({
-  pattern: "Может повторяться привычка терпеть до последнего.",
+  pattern: "В центре — Сила (11). Может повторяться привычка терпеть до последнего.",
   tension: "Напряжение — между выдержкой и усталостью.",
   resource: "Опора — спокойная уверенность.",
   blindSpot: "Легко не замечать собственную злость.",
