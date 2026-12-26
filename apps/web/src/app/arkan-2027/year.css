@@ -104,20 +104,44 @@
 
 /* Мост в матрицу: матрица человека целиком, три ключевых аркана по названиям и бесплатная кнопка */
 .year-bridge { margin-top: 28px; padding: 24px 20px; border: 1px solid var(--accent-line); border-radius: var(--radius-lg); background: radial-gradient(circle at 100% 0, var(--lavender-glow), transparent 55%), var(--surface); }
-.year-bridge > * { margin: 0; }
-.year-bridge__diagram { min-height: 260px; }
+.year-next { margin: 16px 0 8px; padding: 14px 16px; border-left: 2px solid var(--accent); background: var(--surface); }
+.year-next p { margin: 0; }
+.year-next small { display: block; color: var(--ink-soft); }
+.year-next a { display: inline-flex; align-items: center; min-height: 44px; }
+.year-page .year-bridge.stack > * { margin: 0; }
+.year-page .year-bridge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.year-bridge__diagram { align-self: center; background: radial-gradient(closest-side, #d6ab6a15, transparent); }
+.year-bridge__diagram .matrix-diagram { margin: 0; }
+@media (min-width: 901px) {
+  .year-page .year-bridge { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; column-gap: 24px; padding: 32px; }
+  .year-bridge__diagram { grid-column: 2; grid-row: 1 / span 6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .year-bridge__diagram { animation: year-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes year-rise { from { transform: translateY(12px); opacity: .65; } to { transform: none; opacity: 1; } }
+  }
+}
 .year-bridge__diagram .matrix-diagram svg { max-width: 360px; }
 .year-bridge__keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; }
-.year-bridge__keys li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 12px; border-block: 1px solid var(--line); }
+.year-bridge__keys li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 12px 0; text-align: center; border-block: 1px solid var(--line); }
 .year-bridge__keys img { grid-row: span 2; border-radius: 50%; }
-.year-bridge__keys span, .year-bridge summary { color: var(--ink-soft); font-size: 14px; }
-.year-bridge__keys strong { font: 400 22px/1.2 var(--font-display); }
+.year-bridge__keys span { color: var(--ink-soft); font-size: 14px; }
+.year-bridge__keys strong { font: 400 20px/1.2 var(--font-display); overflow-wrap: anywhere; }
 .year-bridge__prompt { color: var(--accent-hover); }
 .year-bridge p { max-width: 72ch; }
-.year-page .year-bridge details { border: none; padding: 0; }
+
 @media (max-width: 900px) {
-  .year-bridge__keys { grid-template-columns: 1fr; gap: 0; }
-  .year-bridge__keys li { padding: 8px 0; border-bottom: none; }
+  .year-bridge__action { grid-row: 4; }
+  .year-bridge__action + .muted { grid-row: 5; }
+  .year-bridge__keys { gap: 6px; }
+  .year-bridge__keys strong { font-size: 17px; overflow-wrap: anywhere; }
+  .year-bridge__diagram .matrix-diagram svg { max-width: 290px; }
+  .year-bridge__keys li { padding: 8px 0; }
   .year-bridge__keys img { width: 48px; height: 48px; }
   .year-bridge .button { width: 100%; text-align: center; }
+}
+@media (max-width: 410px) {
+  .year-bridge__keys { grid-template-columns: 1fr; }
+  .year-bridge__keys li { grid-template-columns: auto 1fr; justify-items: start; column-gap: 12px; text-align: left; }
 }

@@ -1,6 +1,7 @@
 // Only the most recent departure survives client-side navigation. No birth date in
 // history.state, the URL or persistent storage. A fresh visit has no matching key.
-export type YearTarget = "year" | "offer";
+export type YearTopic = "love" | "money" | "task";
+export type YearTarget = "year" | "offer" | YearTopic;
 let last: { key: string; iso: string; target: YearTarget } | undefined;
 
 export function rememberYearReturn(iso: string, target: YearTarget) {

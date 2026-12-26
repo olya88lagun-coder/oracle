@@ -21,5 +21,7 @@ test("the free reading and personal matrix precede the paid offer", () => {
     result={result} arcanum={arcanumByNumber(result.arcanum)} />);
   expect(html).toContain(yearPrompts[result.arcanum]![0]);
   expect(html).toMatch(/year-prompt.*Отношения.*Деньги и работа.*Самореализация.*Открыть Матрицу бесплатно.*Три практических совета.*Полный разбор Матрицы/s);
+  for (const topic of ["love", "money", "task"]) expect(html).toContain(`id="year-link-${topic}"`);
+  expect(html.match(/href="\/matrica-sudby"/g)).toHaveLength(4);
   expect(html).not.toContain(iso);
 });
