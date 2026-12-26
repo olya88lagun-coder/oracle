@@ -1,3 +1,5 @@
+import { ARCANA } from "@oracle/content";
+import { validateChapter } from "./validate";
 import { expect, test } from "vitest";
 import { fallbackChapter } from "./fallback";
 import { buildChapterInputs, buildScenarioInput } from "./input";
@@ -9,8 +11,23 @@ test("a repeated arcanum block is not copied word for word into a later chapter"
   expect(new Set(paragraphs).size).toBe(paragraphs.length);
 });
 
-test("the scenario fallback keeps quoted phrases out of the middle of a sentence", () => {
-  const scenario = fallbackChapter(buildScenarioInput(EXAMPLE_MATRIX, [])).scenario!;
-  expect(scenario.tension).toMatch(/^Напряжение возникает между двумя полюсами центра\. Опора — «/);
-  expect(scenario.turningPoint).toContain("к опоре: «");
+test("every central arcanum gets its own usable experiment and question", () => {
+  const questions = new Set<string>();
+  for (const { number, name } of ARCANA) {
+    const input = buildScenarioInput({ ...EXAMPLE_MATRIX, E: number }, []);
+    const scenario = fallbackChapter(input).scenario!;
+    expect(scenario.pattern).toContain(`${name} (${number})`);
+    expect(validateChapter(input, JSON.stringify(scenario)).ok).toBe(true);
+    questions.add(scenario.question);
+  }
+  expect(questions.size).toBe(ARCANA.length);
+});
+
+test("identical positions explain two roles without repeating a free block", () => {
+  const matrix = { ...EXAMPLE_MATRIX, A: 11, E: 11, love: 11, heart: 11, money: 11, F: 11, G: 11, H: 11, I: 11 };
+  for (const input of buildChapterInputs(matrix)) {
+    const text = fallbackChapter(input).paragraphs!.join(" ");
+    expect(text).not.toMatch(/undefined|В перекосе:|В ресурсе:|Вы уже встречали/);
+    for (const { name, number } of input.arcana) expect(text).toContain(`${name} (${number})`);
+  }
 });

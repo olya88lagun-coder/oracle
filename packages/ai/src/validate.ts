@@ -126,7 +126,29 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
   if (input.chapter !== "scenario" && repeatsSource(sources, text)) return { ok: false, reason: "repeat" };
+  const parts = chapter.paragraphs ?? Object.values(chapter.scenario ?? {});
+  const unique = new Set(parts.map(normalizePart));
+  if (unique.size !== parts.length) return { ok: false, reason: "repeat" };
+  if (!matchesArcana(input, text)) return { ok: false, reason: "missing_data" };
   return { ok: true, chapter };
+}
+
+const normalizePart = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
+
+// Проверяем явные ссылки на арканы, а не произвольные числа (цены, сроки, время).
+function matchesArcana(input: ChapterInput, text: string): boolean {
+  const expected = new Map(input.arcana.map(a => [a.number, normalizePart(a.name)]));
+  const normalized = " " + normalizePart(text) + " ";
+  for (const [number, name] of expected) {
+    if (!normalized.includes(" " + name + " " + number + " ") && !normalized.includes(" " + number + " " + name + " ")) return false;
+  }
+  for (const match of text.matchAll(/(?:аркан(?:а|ом|е)?\s*№?\s*(\d+)|(\d+)(?:-?(?:й|ый|го|му|ым))?\s+аркан)/giu)) {
+    if (!expected.has(Number(match[1] ?? match[2]))) return false;
+  }
+  for (const match of text.matchAll(/([А-ЯЁа-яё]+(?:\s+(?:Жрица|Фортуны))?)\s*\((\d+)\)/giu)) {
+    if (expected.get(Number(match[2])) !== normalizePart(match[1]!)) return false;
+  }
+  return true;
 }
 
 const FILLER = /(?<![а-яё])(стоит|следует|важно|интересно|необходимо)\s+(заметить|отметить)(?![а-яё])|(?<![а-яё])таким\s+образом(?![а-яё])/i;
