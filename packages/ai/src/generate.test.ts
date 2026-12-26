@@ -17,7 +17,7 @@ function writer(answer: (prompt: Prompt, call: number) => Promise<string>): Repo
 function answer(prompt: Prompt): string {
   if (isScenario(prompt)) return SCENARIO_ANSWER;
   const input: import("./input").ChapterInput = JSON.parse(prompt.user);
-  return input.arcana.map(a => `${a.name} (${a.number})`).join(", ") + ". " + proseAnswer();
+  return input.arcana.map(a => `${a.name} (${a.number})`).join(", ") + ". Обсудите цену заказа. " + proseAnswer();
 }
 
 const good = (prompt: Prompt) => Promise.resolve(answer(prompt));

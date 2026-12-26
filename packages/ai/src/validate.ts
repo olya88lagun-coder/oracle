@@ -5,7 +5,7 @@ import { PROSE_LIMITS, SCENARIO_FIELD_MAX_CHARS } from "./prompt";
 import type { GeneratedChapter } from "./writer";
 
 export type ProseLimits = { minParagraphs: number; maxParagraphs: number; minChars: number; maxChars: number };
-export type ValidationFailure = "not_json" | "schema" | "length" | "stop_words" | "missing_data" | "gendered" | "filler" | "occupation" | "vague" | "repeat";
+export type ValidationFailure = "not_json" | "schema" | "length" | "stop_words" | "missing_data" | "gendered" | "filler" | "occupation" | "vague" | "repeat" | "off_topic";
 export type Validation = { ok: true; chapter: GeneratedChapter } | { ok: false; reason: ValidationFailure };
 
 // Модель часто пишет абзацы с настоящими переводами строки внутри строк JSON; для JSON.parse это ошибка
@@ -122,6 +122,7 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
     "scenario" in read ? { id: input.chapter, source: "ai", scenario: read.scenario } : { id: input.chapter, source: "ai", paragraphs: read.paragraphs };
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
+  if (/^[«"“]?что,?\s+если\s|в перекос|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
@@ -130,6 +131,9 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   const unique = new Set(parts.map(normalizePart));
   if (unique.size !== parts.length) return { ok: false, reason: "repeat" };
   if (!matchesArcana(input, text)) return { ok: false, reason: "missing_data" };
+  if (input.chapter === "money" && !/(?:(?<![а-яё])цен[ауыеой]|стоимост|плат[ауыёе]|оплач|заказ|гонорар|ставк|смет|рубл|бюджет|тариф|объ[её]м работ|₽)/i.test(text)) {
+    return { ok: false, reason: "off_topic" };
+  }
   return { ok: true, chapter };
 }
 

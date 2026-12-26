@@ -18,6 +18,7 @@ test("every central arcanum gets its own usable experiment and question", () => 
     const scenario = fallbackChapter(input).scenario!;
     expect(scenario.pattern).toContain(`${name} (${number})`);
     expect(validateChapter(input, JSON.stringify(scenario)).ok).toBe(true);
+    expect(scenario.resource).not.toContain("помочь помочь");
     questions.add(scenario.question);
   }
   expect(questions.size).toBe(ARCANA.length);
