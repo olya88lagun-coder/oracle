@@ -34,3 +34,11 @@
 .sales details{margin-top:14px;border-top:1px solid var(--line)}
 @media(max-width:1080px){.sales :is(.sales-products,.sales-four){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.sales :is(.sales-products,.sales-goals,.sales-steps){grid-template-columns:1fr}.sales .sales-tabs{gap:5px}.sales .sales-tabs a{font-size:14px;padding:7px 10px}.sales form strong{width:100%}.sales .sales-axis span:nth-child(2){order:3;width:100%}.sales .sales-four{gap:14px 8px}.sales .sales-four strong{font-size:24px}.sales summary{line-height:1.6;padding-block:12px}}
+
+.sales #journey{scroll-margin-top:32px}
+.sales .sales-route{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.sales .sales-route :is(th,td){text-align:right;padding:10px 0 10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sales .sales-route th:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--ink-soft)}
+.sales .sales-route tbody tr:is(:first-child,:last-child)>*{font-weight:600;color:var(--accent-hover)}
+.sales .sales-route span{display:inline-block;min-width:68px;color:var(--lavender)}
+@media(max-width:600px){.sales .sales-route span{display:block;min-width:0}.sales .sales-route th:first-child{overflow-wrap:anywhere}.sales #journey .sales-tabs a{font-size:13px;padding:6px 9px}}

@@ -7,15 +7,17 @@ import { getEnv } from "@/server/env";
 import { salesEnabled } from "@/server/payments-deps";
 import { dashboard, period, products } from "./model";
 import { loadMetrics } from "./metrics";
+import { journeyFor } from "./journeys";
 import { Sales } from "./Sales";
 import "./sales.css";
 
 export const metadata: Metadata = { title: "Продажи", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-export default async function SalesPage({ searchParams }: { searchParams: Promise<{ days?: string; end?: string }> }) {
+export default async function SalesPage({ searchParams }: { searchParams: Promise<{ days?: string; end?: string; route?: string }> }) {
   await requireOwner();
-  const { days, end } = await searchParams;
+  const { days, end, route } = await searchParams;
+  const selected = journeyFor(route).key;
   const p = period(Date.now(), days, end);
   const from = new Date(p.previous), to = new Date(p.stop);
   const t = purchases;
@@ -27,9 +29,9 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       gt(t.amountKopecks, 0), or(isNull(t.yookassaPaymentId), notLike(t.yookassaPaymentId, "fake-%")),
       or(and(gte(t.createdAt, from), lt(t.createdAt, to)), and(gte(t.paidAt, from), lt(t.paidAt, to))),
     )),
-    loadMetrics(p),
+    loadMetrics(p, selected),
   ]);
   const env = getEnv();
   const enabled = products.map(({ key }) => env.payments?.kind === "yookassa" && salesEnabled(key));
-  return <Sales p={p} data={dashboard(orders, p)} enabled={enabled} metrics={metrics} />;
+  return <Sales selected={selected} p={p} data={dashboard(orders, p)} enabled={enabled} metrics={metrics} />;
 }
