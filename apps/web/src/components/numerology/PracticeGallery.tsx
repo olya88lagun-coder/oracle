@@ -17,11 +17,11 @@ type Props = { iso?: string; pairHref?: string; threadHref?: string };
 function practices({ pairHref, threadHref }: Props) {
   return [
     { id: "personalYear", href: PERSONAL_YEAR_PATH, title: "Личный год 2027", question: "Какая тема выйдет на первый план в 2027 году?", action: "Узнать свой год" },
-    { id: "square", href: PYTHAGORAS_PATH, title: "Квадрат Пифагора", question: "Какие качества особенно заметны в вашем квадрате?", action: "Построить квадрат" },
-    { id: "squarePair", href: pairHref, title: "Совместимость пары", question: "В чём вы похожи, а где у каждого свой подход?", action: "Сравнить квадраты" },
+    { id: "square", href: PYTHAGORAS_PATH, title: "Квадрат Пифагора", question: "Какие качества у вас выражены сильнее всего?", action: "Построить квадрат" },
+    { id: "squarePair", href: pairHref, title: "Квадрат пары", question: "В чём вы похожи, а где у каждого свой подход?", action: "Сравнить" },
     { id: "thread", href: threadHref, title: "Нить судьбы", question: "Где вы сейчас на графике личных лет?", action: "Построить график" },
     { id: "clock", href: CLOCK_PATH, title: "Зеркальное время", question: "Что означает сочетание цифр, которое вы заметили на часах?", action: "Выбрать время" },
-    { id: "matrix", href: MATRIX_PATH, title: "Матрица судьбы", question: "Какие три аркана задают тон вашей Матрице?", action: "Открыть Матрицу" },
+    { id: "matrix", href: MATRIX_PATH, title: "Матрица судьбы", question: "Что расскажут о вас три ключевых аркана?", action: "Открыть Матрицу" },
   ] as const;
 }
 
@@ -53,7 +53,7 @@ function PracticeCard({ card, iso }: { card: Card; iso?: string }) {
 
   if (!href) return null;
   return <Link ref={ref} href={href} prefetch={false} className="practice-tile" onClick={follow}>
-    <Image src={`/images/numerology/practices/${id}.webp`} alt="" width={540} height={540} unoptimized />
+    <Image src={`/images/numerology/practices/${id}.webp`} alt="" width={508} height={508} unoptimized />
     <span className="practice-tile__badge">Бесплатно</span>
     <h3>{card.title}</h3>
     <p>{card.question}</p>

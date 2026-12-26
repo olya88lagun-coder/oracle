@@ -15,6 +15,6 @@ test("six free practices, with no date in destinations", () => {
 test("draft practices stay unpublished", () => {
   const html = renderToStaticMarkup(<PracticeGallery />);
   expect(html.match(/class="practice-tile"/g)).toHaveLength(4);
-  expect(html).not.toContain("Совместимость пары");
+  expect(html).not.toContain("Квадрат пары");
   expect(html).not.toContain("Нить судьбы");
 });

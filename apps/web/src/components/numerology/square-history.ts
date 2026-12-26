@@ -14,6 +14,6 @@ export function returningSquare() {
     const entry = history.state?.squareEntry;
     if (!entry) return null;
     const data = takeHomeHandoff("squareReturn");
-    return data?.entry === entry && typeof data.a === "string" ? data : null;
+    return data && data.entry === entry && typeof data.a === "string" ? data : null;
   } catch { return null; }
 }
