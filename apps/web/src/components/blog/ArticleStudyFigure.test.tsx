@@ -12,6 +12,15 @@ describe("article teaching figures", () => {
     expect(html).toContain('data-point="C2"');
     expect(html).toContain('role="img"');
   });
+  test("reading and purpose examples use the date and points from both articles", () => {
+    for (const slug of ["prednaznachenie-v-matritse-sudby", "rasshifrovka-matritsy-sudby"]) {
+      const html = renderToStaticMarkup(<ArticleStudyFigure slug={slug} />);
+      expect(html).toContain("15.06.1990");
+      expect(html).toContain('data-point="A" data-value="15"');
+      expect(html).toContain('data-point="E" data-value="8"');
+      expect(html).toContain('data-point="D" data-value="4"');
+    }
+  });
   test("money diagram carries the dates and numbers from its own article", () => {
     const html = renderToStaticMarkup(<ArticleStudyFigure slug="liniya-deneg-v-matritse-sudby" />);
     expect(html).toContain("29.03.1988");

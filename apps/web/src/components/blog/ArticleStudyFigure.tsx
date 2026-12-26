@@ -17,6 +17,8 @@ type MatrixExample = {
 };
 const ALL_OUTER: readonly MatrixPoint[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
 const MATRIX_EXAMPLES: Readonly<Record<string, MatrixExample>> = {
+  "rasshifrovka-matritsy-sudby": { date: { day: 15, month: 6, year: 1990 }, title: "С чего начать чтение матрицы", points: ["A", "E", "D"] },
+  "prednaznachenie-v-matritse-sudby": { date: { day: 15, month: 6, year: 1990 }, title: "Две оси личного предназначения", points: ["B", "D", "A", "C"] },
   "skhema-matritsy-sudby": { date: { day: 27, month: 11, year: 1984 }, title: "Схема с обозначениями всех точек", points: ALL_OUTER, full: true },
   "kak-rasschitat-matritsu-sudby": { date: { day: 27, month: 11, year: 1984 }, title: "Куда попадают числа из примера расчёта", points: ["A", "B", "C", "D", "E"], full: true },
   "rodovoj-kvadrat-v-matritse-sudby": { date: { day: 29, month: 11, year: 2001 }, title: "Родовой квадрат: F, G, H и I", points: ["F", "G", "H", "I", "E"] },
