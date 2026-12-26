@@ -70,6 +70,13 @@ describe("personal calendar", () => {
     return renderToStaticMarkup(<ThreadReportView chapters={report} birthDate={birthDate} today={date} />);
   };
 
+  test("the cover changes with the personal year on the birthday", () => {
+    const before = render("1990-07-15", new Date("2027-07-14T12:00:00Z"));
+    const after = render("1990-07-15", new Date("2027-07-15T12:00:00Z"));
+    expect(before).toContain('/thread-book/covers/year-5.jpg');
+    expect(after).toContain('/thread-book/covers/year-6.jpg');
+  });
+
   test("links the twelve dates to their texts and back", () => {
     const html = render("1990-07-15");
     expect(html).toContain("15.07 — 14.08");
