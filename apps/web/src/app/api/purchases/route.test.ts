@@ -115,3 +115,10 @@ describe("POST /api/purchases, thread report", () => {
     expect(mocks.retryPurchase).toHaveBeenCalledWith(expect.anything(), { userId: "user-1", purchaseId: "p-1" });
   });
 });
+
+test("passes the displayed Matrix date through and reports a conflict", async () => {
+  mocks.startPurchase.mockResolvedValueOnce({ ok: false, error: "matrix_date_changed" });
+  const response = await call({ email: "a@b.ru", expectedBirthDate: "1992-03-14" });
+  expect(response.status).toBe(409);
+  expect(mocks.startPurchase).toHaveBeenCalledWith(expect.anything(), { userId: "user-1", email: "a@b.ru", expectedBirthDate: "1992-03-14" });
+});

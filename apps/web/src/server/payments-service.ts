@@ -56,7 +56,7 @@ export type PaymentsDeps = {
   remindReceipts?: (now: Date) => Promise<void>;
   isOwner?: (userId: string) => Promise<boolean>;
 };
-export type StartPurchaseError = "no_birth_date" | "invalid_birth" | "invalid_email" | "invalid_intention" | "active_game" | "already_paid" | "not_found" | "payment_failed";
+export type StartPurchaseError = "matrix_date_changed" | "no_birth_date" | "invalid_birth" | "invalid_email" | "invalid_intention" | "active_game" | "already_paid" | "not_found" | "payment_failed";
 export type StartPurchaseOutcome = { ok: true; url: string } | { ok: false; error: StartPurchaseError; purchaseId?: string };
 export type PurchaseViewStatus = "pending" | "canceled" | "generating" | "ready";
 export type LilaPurchaseView = { id: string; status: "pending" | "canceled" | "ready" | "blocked"; gameId: string | null };
@@ -191,13 +191,14 @@ async function retryLilaPurchase(deps: PaymentsDeps, p: { userId: string; purcha
 }
 
 // Покупается разбор даты из портрета: страница сохраняет дату в портрет до оплаты, клиенту здесь не верим
-export async function startPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown }): Promise<StartPurchaseOutcome> {
+export async function startPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown; expectedBirthDate: unknown }): Promise<StartPurchaseOutcome> {
   // Владелица обходится без почты и шлюза; для остальных почта обязательна, как раньше
   const owner = await isOwner(deps, p.userId);
   const email = owner ? null : readEmail(p.email);
   if (!owner && !email) return { ok: false, error: "invalid_email" };
   const birthDate = await getBirthDate(deps.db, p.userId);
   if (!birthDate) return { ok: false, error: "no_birth_date" };
+  if (birthDate !== p.expectedBirthDate) return { ok: false, error: "matrix_date_changed" };
   return purchaseFor(deps, { userId: p.userId, product: MATRIX_REPORT_PRODUCT, birthDate, email });
 }
 

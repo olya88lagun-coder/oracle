@@ -15,6 +15,7 @@ const STATUS: Record<StartPurchaseError, number> = {
   invalid_birth: 400,
   not_found: 404,
   no_birth_date: 409,
+  matrix_date_changed: 409,
   already_paid: 409,
   active_game: 409,
   payment_failed: 502,
@@ -27,8 +28,8 @@ const STATUS: Record<StartPurchaseError, number> = {
 export async function POST(request: NextRequest) {
   // Продукт определяет, какой переключатель проверять, поэтому тело читается до проверки флага
   const body: unknown = await request.json().catch(() => null);
-  const { email, retry, product, intention, birth } =
-    typeof body === "object" && body !== null ? (body as { email?: unknown; retry?: unknown; product?: unknown; intention?: unknown; birth?: unknown }) : {};
+  const { expectedBirthDate, email, retry, product, intention, birth } =
+    typeof body === "object" && body !== null ? (body as { expectedBirthDate?: unknown; email?: unknown; retry?: unknown; product?: unknown; intention?: unknown; birth?: unknown }) : {};
   // При повторной попытке продукт берётся из самой покупки, а не из тела запроса: иначе выключенный продукт можно купить через чужой переключатель
   const retried = typeof retry === "string" ? await getPurchase(getDb(), retry) : null;
   const requested = retried?.product ?? product;
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
           ? await startNatalPurchase(deps, { userId: user.id, email, birth })
           : sold === THREAD_REPORT_PRODUCT
             ? await startThreadPurchase(deps, { userId: user.id, email, birth })
-            : await startPurchase(deps, { userId: user.id, email });
+            : await startPurchase(deps, { userId: user.id, email, expectedBirthDate });
   if (!outcome.ok) return NextResponse.json(outcome, { status: STATUS[outcome.error] });
   return NextResponse.json(outcome);
 }
