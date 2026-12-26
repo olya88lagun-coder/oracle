@@ -1,3 +1,4 @@
+import { prepareReading } from "@/lib/thread-edition";
 import { existsSync } from "node:fs";
 import { calculateLifeThread, THREAD_CHAPTER_IDS, THREAD_CHAPTER_TITLES, type LifeThread } from "@oracle/core";
 import type { StoredThreadChapter } from "@oracle/db";
@@ -7,7 +8,7 @@ import { formatIsoDate } from "@/lib/report-offer";
 import path from "node:path";
 import { PDF_PAGE, PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, type PdfDoc as Doc } from "./pdf-common";
 import { WHEEL_PALETTE as P } from "./pdf-natal-wheel";
-import { calendarMatches, emblems, horizon, readingBlocks, stars, threadBook, type Book } from "@/lib/thread-book";
+import { calendarMatches, emblems, horizon, stars, type Book } from "@/lib/thread-book";
 import { DISCLAIMER } from "@/lib/legal";
 import { createPdfDoc, drawFooters, ensureSpace, newPage, paintPagesLight, registerPdfFonts } from "./pdf-common";
 import { drawCover } from "./text-report-pdf";
@@ -121,8 +122,9 @@ function contents(doc: Doc, chapters: readonly StoredThreadChapter[], calendar: 
   });
 }
 
-function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, book: Book | null, calendar: Book | null, assetsDir: string) {
-  const { id, blocks } = chapter;
+function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, reading: ReturnType<typeof prepareReading>, calendar: Book | null, assetsDir: string) {
+  const { id } = chapter;
+  const { book } = reading;
   newPage(doc);
   doc.addNamedDestination(id, "Fit");
   scene(doc, id, assetsDir);
@@ -142,7 +144,7 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
   doc.y += 18;
   const body = { width, lineGap: 2.5, paragraphGap: 7 };
   const heading = { width, paragraphGap: 7 };
-  const entries = readingBlocks(id, blocks, book);
+  const entries = reading.entries(chapter);
   const measure = (block: (typeof entries)[number]) => {
     doc.font("body").fontSize(12.5);
     const height = block.paragraphs.reduce((sum, p) => sum + doc.heightOfString(p, body) + 8, 0);
@@ -151,6 +153,12 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
     return titleHeight + height;
   };
   entries.forEach((block, i) => {
+    if (id === "now" && reading.updated && i === reading.monthStart) {
+      if (doc.y > MARGIN.top + 245) newPage(doc);
+      else doc.y += 18;
+      doc.font("display").fontSize(23).fillColor(COLORS.ink).text("Календарь личных месяцев", left, doc.y, { width });
+      doc.y += 14;
+    }
     // Keep the last two short entries together when possible.
     const last = i > 0 && i === entries.length - 2 ? entries[i + 1] : undefined;
     const needed = measure(block);
@@ -170,7 +178,7 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
       ensureSpace(doc, Math.min(target, 690));
     }
     doc.font("bodyBold").fontSize(14);
-    if (id === "now" && calendar && i >= 2) doc.addNamedDestination(`month-${i - 1}`, "XYZ", 0, doc.y, null);
+    if (id === "now" && calendar && i >= reading.monthStart) doc.addNamedDestination(`month-${i - reading.monthStart + 1}`, "XYZ", 0, doc.y, null);
     if (block.heading) doc.fillColor(COLORS.accent).text(block.heading, left, doc.y + 4, heading);
     for (const [index, p] of block.paragraphs.entries()) {
       // If the last pair is too long, keep the end of the penultimate entry with the final one.
@@ -189,7 +197,8 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, boo
 
 export function buildThreadReportPdf({ chapters, birthDate, today, assetsDir, demo }: ThreadPdfInput): Promise<Buffer> {
   const thread = calculateLifeThread(birthDate, today);
-  const book = thread && threadBook(thread);
+  const reading = prepareReading(thread, chapters);
+  const { book } = reading;
   const ordered = THREAD_CHAPTER_IDS.flatMap((id) => chapters.filter((chapter) => chapter.id === id));
   const now = ordered.find((item) => item.id === "now");
   const calendar = book && now && calendarMatches(book, now.blocks) ? book : null;
@@ -222,7 +231,7 @@ export function buildThreadReportPdf({ chapters, birthDate, today, assetsDir, de
     }
     newPage(doc);
     contents(doc, ordered, calendar);
-    ordered.forEach((chapter, i) => chapterPage(doc, chapter, i + 1, book, calendar, assetsDir));
+    ordered.forEach((chapter, i) => chapterPage(doc, chapter, i + 1, reading, calendar, assetsDir));
     if (book && ordered.at(-1)?.id === "rules") {
       const room = PDF_PAGE.height - MARGIN.bottom - doc.y;
       if (room >= 235) {
