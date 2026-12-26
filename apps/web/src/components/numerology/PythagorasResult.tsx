@@ -33,7 +33,7 @@ export function PythagorasResult({ iso, square, summaries, fatePages, pairHref }
     </div>
     <table className="numerology-square__grid">
       <caption>Квадрат Пифагора: цифры по ячейкам</caption>
-      <tbody>{ROWS.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className={leading.includes(cell) ? "square-leading" : undefined}><span className="numerology-square__digits">{cellDigits(cell)}</span><span className="numerology-square__name">{cell} · {cell === 8 ? "Ответ\u00adствен\u00adность" : cell === 4 ? "Выно\u00adсливость" : SQUARE_CELL_NAMES[cell]}</span></td>)}</tr>)}</tbody>
+      <tbody>{ROWS.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className={leading.includes(cell) ? "square-leading" : undefined}><span className="numerology-square__digits">{cellDigits(cell)}</span><span className="numerology-square__name">{cell} · {cell === 8 ? "Ответ\u00adствен\u00adность" : cell === 4 ? "Вы\u00adнос\u00adли\u00adвость" : SQUARE_CELL_NAMES[cell]}</span></td>)}</tr>)}</tbody>
     </table>
     <SquareNext iso={iso} />
     <div className="stack year-reading">

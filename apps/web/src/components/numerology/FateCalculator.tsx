@@ -2,10 +2,11 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { fateOutcome, reachNumerologyGoal, type FateOutcome } from "@/lib/numerology";
+import { PracticeGallery } from "./PracticeGallery";
 import { FateResult, type FateSummary } from "./FateResult";
 
 // summaries — только принятые числа; полные тексты в браузер не попадают
-export function FateCalculator({ summaries }: { summaries: Readonly<Record<number, FateSummary>> }) {
+export function FateCalculator({ summaries, pairHref, threadHref }: { pairHref?: string; threadHref?: string; summaries: Readonly<Record<number, FateSummary>> }) {
   const input = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<FateOutcome | null>(null);
   function calculate(event: FormEvent<HTMLFormElement>) {
@@ -34,5 +35,6 @@ export function FateCalculator({ summaries }: { summaries: Readonly<Record<numbe
       <div className="year-hero__art" aria-hidden="true"><span>1–9</span><p>11 · 22 · 33<br />мастер-числа</p></div>
     </section>
     {outcome?.ok && <FateResult key={outcome.iso} iso={outcome.iso} result={outcome.result} summary={summaries[outcome.result.value]} />}
+    <PracticeGallery iso={outcome?.ok ? outcome.iso : undefined} pairHref={pairHref} threadHref={threadHref} />
   </>;
 }

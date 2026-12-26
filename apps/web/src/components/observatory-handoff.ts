@@ -3,6 +3,10 @@
 import type { City } from "@oracle/geo";
 
 type Inputs = {
+  square: { a: string };
+  personalYear: { a: string };
+  thread: { a: string };
+  squareReturn: { a: string; b?: string; entry: string };
   squarePair: { a: string };
   compat: { a: string; b: string };
   natal: { date: string; time: string; unknownTime: boolean; city: City };

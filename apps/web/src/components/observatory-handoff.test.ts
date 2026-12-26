@@ -21,6 +21,16 @@ describe("observatory handoff", () => {
     expect(takeHomeHandoff("squarePair")).toBeNull();
   });
 
+  test("the gallery only supplies the selected calculator once", () => {
+    for (const key of ["personalYear", "thread", "square", "squarePair"] as const) {
+      const value = { a: "1990-03-07" };
+      expect(writeHomeHandoff(key, value)).toBe(true);
+      expect(takeHomeHandoff("compat")).toBeNull();
+      expect(takeHomeHandoff(key)).toEqual(value);
+      expect(takeHomeHandoff(key)).toBeNull();
+    }
+  });
+
   test("passes both dates in the tab only, and consumes them once", () => {
     const input = { a: "1990-05-12", b: "1989-04-06" };
     expect(writeHomeHandoff("compat", input)).toBe(true);

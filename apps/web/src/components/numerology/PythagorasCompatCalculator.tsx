@@ -1,5 +1,6 @@
 "use client";
 
+import { returningSquare } from "./square-history";
 import Image from "next/image";
 import { takeHomeHandoff } from "../observatory-handoff";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -14,7 +15,19 @@ export function PythagorasCompatCalculator({ texts }: { texts: PairTexts }) {
   const [outcome, setOutcome] = useState<PairOutcome | null>(null);
   useEffect(() => {
     const pending = takeHomeHandoff("squarePair");
-    if (you.current && !you.current.value && typeof pending?.a === "string") you.current.value = pending.a;
+    if (!you.current || !partner.current) return;
+    if (typeof pending?.a === "string") {
+      if (!you.current.value) you.current.value = pending.a;
+      return;
+    }
+    const saved = returningSquare();
+    if (!saved || typeof saved.b !== "string") return;
+    const next = pairOutcome(saved.a, saved.b, new Date());
+    if (!next.ok) return;
+    you.current.value = saved.a;
+    partner.current.value = saved.b;
+    setOutcome(next);
+    requestAnimationFrame(() => document.getElementById("pair-result-title")?.scrollIntoView({ block: "start" }));
   }, []);
   function compare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

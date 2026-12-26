@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { takeHomeHandoff } from "../observatory-handoff";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { personalYearOutcome, reachNumerologyGoal, type PersonalYearOutcome } from "@/lib/numerology";
 import type { FateSummary } from "./FateResult";
 import { PersonalYearResult } from "./PersonalYearResult";
@@ -8,6 +9,17 @@ import { PersonalYearResult } from "./PersonalYearResult";
 export function PersonalYearCalculator({ summaries }: { summaries: Readonly<Record<number, FateSummary>> }) {
   const input = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<PersonalYearOutcome | null>(null);
+  useEffect(() => {
+    const pending = takeHomeHandoff("personalYear");
+    const iso = pending?.a;
+    if (!input.current || typeof iso !== "string") return;
+    const next = personalYearOutcome(iso, new Date());
+    if (!next.ok) return;
+    input.current.value = iso;
+    setOutcome(next);
+    if (pending) reachNumerologyGoal("personal_year_calculated");
+    requestAnimationFrame(() => document.getElementById("personal-year-result-title")?.scrollIntoView({ block: "start" }));
+  }, []);
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = personalYearOutcome(input.current?.value ?? "", new Date());

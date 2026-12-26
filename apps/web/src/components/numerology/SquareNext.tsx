@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberSquare } from "./square-history";
 import Link from "next/link";
 import { useState } from "react";
 import { MATRIX_PATH } from "@/lib/arcana-paths";
@@ -32,6 +33,7 @@ export function SquareNext({ iso, partner, compact = false }: { iso: string; par
         setManual(true);
         return;
       }
+      rememberSquare(iso, partner);
       reachNumerologyGoal(partner ? "pythagoras_to_compat" : "pythagoras_to_matrix");
     }}>{manual ? "Перейти и ввести вручную" : partner ? "Узнать общий аркан бесплатно" : "Открыть мою Матрицу бесплатно"}</Link>
     {manual && <p role="status">Браузер заблокировал перенос. Проверьте и введите {partner ? "обе даты" : "дату"} на следующей странице.</p>}
