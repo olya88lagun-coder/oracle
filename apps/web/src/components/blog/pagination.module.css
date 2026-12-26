@@ -1,0 +1,29 @@
+.pages {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 24px;
+}
+
+.pages a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--accent);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.pages a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.pages a:hover, .pages a:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
