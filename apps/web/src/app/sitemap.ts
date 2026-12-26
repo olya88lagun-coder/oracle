@@ -1,3 +1,4 @@
+import { catalogPath, pageCount } from "@/components/blog/pagination";
 import { ARCANA } from "@oracle/content";
 import { LILA_CELLS } from "@oracle/content/lila";
 import type { MetadataRoute } from "next";
@@ -70,7 +71,9 @@ const isLunarDayPath = (path: string): boolean =>
 
 export function sitemapPaths(): string[] {
   const tarotCards = new Set(taroCardPathsForSitemap());
-  return PUBLIC_PATHS.filter((path) => {
+  // The deployment sends new sitemap URLs to IndexNow. Page 1 is already /blog.
+  const archive = Array.from({ length: pageCount(BLOG_POSTS.length) - 1 }, (_, index) => catalogPath(index + 2));
+  return [...PUBLIC_PATHS, ...archive].filter((path) => {
     if (noindexLegal.has(path)) return false;
     if (isLunarDayPath(path)) return false;
     if (path.startsWith(tarotCardPrefix)) return tarotCards.has(path);

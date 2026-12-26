@@ -1,3 +1,4 @@
+import { catalogPath, pageCount } from "@/components/blog/pagination";
 import { ARCANA } from "@oracle/content";
 import { LILA_CELLS } from "@oracle/content/lila";
 import { lilaCellPath, LILA_GAME_PATH, LILA_PATH } from "@/lib/lila-paths";
@@ -28,6 +29,15 @@ describe("sitemap.xml", () => {
     expect(new Set(urls).size).toBe(urls.length);
     for (const path of NOINDEX_DOCUMENT_PATHS) expect(entry(path), path).toBeUndefined();
     expect(entry("/contacts")).toBeDefined();
+  });
+
+  test("includes each blog archive page with only one URL for page one", () => {
+    const paths = sitemapPaths();
+    expect(paths).not.toContain("/blog/page/1");
+    for (let page = 1; page <= pageCount(BLOG_POSTS.length); page++) {
+      expect(paths).toContain(catalogPath(page));
+    }
+    expect(paths).not.toContain(catalogPath(pageCount(BLOG_POSTS.length) + 1));
   });
 
   test("priorities tell the page kinds apart: home, practices, articles, ordinary pages and reference pages", () => {
