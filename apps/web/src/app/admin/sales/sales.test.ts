@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { dashboard, period, rate, type Order } from "./model";
 import { goalIds, parseSnapshot, visibleCount } from "./goals";
+import { journeys, stepsFor } from "./journeys";
 import { loadMetrics } from "./metrics";
 
 const now = Date.parse("2026-12-25T22:30Z");
@@ -47,5 +48,37 @@ describe("owner sales", () => {
     expect((await loadMetrics(p)).state).toBe("error");
     vi.stubGlobal("fetch",async (url: string) => Response.json({totals: new URL(url).searchParams.get("metrics")!.split(",").map(()=>1)}));
     expect((await loadMetrics(p)).visits).toHaveLength(29);
+  });
+
+  test("keeps both periods scoped to the selected goal and uses visits, not reaches", async () => {
+    const requests: URLSearchParams[] = [];
+    vi.stubEnv("ORACLE_METRIKA_TOKEN","test");
+    vi.stubGlobal("fetch",async (url: string) => {
+      const query = new URL(url).searchParams;
+      const totals = query.get("metrics")!.split(",").map(()=>1);
+      if (query.has("filters")) {
+        requests.push(query);
+        totals[0] = 8;
+      }
+      return Response.json({ totals, data:[{ dimensions:[{name:"Поиск"}], metrics:totals }] });
+    });
+    const result = await loadMetrics(p,"square");
+    expect(requests.map(q => q.get("date1"))).toEqual(["2026-11-26","2026-10-27"]);
+    expect(requests.every(q => q.get("filters") === "EXISTS(ym:s:goal==679924592)")).toBe(true);
+    expect(result.current?.sources).toEqual([{name:"Поиск",visits:8,paid:1}]);
+    expect(result.previous?.visits).toBe(8);
+    for (const route of journeys) expect(stepsFor(route).length + 1).toBeLessThanOrEqual(20);
+  });
+  test("bad segment data cannot erase the overall totals", async () => {
+    vi.stubEnv("ORACLE_METRIKA_TOKEN","test");
+    vi.stubGlobal("fetch",async (url: string) => {
+      const q = new URL(url).searchParams;
+      const totals = q.get("metrics")!.split(",").map(()=>1);
+      if (q.has("filters")) totals[0] = 0;
+      return Response.json({ totals });
+    });
+    const result = await loadMetrics(p);
+    expect(result.visits).toHaveLength(29);
+    expect(result.current).toBeNull();
   });
 });

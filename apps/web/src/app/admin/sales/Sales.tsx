@@ -1,14 +1,15 @@
+import { Journey } from "./Journey";
 import { label, rate, rub, type dashboard, type Period } from "./model";
 import type { loadMetrics } from "./metrics";
 import { Funnel } from "./Funnel";
 
-type Props = { data: ReturnType<typeof dashboard>; p: Period; enabled: boolean[]; metrics: Awaited<ReturnType<typeof loadMetrics>> };
+type Props = { selected?: string; data: ReturnType<typeof dashboard>; p: Period; enabled: boolean[]; metrics: Awaited<ReturnType<typeof loadMetrics>> };
 function delta(a: number, b: number, money = false) {
   if (a === b) return "Без изменений";
   return (a > b ? "+ " : "− ") + (money ? rub(Math.abs(a-b)) : Math.abs(a-b));
 }
 
-export function Sales({ data, p, enabled, metrics }: Props) {
+export function Sales({ selected = "arcana", data, p, enabled, metrics }: Props) {
   const { current: c, previous: b, rows } = data;
   const days = Object.entries(c.daily);
   const max = Math.max(1, ...Object.values(c.daily));
@@ -17,9 +18,10 @@ export function Sales({ data, p, enabled, metrics }: Props) {
   return <main className="sales">
     <nav><a href="/portret">← Мой портрет</a><a href="/admin/receipts">Чеки к отправке →</a></nav>
     <header><div><small>Твой Оракул · для владелицы</small><h1>Продажи и конверсия</h1></div>
-      <div className="sales-tabs">{[1,7,30,90].map(d => <a key={d} href={"?days=" + d} aria-current={p.size === d && (d !== 1 ? p.last !== p.today : p.today === p.last) ? "page" : undefined}>{d === 1 ? "Сегодня" : d + " дн."}</a>)}</div>
+      <div className="sales-tabs">{[1,7,30,90].map(d => <a key={d} href={"?days=" + d + "&route=" + selected} aria-current={p.size === d && (d !== 1 ? p.last !== p.today : p.today === p.last) ? "page" : undefined}>{d === 1 ? "Сегодня" : d + " дн."}</a>)}</div>
     </header>
     <form><strong>{label(p.first)}{p.size > 1 && " — " + end} · МСК</strong>
+      <input type="hidden" name="route" value={selected} />
       <input type="hidden" name="days" value={p.size} />
       <label>По дату <input name="end" type="date" required max={p.today} defaultValue={p.last} /></label>
       <button>Показать</button>
@@ -52,6 +54,7 @@ export function Sales({ data, p, enabled, metrics }: Props) {
         {([["Оплаты",r.sales],["Создано заказов", r.attempts],["С ID ЮKassa",r.issued],["Из заказов оплачено",r.converted],["Доля оплат от заказов",rate(r.converted,r.attempts)],["Сейчас отменены",r.canceled]] as const).map(([k,v]) => <div className="sales-line" key={k}>{k}<b>{v}</b></div>)}
       </article>)}</div>
     <p>Источник — заказы сайта. Исключены бесплатные выдачи и тестовые платежи с префиксом fake-. Выручка до комиссий и возвратов. Повторные попытки считаются отдельно. ID ЮKassa подтверждает создание платежа, переход на страницу оплаты смотрите ниже.</p>
+    {metrics.state === "live" && <Journey p={p} selected={selected} current={metrics.current ?? null} previous={metrics.previous ?? null} />}
     <Funnel key={p.first+p.last} p={p} state={metrics.state} visits={metrics.visits} />
   </main>;
 }
