@@ -117,7 +117,7 @@ describe("fallbackChapter", () => {
 
     const loveChapter = fallbackChapter(love!);
     expect(loveChapter.paragraphs![0]).toContain("Колесница (7)");
-    expect(loveChapter.paragraphs![1]).toMatch(/сердце матрицы/i);
+    expect(loveChapter.paragraphs![2]).toMatch(/сердце матрицы/i);
     expect(fallbackChapter(task!).paragraphs!.some((paragraph) => paragraph.includes("Колесо Фортуны (10)"))).toBe(true);
   });
 
