@@ -4,7 +4,7 @@ import { catalogPath, pageCount, PAGE_SIZE } from "./pagination";
 import styles from "./pagination.module.css";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BlogTopic } from "@/lib/blog";
 
 export type CatalogPost = {
@@ -44,7 +44,8 @@ function Meta({ post }: { post: CatalogPost }) {
 export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts: readonly CatalogPost[]; topics: readonly CatalogTopic[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [lead, ...rest] = posts;
+  const catalog = useRef<HTMLElement>(null);
+  const lead = posts[0];
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("topic");
@@ -52,6 +53,8 @@ export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts:
   }, [topics]);
 
   function choose(next: Filter) {
+    // Scroll the section after React has replaced the list and resized the lead.
+    requestAnimationFrame(() => catalog.current?.scrollIntoView({ block: "start", behavior: "instant" }));
     setFilter(next);
     setVisible(PAGE_SIZE);
     const url = new URL(window.location.href);
@@ -64,9 +67,9 @@ export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts:
     }
   }
 
-  const matches = (post: CatalogPost) => filter === "all" || post.topic === filter;
-  const filteredRest = useMemo(() => rest.filter((post) => filter === "all" || post.topic === filter), [rest, filter]);
-  const total = posts.filter(matches).length;
+  // A matching featured post belongs in the results below the filters, exactly once.
+  const filteredRest = filter === "all" ? posts.slice(1) : posts.filter(post => post.topic === filter);
+  const total = filter === "all" ? posts.length : filteredRest.length;
   const offset = filter === "all" ? (page - 1) * PAGE_SIZE : 0;
   const shown = filteredRest.slice(offset, offset + visible);
   const hasMore = filteredRest.length > offset + visible;
@@ -75,7 +78,7 @@ export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts:
 
   return (
     <>
-      {offset === 0 && <section className="blog-lead" aria-labelledby="blog-lead-title" hidden={!matches(lead)}>
+      {page === 1 && filter === "all" && <section className="blog-lead" aria-labelledby="blog-lead-title">
         <div className="matrix-wrap blog-lead__inner">
           <Link href={lead.path} className="blog-lead__art">
             <Image src={lead.imageUrl} alt={lead.imageAlt} fill preload sizes="(min-width: 860px) calc(100vw - 128px), 100vw" />
@@ -94,7 +97,7 @@ export function BlogCatalog({ posts, topics, page = 1 }: { page?: number; posts:
         </div>
       </section>}
 
-      <section className="matrix-wrap blog-cat" aria-label="Все материалы">
+      <section ref={catalog} className="matrix-wrap blog-cat" aria-label="Все материалы">
         <div className="blog-filters-row">
           <div className="blog-filters" role="group" aria-label="Тема">
             <button type="button" aria-pressed={filter === "all"} onClick={() => choose("all")}>

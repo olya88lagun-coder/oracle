@@ -1,3 +1,4 @@
+import { StudyMatrixViewport } from "./StudyMatrixViewport";
 import { calculateMatrix, type MatrixPoint } from "@oracle/core";
 import { computeNatalChart } from "@oracle/core/natal";
 import { TAROT_DECK, type TarotCard } from "@oracle/content/tarot";
@@ -50,7 +51,7 @@ function MatrixStudyFigure({ slug, example }: { slug: string; example: MatrixExa
     <figure className="study-figure" aria-labelledby={titleId}>
       <figcaption id={titleId}>{example.title}</figcaption>
       <div className={`study-matrix${example.full ? " study-matrix--full" : ""}`}>
-        <div className="study-matrix__viewport" tabIndex={0} role="region" aria-label="Схема точек с прокруткой">
+        <StudyMatrixViewport>
           <svg viewBox="-24 -24 448 448" role="img" aria-labelledby={`${titleId}-drawing`}>
             <title id={`${titleId}-drawing`}>{`Матрица на вымышленной дате ${date}: буквы обозначают точки, числа — арканы`}</title>
             {DIAGRAM_LINES.map(([from, to]) => {
@@ -68,12 +69,12 @@ function MatrixStudyFigure({ slug, example }: { slug: string; example: MatrixExa
               </g>
             ))}
           </svg>
-        </div>
+        </StudyMatrixViewport>
         <dl className="study-matrix__key">
           {example.points.map(point => <div key={point}><dt>{shortName(point)}</dt><dd>{pointTitle(point, matrix[point])}</dd></div>)}
         </dl>
       </div>
-      <p className="study-figure__note">Вымышленная дата: {date}. Выделены точки, о которых идёт речь в статье. На телефоне схему можно прокручивать. {example.full ? "Индексы 1 и 2 обозначают внутренние точки на пути от внешнего узла к центру." : "Буквы обозначают позиции на схеме; числа внутри кругов — рассчитанные арканы."}</p>
+      <p className="study-figure__note">Вымышленная дата: {date}. Выделены точки, о которых идёт речь в статье. {example.full ? "Индексы 1 и 2 обозначают внутренние точки на пути от внешнего узла к центру." : "Буквы обозначают позиции на схеме; числа внутри кругов — рассчитанные арканы."}</p>
     </figure>
   );
 }

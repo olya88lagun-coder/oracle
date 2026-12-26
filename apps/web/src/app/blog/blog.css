@@ -19,9 +19,9 @@
 .blog-lead h2 a:hover { color: var(--accent); }
 .blog-lead__copy > p:not(.blog-meta):not(.blog-lead__eyebrow) { max-width: 34em; color: #d0c5bf; }
 .blog-cat { padding-block: 26px 40px; }
-.blog-filters-row { display: grid; gap: 12px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, var(--bg) 70%, transparent); }
+.blog-filters-row { display: grid; gap: 12px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .blog-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.blog-filters button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 8px 14px; color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.blog-filters button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 8px 14px; color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
 .blog-filters button:hover { color: var(--ink); border-color: var(--line-strong); }
 .blog-filters button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .blog-filters button[aria-pressed="true"] b { color: rgba(21, 16, 10, 0.7); }
@@ -92,7 +92,7 @@
 }
 @media (min-width: 860px) {
   .blog-head { grid-template-columns: 1fr minmax(0, 490px); align-items: end; gap: 50px; padding-block: 38px 34px; }
-  .blog-filters-row { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
+  .blog-filters-row { position: sticky; top: 0; z-index: 2; grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
   .blog-filters button { white-space: nowrap; }
   .blog-filters-row p { padding: 0; }
   .blog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 28px; }
