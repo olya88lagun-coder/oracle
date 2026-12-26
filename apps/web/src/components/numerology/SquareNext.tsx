@@ -17,10 +17,10 @@ export function SquareNext({ iso, partner, compact = false }: { iso: string; par
   return <div className={compact ? "square-repeat" : "square-next"}>
     {!compact && <>
       <div aria-hidden="true" className="square-next__art" style={{ backgroundImage: partner ? "url(/thread-book/covers/year-2.jpg)" : "url(/thread-book/covers/year-1.jpg)" }} />
-      <h3 ref={title}>{partner ? "Как вы принимаете решения вместе?" : "Как вы проявляете себя в отношениях?"}</h3>
+      <h3 ref={title}>{partner ? "Как вы принимаете решения вместе?" : "Как вас видят другие?"}</h3>
       <p>{partner
         ? "Квадрат сравнивает ваши качества. Узнайте общий аркан пары и обсудите, что помогает вам договариваться."
-        : "В Матрице судьбы по этой же дате вы увидите три аркана. Начните с аркана личности и сравните его с тем, что заметили в квадрате."}</p>
+        : "Сравните свой квадрат с арканом личности в Матрице судьбы. Дата уже выбрана."}</p>
     </>}
     <Link className="button" href={href} prefetch={false} onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

@@ -76,7 +76,7 @@ export function PythagorasCompatResult({ outcome, texts }: { outcome: Extract<Pa
       <tbody>{ROWS.map((row) => <tr key={row[0]}>{row.map((cell) => {
         const item = byCell.get(cell)!;
         return <td key={cell} className={`numerology-pair__tile numerology-pair__tile--${item.relation}`}>
-          <span className="numerology-square__name">{cell} · {SQUARE_CELL_NAMES[cell]}</span>
+          <span className="numerology-square__name">{cell} · {cell === 8 ? "Ответ\u00adствен\u00adность" : cell === 4 ? "Выно\u00adсливость" : SQUARE_CELL_NAMES[cell]}</span>
           <TileDigits cell={cell} count={item.you} person="you" />
           <TileDigits cell={cell} count={item.partner} person="partner" />
           <span className="numerology-pair__relation">{RELATION_LABELS[item.relation]}</span>

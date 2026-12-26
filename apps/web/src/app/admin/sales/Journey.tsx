@@ -26,7 +26,8 @@ export function Journey({ p, selected, current, previous }: Props) {
       {!current && <p>{route.base[2] && p.last < route.base[2] ? "На эти даты цель ещё не была настроена." : "Сегмент Метрики недоступен. Общая статистика приведена ниже."}</p>}
       {!compare && <p>Сегодняшний день ещё идёт. Сравнение доступно за полные дни.</p>}
       {compare && <p>Сейчас · {now.title}<br />Ранее · {before.title}</p>}
-      {route.key === "pair" && <p>Совместимость могла быть открыта и другим способом. Отдельной цели для ссылки между двумя расчётами пока нет.</p>}
+      {route.key === "pair" && <p>«Перешли к общему аркану» учитывает клик из Квадрата пары. Саму совместимость можно рассчитать и другим способом.</p>}
+      {(route.key === "square" || route.key === "pair") && <p>Цели показа переходов и клика пары созданы 26 декабря 2026 года. В день запуска данные неполные.</p>}
       <table className="sales-route">
         <thead><tr><th scope="col">Действие</th><th scope="col">Сейчас</th>{compare && <th scope="col">Ранее</th>}</tr></thead>
         <tbody>{[route.base, ...stepsFor(route)].map(([id,title,since],i) => {
@@ -37,7 +38,7 @@ export function Journey({ p, selected, current, previous }: Props) {
           </tr>;
         })}</tbody>
       </table>
-      {before.first < newGoalsSince && <p>* Сбор части целей начался 25 декабря 2026 года. За неполный период долю не считаем. «н/д» означает, что цель ещё не отслеживалась.</p>}
+      {(before.first < newGoalsSince || route.key === "square" || route.key === "pair") && <p>* Часть целей отслеживается только с конца декабря 2026 года. За неполный период долю не считаем. «н/д» означает, что цель ещё не отслеживалась.</p>}
       {current && current.sources.length > 0 && <details>
         <summary>Откуда пришли в выбранном периоде</summary>
         {current.sources.map(({name, visits, paid}) => <div className="sales-line" key={name}>{name}<b>Визиты {visits} · Цель оплаты {paid}</b></div>)}

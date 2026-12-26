@@ -29,11 +29,11 @@ export function PythagorasResult({ iso, square, summaries, fatePages, pairHref }
     <div className="year-result__header stack">
       <p className="eyebrow">Ваш квадрат Пифагора</p>
       <h2 id="square-result-title" tabIndex={-1}>Квадрат Пифагора для {day}.{month}.{year}</h2>
-      {leading.length > 0 && <p>В квадрате выделяются {leading.map(cell => SQUARE_CELL_NAMES[cell]?.toLowerCase()).join(", ")}. Эти цифры повторяются чаще всего.</p>}
+      {leading.length > 0 && <p>В фокусе вашего квадрата — {leading.map(cell => SQUARE_CELL_NAMES[cell]?.toLowerCase()).join(", ")}.</p>}
     </div>
     <table className="numerology-square__grid">
       <caption>Квадрат Пифагора: цифры по ячейкам</caption>
-      <tbody>{ROWS.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className={leading.includes(cell) ? "square-leading" : undefined}><span className="numerology-square__digits">{cellDigits(cell)}</span><span className="numerology-square__name">{cell} · {SQUARE_CELL_NAMES[cell]}</span></td>)}</tr>)}</tbody>
+      <tbody>{ROWS.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className={leading.includes(cell) ? "square-leading" : undefined}><span className="numerology-square__digits">{cellDigits(cell)}</span><span className="numerology-square__name">{cell} · {cell === 8 ? "Ответ\u00adствен\u00adность" : cell === 4 ? "Выно\u00adсливость" : SQUARE_CELL_NAMES[cell]}</span></td>)}</tr>)}</tbody>
     </table>
     <SquareNext iso={iso} />
     <div className="stack year-reading">

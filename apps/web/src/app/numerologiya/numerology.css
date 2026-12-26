@@ -939,3 +939,11 @@
   .square-next h3 { align-self: center; overflow-wrap: anywhere; font-size: 21px; }
   .numerology-square__grid td { padding: 8px 3px; overflow-wrap: anywhere; }
 }
+
+.numerology-square .year-result__header { margin-bottom: 12px; padding-bottom: 12px; }
+.numerology-square .year-result__header p:last-child { margin-bottom: 0; }
+.numerology-square__grid .numerology-square__name { hyphens: auto; }
+@media (max-width: 640px) {
+  .numerology-square__grid { margin-bottom: 16px; }
+  .numerology-square__grid .numerology-square__name { font-size: 13px; }
+}
