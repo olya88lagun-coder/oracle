@@ -1,12 +1,11 @@
-import type { Prompt, ReportWriter } from "@oracle/ai";
+import type { ChapterInput, Prompt, ReportWriter } from "@oracle/ai";
 import { attachPayment, createPurchase, createTestDb, deleteUserData, getReport, markPurchaseSucceeded, seedUser, type Database } from "@oracle/db/testing";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { runGenerate } from "./generate";
 
 const LONG = "Абзац о том, как арканы проявляются вместе, где ресурс и где перекос, и что с этим можно делать сегодня. ";
-const PROSE = JSON.stringify({ paragraphs: [LONG.repeat(4), LONG.repeat(4), LONG.repeat(4)] });
 const SCENARIO = JSON.stringify({
-  pattern: "Сценарий.",
+  pattern: "В центре — Сила (11). Сценарий.",
   tension: "Напряжение.",
   resource: "Ресурс.",
   blindSpot: "Слепая зона.",
@@ -27,7 +26,14 @@ function fakeWriter(): ReportWriter & { calls: number } {
     calls: 0,
     async complete(prompt: Prompt) {
       writer.calls += 1;
-      return JSON.parse(prompt.user).chapter === "scenario" ? SCENARIO : PROSE;
+      const input: ChapterInput = JSON.parse(prompt.user);
+      if (input.chapter === "scenario") return SCENARIO;
+      const labels = input.arcana.map(a => `${a.name} (${a.number})`).join(", ");
+      return JSON.stringify({ paragraphs: [
+        labels + ". " + LONG.repeat(4),
+        "Пример из жизни. " + LONG.repeat(4),
+        "Вопрос для проверки. " + LONG.repeat(4),
+      ] });
     },
   };
   return writer;
@@ -51,6 +57,7 @@ describe("runGenerate", () => {
 
     const report = await getReport(db, purchase.id);
     expect(report?.chapters).toHaveLength(7);
+    expect(writer.calls).toBe(7);
     expect(report?.chapters.every((chapter) => chapter.source === "ai")).toBe(true);
     expect(log).toHaveBeenCalledWith("info", "report generated", expect.objectContaining({ purchaseId: purchase.id, created: true }));
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/Абзац|1988|a@b\.ru/);
@@ -97,7 +104,7 @@ describe("runGenerate", () => {
     expect(log).toHaveBeenCalledWith("warn", "duplicate paid purchase — refund manually", { purchaseId: duplicate.id });
   });
 
-  test("builds the report from the blocks when there is no AI provider", async () => {
+  test("builds the editorial report when there is no AI provider", async () => {
     const { userId } = await seedUser(db, { externalId: "vk-1" });
     const purchase = await paidPurchase(userId, "pay-1");
 
