@@ -89,6 +89,15 @@ describe("personal calendar", () => {
     expect(html).toContain("Вспомните конкретную мелочь");
   });
 
+  test("explains periods once without changing saved readings", () => {
+    const sentence = "Период считается по дате рождения.";
+    const blocks = [1, 2, 3, 4].map((i) => ({ heading: String(i), paragraphs: [`Совет ${i}. ${sentence}`] }));
+    const html = renderToStaticMarkup(<ThreadReportView chapters={[{ id: "periods", source: "fallback", blocks }]} birthDate="1990-07-15" />);
+    expect(count(html, /Период считается по дате рождения/g)).toBe(1);
+    expect(html).toContain("Совет 4.");
+    expect(blocks[3]?.paragraphs[0]).toContain(sentence);
+  });
+
   test("keeps stored advice and removes repeated definitions from older editions", () => {
     const old = chapters.map((ch) => ch.id === "years" ? {
       ...ch, blocks: [{ heading: "2027 · год 6 · забота", paragraphs: ["Сохранённый совет. Личный год считается от дня рождения и идёт до следующего."] }],
