@@ -5,9 +5,7 @@ import Link from "next/link";
 import { acceptedPairPaths, acceptedThreadPaths } from "@/lib/numerology-pages";
 import { FateCalculator } from "@/components/numerology/FateCalculator";
 import type { FateSummary } from "@/components/numerology/FateResult";
-import { MATRIX_PATH } from "@/lib/arcana-paths";
-import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
-import { CLOCK_PATH, FATE_FAQ, fatePath, NUMEROLOGY_PATH, PERSONAL_YEAR_PATH } from "@/lib/numerology";
+import { FATE_FAQ, fatePath, NUMEROLOGY_PATH } from "@/lib/numerology";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "../arkan-2027/year.css";
@@ -47,10 +45,10 @@ export default function NumerologyPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(data) }} />
     <main className="year-page numerology-page numerology-landing">
       <nav aria-label="Хлебные крошки" className="year-breadcrumb"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span>Нумерология</span></nav>
-      <FateCalculator summaries={summaries} />
+      <FateCalculator summaries={summaries} pairHref={pairHref} threadHref={threadHref} />
       <section className="year-guide" aria-labelledby="fate-guide-title">
         <div className="stack"><p className="eyebrow">Как читать результат</p><h2 id="fate-guide-title">Не приговор.<br />Тема для размышления.</h2><p>Число судьбы — символ, к которому можно примерять свой опыт. Прочитайте описание, отметьте, что откликается, и вернитесь к вопросу через время: ответ может измениться вместе с вами.</p><p>Это не прогноз событий. Число не определяет здоровье, доход или отношения.</p></div>
-        <div className="year-method stack"><h3>Открытая формула</h3><p>Складываем все цифры полной даты рождения и сворачиваем сумму, пока не получится 1–9. Если на любом шаге вышло 11, 22 или 33, останавливаемся.</p><p>Например, 14.03.1992: 1 + 4 + 0 + 3 + 1 + 9 + 9 + 2 = 29; 2 + 9 = <strong>11</strong>.</p><p>По той же дате можно рассчитать <Link href={MATRIX_PATH}>матрицу судьбы</Link> — это другая практика, они дополняют друг друга.</p><ul className="numerology-more" aria-label="Другие расчёты"><li><Link className="touch-link" href={PERSONAL_YEAR_PATH}>Личный год 2027</Link></li><li><Link className="touch-link" href={CLOCK_PATH}>Одинаковое и зеркальное время на часах</Link></li><li><Link className="touch-link" href={PYTHAGORAS_PATH}>Квадрат Пифагора по дате рождения</Link></li>{pairHref && <li><Link className="touch-link" href={pairHref}>Сравнить с квадратом партнёра</Link></li>}{threadHref && <li><Link className="touch-link" href={threadHref}>График судьбы: нить личных годов</Link></li>}<li><Link className="touch-link" href="/metodika">О текстах и методике сайта</Link></li></ul></div>
+        <div className="year-method stack"><h3>Открытая формула</h3><p>Складываем все цифры полной даты рождения и сворачиваем сумму, пока не получится 1–9. Если на любом шаге вышло 11, 22 или 33, останавливаемся.</p><p>Например, 14.03.1992: 1 + 4 + 0 + 3 + 1 + 9 + 9 + 2 = 29; 2 + 9 = <strong>11</strong>.</p><p><Link className="touch-link" href="/metodika">О текстах и методике сайта</Link></p></div>
       </section>
       <section className="year-catalog numerology-catalog" aria-labelledby="fate-catalog-title">
         <p className="eyebrow">Все числа</p>

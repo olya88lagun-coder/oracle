@@ -947,3 +947,127 @@
   .numerology-square__grid { margin-bottom: 16px; }
   .numerology-square__grid .numerology-square__name { font-size: 13px; }
 }
+
+.practice-gallery {
+  margin-block: clamp(40px, 6vw, 88px);
+  text-align: center;
+}
+.practice-gallery h2 {
+  font: 400 clamp(32px, 4vw, 54px)/1.08 var(--font-display);
+  margin: 14px auto;
+  text-wrap: balance;
+}
+.practice-gallery__intro { color: var(--ink-soft); margin: 0 auto 30px; max-width: 680px; }
+.practice-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+  text-align: left;
+}
+.practice-gallery .practice-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #19161d;
+  color: #f6ede0;
+  text-decoration: none;
+  padding: 0 24px 24px;
+}
+.practice-tile img {
+  width: calc(100% + 48px);
+  max-width: none;
+  margin-inline: -24px;
+  aspect-ratio: 1.22;
+  height: auto;
+  object-fit: cover;
+  object-position: center 42%;
+  mask-image: linear-gradient(black 62%, transparent);
+  z-index: -1;
+}
+.practice-tile__badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border: 1px solid #e7cda470;
+  background: #17121ae6;
+  color: #f2d5a7;
+  border-radius: 32px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.practice-gallery .practice-tile h3 {
+  font: 400 clamp(26px, 2.35vw, 34px)/1.1 var(--font-display);
+  margin: -18px 0 10px;
+}
+.practice-tile p { color: #d1c9c7; margin: 0 0 22px; line-height: 1.45; }
+.practice-tile__action {
+  color: #efd09e;
+  margin-top: auto;
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.practice-gallery .practice-tile:is(:focus-visible,:hover) {
+  border-color: var(--accent);
+  box-shadow: 0 4px 32px #d1943d1c;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .practice-tile img { transition: transform .55s ease; }
+  .practice-tile:hover img { transform: scale(1.045); }
+}
+.numerology-page .square-hero {
+  position: relative;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0;
+  isolation: isolate;
+  min-height: clamp(520px, 47vw, 670px);
+}
+.numerology-page .square-hero h1 { font-size: clamp(36px, 4.35vw, 64px); text-wrap: balance; }
+.square-hero__image {
+  position: absolute;
+  right: -3%;
+  top: 0;
+  bottom: 0;
+  width: 54%;
+  background: url("/images/numerology/practices/square.webp") center / contain no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, black 54%, transparent 100%);
+  pointer-events: none;
+}
+@media (max-width: 940px) {
+  .practice-gallery__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .numerology-page .square-hero { grid-template-columns: minmax(0,1fr); min-height: auto; }
+  .square-hero__image { top: 0; right: -10px; width: 40%; height: 165px; background-position: center; }
+  .numerology-page .square-hero h1 { width: 66%; font-size: clamp(30px, 7.5vw, 42px); }
+  .numerology-page .square-hero .lead { margin-top: 24px; }
+}
+@media (max-width: 600px) {
+  .practice-gallery__grid { gap: 12px; }
+  .practice-gallery .practice-tile { padding: 0 12px 14px; border-radius: 16px; }
+  .practice-tile img { margin-inline: -12px; width: calc(100% + 24px); aspect-ratio: 1; }
+  .practice-tile__badge { top: 8px; left: 8px; padding: 3px 8px; font-size: 11px; }
+  .practice-gallery .practice-tile h3 { font-size: clamp(18px,5.1vw,26px); margin-top: -9px; }
+  .practice-tile p { font-size: 14px; margin-bottom: 16px; }
+  .practice-tile__action { font-size: 14px; line-height: 1.35; align-items: center; }
+}
+@media (max-width: 359px) {
+  .practice-gallery__grid { grid-template-columns: 1fr; }
+  .practice-tile img { aspect-ratio: 1.5; }
+  .practice-gallery .practice-tile h3 { font-size: 24px; }
+}
+@media (max-width: 460px) {
+  .numerology-square__grid .numerology-square__name,
+  .numerology-pair__tile .numerology-square__name {
+    text-wrap: balance;
+    hyphens: manual;
+    line-height: 1.35;
+  }
+}

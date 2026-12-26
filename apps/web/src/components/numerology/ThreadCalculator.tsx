@@ -1,5 +1,6 @@
 "use client";
 
+import { takeHomeHandoff } from "../observatory-handoff";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { sessionStore } from "@/lib/matrix-save";
 import { reachGoal } from "@/lib/analytics";
@@ -18,13 +19,17 @@ export function ThreadCalculator({ texts, offer }: { texts: ThreadTexts; offer?:
     const store = sessionStore();
     const pending = takeThreadIntent(store);
     const example = takeThreadExample(store);
-    const iso = (offer?.signedIn && pending) || example?.iso;
+    const gallery = takeHomeHandoff("thread");
+    const iso = gallery?.a || (offer?.signedIn && pending) || example?.iso;
     if (!iso || !input.current) return;
     const next = threadOutcome(iso, localToday(new Date()));
     if (!next.ok) return;
     input.current.value = iso;
-    if (!pending && example) setRestoredYear(example.year);
-    if (offer) destination.current = "thread-offer";
+    if (gallery) reachGoal("thread_calculated", paidParams("thread"));
+    else {
+      if (!pending && example) setRestoredYear(example.year);
+      if (offer) destination.current = "thread-offer";
+    }
     setOutcome(next);
     // Только один раз, после загрузки страницы
     // eslint-disable-next-line react-hooks/exhaustive-deps
