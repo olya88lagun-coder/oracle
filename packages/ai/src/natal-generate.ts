@@ -1,5 +1,5 @@
 import type { NatalChart } from "@oracle/core/natal";
-import { completeWithTimeout, GENERATION_ATTEMPTS, GENERATION_CONCURRENCY, GENERATION_TIMEOUT_MS, mapLimited, TimeoutError, type GenerateOptions } from "./generate";
+import { completeWithTimeout, GENERATION_ATTEMPTS, GENERATION_CONCURRENCY, GENERATION_TIMEOUT_MS, mapLimited, providerFailure, type GenerateOptions } from "./generate";
 import type { NatalChapter } from "./natal-fallback";
 import { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
 import type { NatalBlocks } from "./natal-fallback";
@@ -14,30 +14,35 @@ export function fallbackNatalChapter(input: NatalChapterInput): NatalChapter {
   return { id: input.chapter, source: "fallback", paragraphs: [input.intro, ...input.material] };
 }
 
-// До трёх попыток; не прошёл проверку, истёк таймаут или ошибка провайдера — запасная глава. В лог не идёт ничего, кроме размеров и краёв ответа
+// До трёх попыток; не прошёл проверку, истёк таймаут или ошибка провайдера — запасная глава. В лог не идёт ничего, кроме размеров ответа
 export async function generateNatalChapter(writer: ReportWriter | null, input: NatalChapterInput, options: GenerateOptions = {}): Promise<NatalChapter> {
-  if (!writer) return fallbackNatalChapter(input);
+  if (!writer) {
+    options.onAttempt?.({ chapter: input.chapter, attempt: 0, model: null, outcome: "disabled", reason: "provider_disabled", elapsedMs: 0 });
+    return fallbackNatalChapter(input);
+  }
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
   let rejectedDraft: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const prompt = buildNatalPrompt(input, failure, rejectedDraft);
-    failure = undefined;
-    rejectedDraft = undefined;
     const started = Date.now();
     let reason: string;
-    let facts: Record<string, unknown> = {};
+    let facts: ReturnType<typeof describeAnswer> = {};
     try {
       const raw = await completeWithTimeout(writer, prompt, options.timeoutMs ?? GENERATION_TIMEOUT_MS);
       const checked = validateNatalChapter(input, raw);
-      if (checked.ok) return checked.chapter;
+      if (checked.ok) {
+        options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "accepted", reason: null, elapsedMs: Date.now() - started, ...describeAnswer(raw) });
+        return checked.chapter;
+      }
       reason = checked.reason;
       failure = checked.reason;
       rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
-      reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
+      reason = providerFailure(error);
     }
+    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, elapsedMs: Date.now() - started, ...facts });
     options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackNatalChapter(input);
