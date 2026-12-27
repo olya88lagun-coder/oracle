@@ -166,4 +166,11 @@ test("screens vague openings and the generic advice seen in a paid money chapter
   const generic = "Иерофант (5), Император (4). Отдохните после работы. " + proseAnswer();
   expect(validateChapter(money, generic)).toEqual({ ok: false, reason: "off_topic" });
   expect(validateChapter(money, "Обсудите цену заказа. " + generic).ok).toBe(true);
+  expect(validateChapter(money, "Составьте бюджет и отложите часть дохода. " + generic)).toEqual({ ok: false, reason: "off_topic" });
+  expect(validateChapter(core, "Представьте себе ситуацию. " + labels + proseAnswer())).toEqual({ ok: false, reason: "filler" });
+  expect(validateChapter(core, labels + "Это уже перекос. " + proseAnswer())).toEqual({ ok: false, reason: "filler" });
+  expect(validateChapter(core, labels + "Это делает вас гибким. " + proseAnswer())).toEqual({ ok: false, reason: "gendered" });
+  const family = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "family")!;
+  const familyLabels = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
+  expect(validateChapter(family, familyLabels + ". Представьте правило, которому вас учили родители. " + proseAnswer())).toEqual({ ok: false, reason: "off_topic" });
 });
