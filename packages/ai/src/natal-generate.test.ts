@@ -306,7 +306,7 @@ describe("generateNatalChapter", () => {
     expect(writer.prompts).toHaveLength(1);
   });
 
-  test("tries three times, logs only sizes and edges, then falls back", async () => {
+  test("tries three times, logs only sizes, then falls back", async () => {
     const writer = fakeWriter(() => "Секрет-ответ без абзацев.");
     const log = vi.fn();
     const chapter = await generateNatalChapter(writer, inputOf("love"), { log });
@@ -335,7 +335,7 @@ describe("generateNatalChapter", () => {
     expect((await generateNatalChapter(failing, inputOf("mind"), { log, attempts: 2 })).source).toBe("fallback");
     const hanging = fakeWriter(() => new Promise<string>(() => undefined));
     expect((await generateNatalChapter(hanging, inputOf("mind"), { log, attempts: 1, timeoutMs: 5 })).source).toBe("fallback");
-    expect(log.mock.calls.map((call) => (call[1] as { reason: string }).reason)).toEqual(["error: Error: 503", "error: Error: 503", "timeout"]);
+    expect(log.mock.calls.map((call) => (call[1] as { reason: string }).reason)).toEqual(["provider_error", "provider_error", "timeout"]);
   });
 });
 
