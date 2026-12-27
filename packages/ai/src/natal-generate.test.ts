@@ -321,6 +321,7 @@ describe("generateNatalReport", () => {
     const last = JSON.parse(writer.prompts.at(-1)?.user ?? "{}") as NatalChapterInput;
     expect(last.chapter).toBe("scenario");
     expect(last.previous).toHaveLength(8);
+    expect(last.previousTakeaways).toEqual(chapters.slice(0, 8).map(c => c.paragraphs?.at(-1)));
     expect(last.previous?.every((text) => text.length > 0)).toBe(true);
   });
 
@@ -378,4 +379,10 @@ describe("текст для читателя", () => {
     }
     expect(variants.size).toBe(12);
   });
+});
+
+test("rejects broken quotation and a budget-only chapter before fallback", () => {
+  expect(validateNatalChapter(inputOf("action"), "«Начнём. " + prose())).toEqual({ ok: false, reason: "punctuation" });
+  expect(validateNatalChapter(inputOf("love"), "Когда я прихожду домой. " + prose())).toEqual({ ok: false, reason: "punctuation" });
+  expect(validateNatalChapter(inputOf("work"), "Проверьте бюджет и расходы. " + prose())).toEqual({ ok: false, reason: "off_topic" });
 });

@@ -5,13 +5,14 @@ import type { NatalReportChart } from "@/components/report/NatalReportView";
 import { formatBirthMeta, REPORT_PAGE_LEAD, REPORT_PAGE_TITLE } from "@/lib/natal-copy";
 import { pointLabel } from "@/lib/natal-report-offer";
 import { SCENARIO_FIELDS, SCENARIO_TITLES } from "@oracle/core";
+import { reflections } from "@/components/report/natalPractice";
 import { natalQuestions } from "@/lib/natal-questions";
 import { drawField, drawJournal, label, rule } from "./pdf-journal";
 import { formatIsoDate } from "@/lib/report-offer";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { drawNatalWheel, WHEEL_PALETTE } from "./pdf-natal-wheel";
-import { createPdfDoc, drawFooters, ensureSpace, newPage, paintPagesLight, registerPdfFonts, PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, PDF_PAGE as PAGE, type PdfDoc as Doc } from "./pdf-common";
+import { createPdfDoc, drawFooters, newPage, paintPagesLight, registerPdfFonts, PDF_COLORS as COLORS, PDF_CONTENT_WIDTH as CONTENT_WIDTH, PDF_MARGIN as MARGIN, PDF_PAGE as PAGE, type PdfDoc as Doc } from "./pdf-common";
 import { drawCover, drawCroppedImage, drawFramedImage, type GalleryImage } from "./text-report-pdf";
 
 const COVER_GRAVURE = 118;
@@ -84,6 +85,61 @@ function contents(doc: Doc, entries: Entry[]) {
   });
 }
 
+type ReadingBlock = { label?: string; text: string };
+
+// Та же последовательность, что в NatalReportView; вопросы и практика берутся из одного источника.
+export function natalPdfChapterBlocks(chapter: StoredNatalChapter): ReadingBlock[] {
+  const paragraphs = chapter.paragraphs ?? [];
+  const guide = chapter.id === "scenario" ? null : reflections[chapter.id];
+  const blocks: ReadingBlock[] = [];
+  paragraphs.forEach((text, index) => {
+    blocks.push({ text, ...(guide && index === 0 ? { label: "Ключевая мысль" } : {}) });
+    if (guide && index === Math.floor((paragraphs.length - 1) / 2)) {
+      blocks.push({ label: "Сильная сторона", text: guide.strength }, { label: "Зона роста", text: guide.growth });
+    }
+  });
+  if (guide && paragraphs.length) blocks.push({ label: "Попробуйте сегодня", text: guide.step });
+  return blocks;
+}
+
+function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
+  const end = PAGE.height - MARGIN.bottom;
+  const options = { width: CONTENT_WIDTH, lineGap: 2 };
+  const gap = 8;
+  const labelHeight = 15;
+  const measure = (block: ReadingBlock, size: number) => doc.font("body").fontSize(size).heightOfString(block.text, options) + (block.label ? labelHeight : 0) + gap;
+  const sum = (items: ReadingBlock[], size: number) => items.reduce((height, block) => height + measure(block, size), 0);
+  // Сначала пробуем уместить всю главу с дополнительными блоками без мелкого шрифта.
+  const size = [12, 11.5, 11].find((value) => sum(blocks, value) <= end - doc.y) ?? 11.5;
+  const continuation = () => {
+    newPage(doc);
+    doc.font("display").fontSize(19).fillColor(ink).text(title + " · продолжение", left, MARGIN.top, { width: CONTENT_WIDTH });
+    doc.y += 14;
+  };
+  // Если глава не помещается, не оставляем на следующем листе один короткий абзац:
+  // подбираем границу двух страниц по измеренной высоте и сохраняем блоки целиком.
+  let breakAt = -1;
+  const available = end - doc.y;
+  if (sum(blocks, size) > available) {
+    const secondAvailable = end - MARGIN.top - 48;
+    const candidates = blocks.map((_, i) => i).filter((i) => i > 0 && sum(blocks.slice(0, i), size) <= available && sum(blocks.slice(i), size) <= secondAvailable);
+    if (candidates.length) breakAt = candidates.reduce((best, i) => {
+      const score = (n: number) => Math.abs(sum(blocks.slice(0, n), size) / available - sum(blocks.slice(n), size) / secondAvailable);
+      return score(i) < score(best) ? i : best;
+    });
+  }
+  blocks.forEach((block, index) => {
+    const height = measure(block, size);
+    if (index === breakAt || (doc.y + height > end && height <= end - MARGIN.top - 48)) continuation();
+    if (block.label) {
+      doc.font("bodyBold").fontSize(9.5).fillColor("#694B72").text(block.label, left, doc.y, { width: CONTENT_WIDTH });
+      doc.y += 3;
+    }
+    doc.font("body").fontSize(size).fillColor(ink).text(block.text, left, doc.y, options);
+    doc.y += gap;
+  });
+}
+
 function chapterPage(doc: Doc, chapter: StoredNatalChapter, index: number, gallery: GalleryImage[], assetsDir: string) {
   label(doc, "ГЛАВА  " + String(index + 1).padStart(2, "0"), left, MARGIN.top);
   doc.font("display").fontSize(27).fillColor(ink).text(NATAL_CHAPTER_TITLES[chapter.id], left, doc.y + 5);
@@ -105,19 +161,8 @@ function chapterPage(doc: Doc, chapter: StoredNatalChapter, index: number, galle
     doc.y = y + 16;
   }
 
-  const paragraphs = chapter.paragraphs ?? [];
-  const options = { width: CONTENT_WIDTH, lineGap: paragraphs.length > 5 ? 2 : 3 };
-  const size = [12, 11.5, 11].find((value) => {
-    doc.font("body").fontSize(value);
-    return paragraphs.reduce((h, p) => h + doc.heightOfString(p, options) + 10, -10) <= PAGE.height - MARGIN.bottom - doc.y;
-  }) ?? 12;
-  for (const paragraph of paragraphs) {
-    doc.font("body").fontSize(size);
-    const height = doc.heightOfString(paragraph, options);
-    ensureSpace(doc, height <= 210 ? height : 70);
-    doc.fillColor(ink).text(paragraph, left, doc.y, options);
-    doc.y += 10;
-  }
+  const blocks = natalPdfChapterBlocks(chapter);
+  if (blocks.length) drawChapterBlocks(doc, blocks, NATAL_CHAPTER_TITLES[chapter.id]);
   if (chapter.scenario) {
     for (const field of SCENARIO_FIELDS) {
       if (field === "experiment" || field === "question") continue;

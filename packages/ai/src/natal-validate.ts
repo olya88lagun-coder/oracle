@@ -2,7 +2,7 @@ import { findStopPhrases } from "@oracle/content";
 import type { NatalChapterInput } from "./natal-input";
 import { natalProseLimits } from "./natal-prompt";
 import type { NatalChapter } from "./natal-fallback";
-import { concreteExperiment, extractJson, readProse, readScenario, type ValidationFailure } from "./validate";
+import { concreteExperiment, editorialFailure, extractJson, readProse, readScenario, type ValidationFailure } from "./validate";
 
 // Модель иногда пишет, что данных о доме нет («информация о положении планет в этом доме отсутствует»): читателю это не нужно
 const MISSING_DATA = /отсутству|нет\s+(данных|информации|сведений)|недостаточно\s+(данных|информации)|(данных|информации|сведений)[^.]{0,40}недостаточно|не\s+(указан|известн)/i;
@@ -12,7 +12,7 @@ const FILLER = /(?<![а-яё])(стоит|следует|важно|интере
 const FILLER_LIMIT = 1;
 const TEMPLATE_OPENING = /^\s*[«"„]?что\s+если(?=\s|[,?!:.])/i;
 const JARGON = /(?<![а-яё])(?:в\s+перекос[а-яё]*|через\s+призму)(?![а-яё])/i;
-const MONEY_TOPIC = /(?<![а-яё])(?:цен(?:а|у|ы|е|ой|ами|ам|ах)|оплат[а-яё]*|доход[а-яё]*|заработ[а-яё]*|стоимост[а-яё]*|гонорар[а-яё]*|бюджет[а-яё]*|тариф[а-яё]*|расход[а-яё]*|зарплат[а-яё]*|ставк[а-яё]*|деньг[а-яё]*|денег|платят)(?![а-яё])/i;
+const MONEY_TOPIC = /(?<![а-яё])(?:цен(?:а|у|ы|е|ой|ами|ам|ах)|оплат[а-яё]*|доход[а-яё]*|заработ[а-яё]*|стоимост[а-яё]*|гонорар[а-яё]*|тариф[а-яё]*|зарплат[а-яё]*|ставк[а-яё]*|деньг[а-яё]*|денег|платят)(?![а-яё])/i;
 const normalized = (value: string) => value.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[^а-я0-9]+/g, " ").trim();
 // Предложения, начатые с «Важно» («Важно помнить…», «Важно осознавать…»), и абзацы, начатые с «Однако»: после запрета «стоит заметить» модель стала писать так в каждой главе
 const SENTENCE_START = (word: string) => new RegExp(String.raw`(?:^|[.!?…]\s+|\n)${word}(?![а-яё])`, "gi");
@@ -74,6 +74,8 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
     chapter = { id: input.chapter, source: "ai", paragraphs };
   }
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
+  const editorial = editorialFailure(text);
+  if (editorial) return { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };

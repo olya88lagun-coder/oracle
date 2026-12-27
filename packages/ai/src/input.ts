@@ -6,7 +6,7 @@ type BlockKey = "essence" | "personality" | "center" | "task" | "love" | "money"
 // seen — блоки этого аркана, уже разобранные выше (в предыдущих главах или в этой же): заголовок блока → роль, в которой он был
 export type ChapterArcanum = { role: string; number: number; name: string; blocks: Record<string, readonly string[]>; seen?: Record<string, string> };
 // Всё, что уходит модели: описание позиции, номера и названия арканов, готовые блоки. Имени, даты и идентификаторов здесь нет
-export type ChapterInput = { chapter: ChapterId; title: string; position: string; arcana: ChapterArcanum[]; previous?: string[]; sharedHeart?: number };
+export type ChapterInput = { chapter: ChapterId; title: string; position: string; arcana: ChapterArcanum[]; previous?: string[]; previousTakeaways?: string[]; sharedHeart?: number };
 
 type Slot = { point: MatrixPoint; role: string; blocks: readonly BlockKey[] };
 

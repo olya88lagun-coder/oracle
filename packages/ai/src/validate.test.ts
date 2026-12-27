@@ -174,3 +174,16 @@ test("screens vague openings and the generic advice seen in a paid money chapter
   const familyLabels = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
   expect(validateChapter(family, familyLabels + ". Представьте правило, которому вас учили родители. " + proseAnswer())).toEqual({ ok: false, reason: "off_topic" });
 });
+
+test("does not mistake a numbered everyday example for an arcanum", () => {
+  expect(validateChapter(core, labels + "Вариант (2) можно обсудить завтра. " + proseAnswer()).ok).toBe(true);
+  expect(validateChapter(core, labels + "Маг (1). " + proseAnswer())).toEqual({ ok: false, reason: "missing_data" });
+});
+
+test("rejects production defects in opening, claims and quotes", () => {
+  for (const prefix of ["Представьте, что перед вами выбор.", "Представьте, что вы стоите перед выбором."]) {
+    expect(validateChapter(core, prefix + " " + labels + proseAnswer())).toEqual({ ok: false, reason: "filler" });
+  }
+  expect(validateChapter(core, labels + "За каждым спадом обязательно последует подъём. " + proseAnswer())).toEqual({ ok: false, reason: "stop_words" });
+  expect(validateChapter(core, labels + "«Начнём с ответа. " + proseAnswer())).toEqual({ ok: false, reason: "punctuation" });
+});

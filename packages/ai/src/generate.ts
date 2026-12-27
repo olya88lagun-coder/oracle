@@ -17,6 +17,8 @@ export class TimeoutError extends Error {}
 
 // Сигнал отменяет запрос у провайдера; гонка с таймером страхует, если провайдер сигнал не слушает
 export async function completeWithTimeout(writer: ReportWriter, prompt: Prompt, timeoutMs: number): Promise<string> {
+  // Очередь общего writer не расходует тайм-аут самого HTTP-запроса.
+  if (writer.runExclusive) return writer.runExclusive((active) => completeWithTimeout(active, prompt, timeoutMs));
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -39,6 +41,7 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const prompt = buildPrompt(input, failure);
     failure = undefined;
+    const started = Date.now();
     let reason: string;
     let facts: Record<string, unknown> = {};
     try {
@@ -52,7 +55,7 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
       reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
     }
     // Текст ответа в лог не пишется: в нём может оказаться то, что проверка как раз не пропустила; только размеры и края
-    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, ...facts });
+    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackChapter(input);
 }
@@ -75,6 +78,6 @@ export async function mapLimited<T, R>(items: readonly T[], limit: number, task:
 
 export async function generateReport(writer: ReportWriter | null, matrix: Matrix, options: GenerateOptions = {}): Promise<GeneratedChapter[]> {
   const chapters = await mapLimited(buildChapterInputs(matrix), options.concurrency ?? GENERATION_CONCURRENCY, (input) => generateChapter(writer, input, options));
-  const scenario = await generateChapter(writer, buildScenarioInput(matrix, chapters.map(opening)), options);
+  const scenario = await generateChapter(writer, { ...buildScenarioInput(matrix, chapters.map(opening)), previousTakeaways: chapters.map((chapter) => chapter.paragraphs?.at(-1) ?? "") }, options);
   return [...chapters, scenario];
 }

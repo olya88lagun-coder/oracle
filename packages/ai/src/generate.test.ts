@@ -1,7 +1,7 @@
 import { CHAPTER_IDS } from "@oracle/core";
 import { describe, expect, test, vi } from "vitest";
 import { fallbackChapter } from "./fallback";
-import { generateReport } from "./generate";
+import { completeWithTimeout, generateReport } from "./generate";
 import { buildChapterInputs, buildScenarioInput } from "./input";
 import { EXAMPLE_MATRIX, proseAnswer, SCENARIO_ANSWER } from "./testing";
 import { validateChapter } from "./validate";
@@ -136,4 +136,18 @@ test("retries the affected chapter and passes the accepted opening to the final 
   expect(chapters.filter(c => c.source === "fallback").map(c => c.id)).toEqual(["love"]);
   expect(fake.calls.filter(p => p.system.includes("Проверь подписи выше"))).toHaveLength(1);
   expect(JSON.parse(fake.calls.at(-1)!.user).previous[2]).toBe(chapters[2]!.paragraphs![0]);
+});
+
+test("does not consume the request deadline while waiting for the shared provider slot", async () => {
+  let enter!: () => void;
+  const gate = new Promise<void>(resolve => { enter = resolve; });
+  const active: ReportWriter = { name: "provider", complete: async () => "ok" };
+  const queued: ReportWriter = {
+    ...active,
+    async runExclusive(task) { await gate; return task(active); },
+  };
+  const pending = completeWithTimeout(queued, { system: "", user: "" }, 5);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  enter();
+  await expect(pending).resolves.toBe("ok");
 });

@@ -28,15 +28,22 @@ export function limitConcurrency(writer: ReportWriter | null, limit: number): Re
     running -= 1;
     waiting.shift()?.();
   };
+  const runExclusive = async <T>(task: (active: ReportWriter) => Promise<T>): Promise<T> => {
+    await acquire();
+    try {
+      return await task(writer);
+    } finally {
+      release();
+    }
+  };
   return {
     name: writer.name,
-    async complete(prompt, signal) {
-      await acquire();
-      try {
-        return await writer.complete(prompt, signal);
-      } finally {
-        release();
-      }
+    runExclusive,
+    complete(prompt, signal) {
+      return runExclusive((active) => {
+        signal.throwIfAborted();
+        return active.complete(prompt, signal);
+      });
     },
   };
 }

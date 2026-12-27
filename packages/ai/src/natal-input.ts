@@ -12,6 +12,7 @@ export type NatalChapterInput = {
   material: string[];
   scenarioDraft?: Record<ScenarioField, string>;
   previous?: string[];
+  previousTakeaways?: string[];
 };
 
 // Девять глав по порядку; итоговая — последняя. Нужно время рождения (иначе RangeError из fallbackNatalReport)

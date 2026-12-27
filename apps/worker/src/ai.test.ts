@@ -42,3 +42,18 @@ describe("limitConcurrency", () => {
     await expect(failing.complete({ system: "s", user: "u" }, signal)).rejects.toThrow("x");
   });
 });
+
+test("exclusive work waits without starting the provider timer", async () => {
+  let unblock!: () => void;
+  const first = new Promise<void>(resolve => { unblock = resolve; });
+  const track: string[] = [];
+  const limited = limitConcurrency({ name: "mock", async complete() { track.push("provider"); return "ok"; } }, 1)!;
+  const holding = limited.runExclusive!(async () => { track.push("holding"); await first; });
+  const queued = limited.runExclusive!(async (active) => { track.push("started"); return active.complete({ system: "", user: "" }, new AbortController().signal); });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  expect(track).toEqual(["holding"]);
+  unblock();
+  await holding;
+  await expect(queued).resolves.toBe("ok");
+  expect(track).toEqual(["holding", "started", "provider"]);
+});

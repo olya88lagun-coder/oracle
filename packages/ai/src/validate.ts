@@ -1,11 +1,11 @@
 import { SCENARIO_FIELDS, type ScenarioField } from "@oracle/core";
-import { findStopPhrases } from "@oracle/content";
+import { arcanumByNumber, findStopPhrases } from "@oracle/content";
 import type { ChapterInput } from "./input";
 import { PROSE_LIMITS, SCENARIO_FIELD_MAX_CHARS } from "./prompt";
 import type { GeneratedChapter } from "./writer";
 
 export type ProseLimits = { minParagraphs: number; maxParagraphs: number; minChars: number; maxChars: number };
-export type ValidationFailure = "not_json" | "schema" | "length" | "stop_words" | "missing_data" | "gendered" | "filler" | "occupation" | "vague" | "repeat" | "off_topic";
+export type ValidationFailure = "not_json" | "schema" | "length" | "stop_words" | "missing_data" | "gendered" | "filler" | "occupation" | "vague" | "repeat" | "off_topic" | "punctuation";
 export type Validation = { ok: true; chapter: GeneratedChapter } | { ok: false; reason: ValidationFailure };
 
 // Модель часто пишет абзацы с настоящими переводами строки внутри строк JSON; для JSON.parse это ошибка
@@ -121,8 +121,10 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   const chapter: GeneratedChapter =
     "scenario" in read ? { id: input.chapter, source: "ai", scenario: read.scenario } : { id: input.chapter, source: "ai", paragraphs: read.paragraphs };
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
+  const editorial = editorialFailure(text);
+  if (editorial) return { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
-  if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте\s+(?:себе\s+)?(?:ситуацию|семейное\s+правило)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
+  if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте(?:\s|,)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
   if (GENDERED_READER.test(text)) return { ok: false, reason: "gendered" };
   if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили/i.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
@@ -133,10 +135,23 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   const unique = new Set(parts.map(normalizePart));
   if (unique.size !== parts.length) return { ok: false, reason: "repeat" };
   if (!matchesArcana(input, text)) return { ok: false, reason: "missing_data" };
+  if (input.chapter === "money" && /бюджет|уч[её]т доходов и расходов/i.test(text) && !/правк|объ[её]м работ|услови[а-яё]*\s+(?:оплат|заказ)|срок|доплат|что входит/i.test(text)) return { ok: false, reason: "off_topic" };
   if (input.chapter === "money" && !/(?:(?<![а-яё])цен(?:а|у|ы|е|ой)(?![а-яё])|стоимост|(?<![а-яё])оплат[а-яё]*|оплач|гонорар|тариф|ставк[а-яё]*|объ[её]м работ|услови[а-яё]*\s+заказ)/i.test(text)) {
     return { ok: false, reason: "off_topic" };
   }
   return { ok: true, chapter };
+}
+
+// Проверяем только однозначные ошибки, не пытаемся автоматически переписывать смысл.
+export function editorialFailure(text: string): ValidationFailure | null {
+  let quotes = 0;
+  for (const c of text) {
+    if (c === "«") quotes++;
+    if (c === "»" && --quotes < 0) return "punctuation";
+  }
+  if (quotes !== 0 || /прихожду/iu.test(text)) return "punctuation";
+  if (/за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т/iu.test(text)) return "stop_words";
+  return null;
 }
 
 const normalizePart = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
@@ -151,8 +166,13 @@ function matchesArcana(input: ChapterInput, text: string): boolean {
   for (const match of text.matchAll(/(?:аркан(?:а|ом|е)?\s*№?\s*(\d+)|(\d+)(?:-?(?:й|ый|го|му|ым))?\s+аркан)/giu)) {
     if (!expected.has(Number(match[1] ?? match[2]))) return false;
   }
+  // Только название аркана перед номером: «вариант (2)» или «встреча (10)» не являются ссылками на арканы.
+  // Сопоставление всех известных названий также сохраняет запрет на неверные/посторонние арканы.
+  const names = Array.from({ length: 22 }, (_, i) => arcanumByNumber(i + 1).name);
+  const known = new Set(names.map(normalizePart));
   for (const match of text.matchAll(/([А-ЯЁа-яё]+(?:\s+(?:Жрица|Фортуны))?)\s*\((\d+)\)/giu)) {
-    if (expected.get(Number(match[2])) !== normalizePart(match[1]!)) return false;
+    const name = normalizePart(match[1]!);
+    if (known.has(name) && expected.get(Number(match[2])) !== name) return false;
   }
   return true;
 }
