@@ -8,7 +8,7 @@ const REFRESH_MARGIN_MS = 60_000;
 const UNAUTHORIZED = 401;
 
 type Token = { value: string; expiresAt: number };
-type ChatBody = { choices?: { message?: { content?: unknown } }[] };
+type ChatBody = { choices?: { finish_reason?: string; message?: { content?: unknown } }[] };
 
 export function createGigaChatWriter(p: {
   authKey: string;
@@ -18,6 +18,7 @@ export function createGigaChatWriter(p: {
   requestId?: () => string;
   // Модель задаётся переменной окружения воркера
   model?: string;
+  maxTokens?: number;
 }): ReportWriter {
   const now = p.now ?? Date.now;
   let token: Token | null = null;
@@ -57,13 +58,15 @@ export function createGigaChatWriter(p: {
             { role: "user", content: prompt.user },
           ],
           temperature: 0.3,
-          max_tokens: 2500,
+          max_tokens: p.maxTokens ?? 2500,
         }),
       });
       // Отозванный или просроченный токен: следующая попытка получит новый
       if (response.status === UNAUTHORIZED) token = null;
       if (!response.ok) throw new Error(`GigaChat responded ${response.status}`);
       const body = (await response.json()) as ChatBody;
+      if (body.choices?.[0]?.finish_reason === "length") throw new Error("GigaChat output truncated");
+      if (body.choices?.[0]?.finish_reason === "content_filter") throw new Error("GigaChat content filtered");
       const content = body.choices?.[0]?.message?.content;
       if (typeof content !== "string") throw new Error("GigaChat answer has no content");
       return content;
