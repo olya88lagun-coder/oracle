@@ -16,7 +16,7 @@ export function Sales({ selected = "arcana", data, p, enabled, metrics }: Props)
   const peak = days.find(([, k]) => k === max);
   const end = p.last === p.today ? "сегодня" : label(p.last);
   return <main className="sales">
-    <nav><a href="/portret">← Мой портрет</a><a href="/admin/receipts">Чеки к отправке →</a></nav>
+    <nav><a href="/portret">← Мой портрет</a><a href="/admin/generation">Генерация книг</a><a href="/admin/receipts">Чеки к отправке →</a></nav>
     <header><div><small>Твой Оракул · для владелицы</small><h1>Продажи и конверсия</h1></div>
       <div className="sales-tabs">{[1,7,30,90].map(d => <a key={d} href={"?days=" + d + "&route=" + selected} aria-current={p.size === d && (d !== 1 ? p.last !== p.today : p.today === p.last) ? "page" : undefined}>{d === 1 ? "Сегодня" : d + " дн."}</a>)}</div>
     </header>
