@@ -98,7 +98,14 @@ export async function mapLimited<T, R>(items: readonly T[], limit: number, task:
 }
 
 export async function generateReport(writer: ReportWriter | null, matrix: Matrix, options: GenerateOptions = {}): Promise<GeneratedChapter[]> {
-  const chapters = await mapLimited(buildChapterInputs(matrix), options.concurrency ?? GENERATION_CONCURRENCY, (input) => generateChapter(writer, input, options));
+  const inputs = buildChapterInputs(matrix);
+  const concurrency = options.concurrency ?? GENERATION_CONCURRENCY;
+  const chapters: GeneratedChapter[] = [];
+  if (concurrency === 1) {
+    for (const input of inputs) chapters.push(await generateChapter(writer, { ...input, previous: chapters.map(opening).map(text => text.slice(0, 200)) }, options));
+  } else {
+    chapters.push(...await mapLimited(inputs, concurrency, input => generateChapter(writer, input, options)));
+  }
   const scenario = await generateChapter(writer, { ...buildScenarioInput(matrix, chapters.map(opening)), previousTakeaways: chapters.map((chapter) => chapter.paragraphs?.at(-1) ?? "") }, options);
   return [...chapters, scenario];
 }
