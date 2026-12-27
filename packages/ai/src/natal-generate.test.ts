@@ -349,3 +349,33 @@ describe("generateNatalReport", () => {
     expect(peak).toBe(2);
   });
 });
+
+describe("текст для читателя", () => {
+  test("просит заново написать шаблонное начало, повторы и выдуманную историю семьи", () => {
+    for (const opening of ["Представьте, что", "Вы готовы помочь помочь другу.", "От матери вы унаследовали любовь к порядку."]) {
+      expect(validateNatalChapter(inputOf("core"), opening + " " + prose()).ok).toBe(false);
+    }
+  });
+  test("возвращает главу о деньгах на доработку и принимает исправление", async () => {
+    const writer = fakeWriter(() => prose());
+    const input = inputOf("work");
+    expect((await generateNatalChapter(writer, input, { attempts: 2 })).source).toBe("fallback");
+    expect(writer.prompts[1]?.system).toContain("обсуди оплату");
+    expect(validateNatalChapter(input, goodAnswer(input)).ok).toBe(true);
+  });
+  test("сохраняет связь сценария с картой при недоступности модели", async () => {
+    const variants = new Set<string>();
+    for (let month = 0; month < 12; month++) {
+      const sample = computeNatalChart({ instant: new Date(Date.UTC(1990, month, 7, 8)), latitude: 55.7558, longitude: 37.6173, timeKnown: true });
+      const chapters = await generateNatalReport(null, sample);
+      const scene = chapters.at(-1)?.scenario;
+      expect(scene?.pattern).toContain("Асцендент");
+      expect(scene?.resource).toContain("Солнце");
+      expect(scene?.tension).toContain("Луна");
+      expect(scene?.question).toMatch(/\?$/);
+      expect(JSON.stringify(chapters)).not.toMatch(/undefined|\[object Object\]/);
+      variants.add(scene?.resource ?? "");
+    }
+    expect(variants.size).toBe(12);
+  });
+});

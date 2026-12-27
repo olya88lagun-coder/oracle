@@ -12,7 +12,7 @@ const FILLER = /(?<![а-яё])(стоит|следует|важно|интере
 const FILLER_LIMIT = 1;
 const TEMPLATE_OPENING = /^\s*[«"„]?что\s+если(?=\s|[,?!:.])/i;
 const JARGON = /(?<![а-яё])(?:в\s+перекос[а-яё]*|через\s+призму)(?![а-яё])/i;
-const MONEY_TOPIC = /(?<![а-яё])(?:цен(?:а|у|ы|е|ой|ами|ам|ах)|оплат[а-яё]*|доход[а-яё]*|заработ[а-яё]*|стоимост[а-яё]*|гонорар[а-яё]*|бюджет[а-яё]*|тариф[а-яё]*|расход[а-яё]*)(?![а-яё])/i;
+const MONEY_TOPIC = /(?<![а-яё])(?:цен(?:а|у|ы|е|ой|ами|ам|ах)|оплат[а-яё]*|доход[а-яё]*|заработ[а-яё]*|стоимост[а-яё]*|гонорар[а-яё]*|бюджет[а-яё]*|тариф[а-яё]*|расход[а-яё]*|зарплат[а-яё]*|ставк[а-яё]*|деньг[а-яё]*|денег|платят)(?![а-яё])/i;
 const normalized = (value: string) => value.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[^а-я0-9]+/g, " ").trim();
 // Предложения, начатые с «Важно» («Важно помнить…», «Важно осознавать…»), и абзацы, начатые с «Однако»: после запрета «стоит заметить» модель стала писать так в каждой главе
 const SENTENCE_START = (word: string) => new RegExp(String.raw`(?:^|[.!?…]\s+|\n)${word}(?![а-яё])`, "gi");
@@ -81,6 +81,8 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
+  if (/^\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
+  if (/вы унаследовали|вам передал(?:а|и)? (?:отец|мать|родители)|вы с детства|раскрыть свой потенциал|энергия вселенной|ваша звезда тускнеет/iu.test(text)) return { ok: false, reason: "off_topic" };
   if (TEMPLATE_OPENING.test(chapter.paragraphs?.[0] ?? "") || JARGON.test(text)) return { ok: false, reason: "filler" };
   const blocks = (chapter.paragraphs ?? Object.values(chapter.scenario ?? {})).map(normalized);
   if (new Set(blocks).size !== blocks.length) return { ok: false, reason: "repeat" };

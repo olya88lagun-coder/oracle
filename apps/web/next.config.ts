@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...LEGACY_REDIRECTS,
+      { source: "/examples/thread.pdf", destination: "/numerologiya/grafik-sudby/primer/pdf", permanent: true },
       { source: "/blog/pole-igry-lila", destination: "/blog/kletki-lily-znachenie", statusCode: 301 },
     ];
   },
