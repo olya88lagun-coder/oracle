@@ -1,6 +1,6 @@
 import type { ReportWriter } from "@oracle/ai";
 import { describe, expect, test } from "vitest";
-import { limitConcurrency } from "./ai";
+import { createSharedLimiter, createWriter, limitConcurrency } from "./ai";
 
 function slowWriter(track: { running: number; peak: number }): ReportWriter {
   return {
@@ -56,4 +56,17 @@ test("exclusive work waits without starting the provider timer", async () => {
   await holding;
   await expect(queued).resolves.toBe("ok");
   expect(track).toEqual(["holding", "started", "provider"]);
+});
+
+test("paid and normal writers share a single request limit", async () => {
+  const track = { running: 0, peak: 0 };
+  const limit = createSharedLimiter(1);
+  const one = limit(slowWriter(track))!;
+  const two = limit(slowWriter(track))!;
+  const signal = new AbortController().signal;
+  await Promise.all([one, two].map(w => w.complete({system: "", user: ""}, signal)));
+  expect(track.peak).toBe(1);
+  const config = { provider: "gigachat" as const, authKey: "x", scope: "s", model: "GigaChat" };
+  expect(createWriter(config, fetch)?.model).toBe("GigaChat");
+  expect(createWriter(config, fetch, true)?.model).toBe("GigaChat-2-Max");
 });
