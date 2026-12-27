@@ -58,6 +58,15 @@ describe("fallbackNatalReport", () => {
     expect(scenario?.pattern.length).toBeGreaterThan(10);
   });
 
+  test("each prose chapter adds its own practical observation", () => {
+    const ends = chapters.filter((chapter) => chapter.id !== "scenario").map((chapter) => chapter.paragraphs?.at(-1));
+    expect(ends).toHaveLength(8);
+    expect(new Set(ends).size).toBe(8);
+    expect(ends.every((end) => (end?.length ?? 0) > 100)).toBe(true);
+    expect(text("work")).toContain("Разделите оплату");
+    expect(text("core")).toContain("три вещи");
+  });
+
   test("never prints undefined, and needs the birth time", () => {
     expect(JSON.stringify(chapters)).not.toContain("undefined");
     expect(() => fallbackNatalReport(moscow(false))).toThrow(RangeError);
