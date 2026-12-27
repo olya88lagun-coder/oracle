@@ -35,7 +35,7 @@ function fakeWriter(answer: (input: NatalChapterInput) => string | Promise<strin
   return writer;
 }
 // Глава об аспектах длиннее остальных: ей нужен ответ побольше
-const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? `${prose(4)}\n\nОбсудите цену заказа и условия оплаты.` : prose(input.chapter === "aspects" ? 6 : 4));
+const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? `${prose(4)}\n\nОбсудите цену заказа и условия оплаты.` : input.chapter === "aspects" ? prose(6) + "\n\n" + input.aspectFacts!.join(". ") + "." : prose(4));
 const inputOf = (id: string) => buildNatalChapterInputs(chart).find((input) => input.chapter === id)!;
 
 describe("buildNatalChapterInputs", () => {
@@ -166,7 +166,7 @@ describe("validateNatalChapter", () => {
 
 Стоит заметить, что отношения требуют внимания. Таким образом, картина складывается.
 
-Асцендент в Раке добавляет мягкости при знакомстве.`;
+Впечатление при знакомстве можно проверить в разговоре.`;
     expect(validateNatalChapter(core, two)).toEqual({ ok: false, reason: "filler" });
     expect(validateNatalChapter(core, `${prose(3)}
 
@@ -226,7 +226,7 @@ ${"Эти три элемента формируют ядро личности. 
   test("the aspects chapter may be longer than the others, and a short answer is still too short for it", () => {
     const long = prose(8, 3);
     expect(validateNatalChapter(core, long)).toEqual({ ok: false, reason: "length" });
-    expect(validateNatalChapter(inputOf("aspects"), long).ok).toBe(true);
+    expect(validateNatalChapter(inputOf("aspects"), `${long}\n\n${inputOf("aspects").aspectFacts!.join(". ")}.`).ok).toBe(true);
     expect(validateNatalChapter(inputOf("aspects"), "Коротко.\n\nЕщё.\n\nИ ещё.")).toEqual({ ok: false, reason: "length" });
   });
 
@@ -263,6 +263,33 @@ ${"Эти три элемента формируют ядро личности. 
     expect(validateNatalChapter(scenario, "просто текст")).toEqual({ ok: false, reason: "not_json" });
     expect(validateNatalChapter(scenario, JSON.stringify({ pattern: "а" }))).toEqual({ ok: false, reason: "schema" });
     expect(validateNatalChapter(scenario, SCENARIO.replace(/\?"/, '."'))).toEqual({ ok: false, reason: "schema" });
+  });
+});
+
+describe("проверка рассчитанных данных", () => {
+  test("отклоняет ошибочный дом даже при корректном знаке", () => {
+    const input = inputOf("depth");
+    const pluto = input.facts!.find(f => f.name === "Плутон")!;
+    const wrong = pluto.house === 11 ? 1 : 11;
+    expect(validateNatalChapter(input, prose(3) + "\n\nПлутон в " + pluto.signIn + ", " + wrong + " дом.").ok).toBe(false);
+  });
+  test("проверяет знак, а не только номер дома", () => {
+    const input = inputOf("core");
+    const sun = input.facts!.find(f => f.name === "Солнце")!;
+    const wrong = sun.signIn === "Раке" ? "Деве" : "Раке";
+    expect(validateNatalChapter(input, prose(3) + "\n\nСолнце в " + wrong + ", " + sun.house + " дом.")).toEqual({ ok: false, reason: "chart_facts" });
+  });
+  test("аспекты должны совпадать целиком, включая орбис", () => {
+    const input = inputOf("aspects");
+    const correct = goodAnswer(input);
+    expect(validateNatalChapter(input, correct).ok).toBe(true);
+    const changed = correct.replace(/орбис \d+,\d+°/, "орбис 99,9°");
+    expect(validateNatalChapter(input, changed)).toEqual({ ok: false, reason: "chart_facts" });
+    expect(validateNatalChapter(input, prose(6))).toEqual({ ok: false, reason: "chart_facts" });
+  });
+  test("семидневный дневник не может предлагать запись раз в неделю", () => {
+    const raw = JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Каждую неделю в 21:00 за столом записывайте пример." });
+    expect(validateNatalChapter(inputOf("scenario"), raw)).toEqual({ ok: false, reason: "vague" });
   });
 });
 

@@ -29,5 +29,5 @@ export async function runGenerate(job: GenerateReportJob, deps: GenerateDeps): P
     log: (message, extra) => deps.log("warn", message, { purchaseId: purchase.id, ...extra }),
   });
   const { created } = await saveReport(deps.db, { purchaseId: purchase.id, chapters });
-  deps.log("info", "report generated", { purchaseId: purchase.id, created, sources: chapters.map((chapter) => chapter.source) });
+  deps.log("info", "report generated", { purchaseId: purchase.id, created, sources: chapters.map((chapter) => chapter.source), model: deps.writer?.model ?? null, chapterSources: chapters.map(({ id, source }) => ({ id, source })) });
 }

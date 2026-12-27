@@ -38,6 +38,7 @@ export function limitConcurrency(writer: ReportWriter | null, limit: number): Re
   };
   return {
     name: writer.name,
+    model: writer.model,
     runExclusive,
     complete(prompt, signal) {
       return runExclusive((active) => {

@@ -19,9 +19,11 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
   if (!writer) return fallbackNatalChapter(input);
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
+  let rejectedDraft: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    const prompt = buildNatalPrompt(input, failure);
+    const prompt = buildNatalPrompt(input, failure, rejectedDraft);
     failure = undefined;
+    rejectedDraft = undefined;
     const started = Date.now();
     let reason: string;
     let facts: Record<string, unknown> = {};
@@ -31,11 +33,12 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
       if (checked.ok) return checked.chapter;
       reason = checked.reason;
       failure = checked.reason;
+      rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
       reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
     }
-    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
+    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackNatalChapter(input);
 }
