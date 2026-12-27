@@ -142,15 +142,17 @@ function chapterPage(doc: Doc, chapter: StoredNatalChapter, index: number, galle
   label(doc, "ГЛАВА  " + String(index + 1).padStart(2, "0"), left, MARGIN.top);
   doc.font("display").fontSize(27).fillColor(ink).text(NATAL_CHAPTER_TITLES[chapter.id], left, doc.y + 5);
   doc.font("body").fontSize(12).fillColor(COLORS.muted).text(natalQuestions[chapter.id], left, doc.y + 8, { width: CONTENT_WIDTH, lineGap: 2 });
-  const y = doc.y + 16;
+  const y = doc.y + 12;
   if (gallery.length) {
     const width = CONTENT_WIDTH / gallery.length;
+    // Compact gallery gives the prose more vertical space without reducing reading type.
+    const imageSize = 76;
     gallery.forEach((item, i) => {
       const x = left + i * width;
-      drawFramedImage(doc, item.path, x + (width - 92) / 2, y, 92);
-      doc.font("bodyBold").fontSize(9).fillColor(COLORS.muted).text(item.caption, x, y + 99, { width, align: "center" });
+      drawFramedImage(doc, item.path, x + (width - imageSize) / 2, y, imageSize);
+      doc.font("bodyBold").fontSize(9).fillColor(COLORS.muted).text(item.caption, x, y + imageSize + 7, { width, align: "center" });
     });
-    doc.y = y + 135;
+    doc.y = y + imageSize + 34;
   } else if (chapter.id === "scenario") {
     drawCroppedImage(doc, natalImage(assetsDir, "scenario"), left, y, CONTENT_WIDTH, 112);
     doc.y = y + 132;

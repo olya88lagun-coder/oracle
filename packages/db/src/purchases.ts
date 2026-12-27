@@ -27,7 +27,7 @@ type PurchaseRow = typeof purchases.$inferSelect;
 type DateOfProduct = { userId: string; product: Product; birthDate: string; inputKey?: string | null };
 // receiptEmail пустой только у бесплатной покупки владелицы: чек за 0 ₽ не нужен
 // natal — снимок данных рождения натального разбора: из него берутся и дата, и ключ
-type NewPurchase = { userId: string; product: Product; birthDate?: string | null; natal?: NatalSnapshot | null; receiptEmail?: string | null; amountKopecks: number };
+type NewPurchase = { userId: string; product: Product; birthDate?: string | null; natal?: NatalSnapshot | null; receiptEmail?: string | null; amountKopecks: number; testRunId?: string };
 
 const toRecord = (row: PurchaseRow): PurchaseRecord => ({ ...row, product: row.product as Product });
 
@@ -39,6 +39,7 @@ export async function createPurchase(
   db: Database,
   p: NewPurchase,
 ): Promise<PurchaseRecord> {
+  if (p.testRunId && (p.amountKopecks !== 0 || !['matrix_report', 'natal_report'].includes(p.product))) throw new Error('test runs must be free books');
   const [row] = await db
     .insert(purchases)
     .values({
@@ -46,7 +47,7 @@ export async function createPurchase(
       product: p.product,
       birthDate: p.natal?.date ?? p.birthDate ?? null,
       natalInput: p.natal ?? null,
-      inputKey: p.natal ? natalSnapshotKey(p.natal) : null,
+      inputKey: p.testRunId ? `owner-test:${p.testRunId}` : p.natal ? natalSnapshotKey(p.natal) : null,
       receiptEmail: p.receiptEmail ?? null,
       amountKopecks: p.amountKopecks,
     })

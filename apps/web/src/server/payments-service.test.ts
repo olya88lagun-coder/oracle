@@ -3,7 +3,7 @@ import { createLilaGame, createTestDb, getBirthDate, finishLilaGame, getActiveLi
 import { afterEach, beforeEach, describe, expect, test, vi, type Mock } from "vitest";
 import { createFakeGateway, type FakeGateway } from "./payments/fake";
 import type { GatewayPayment } from "./payments/gateway";
-import { getLilaPurchaseView, getPurchaseView, paymentDescription, purchaseReturnPath, retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, syncPayment, type PaymentsDeps } from "./payments-service";
+import { getLilaPurchaseView, getPurchaseView, paymentDescription, purchaseReturnPath, repeatOwnerBookTest, retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, syncPayment, type PaymentsDeps } from "./payments-service";
 
 const APP_URL = "http://localhost:3000";
 const DATE = "1988-11-18";
@@ -610,4 +610,41 @@ describe("startThreadPurchase", () => {
     expect(enqueueThread).toHaveBeenCalledWith({ purchaseId: paid!.id });
     expect(enqueue).not.toHaveBeenCalled();
   });
+});
+
+test("owner can repeat a ready free book on identical data without changing the profile or original", async () => {
+  deps = { ...deps, isOwner: async id => id === userId };
+  const first = await startPurchase(deps, { userId, expectedBirthDate: DATE, email: undefined });
+  if (!first.ok) throw new Error(first.error);
+  const firstId = first.url.split("/").at(-1)!;
+  expect(await repeatOwnerBookTest(deps, { userId, purchaseId: firstId })).toEqual({ ok: false, error: "not_found" });
+  await saveReport(db, { purchaseId: firstId, chapters: [] });
+  const repeat = await repeatOwnerBookTest(deps, { userId, purchaseId: firstId });
+  if (!repeat.ok) throw new Error(repeat.error);
+  const id = repeat.url.split("/").at(-1)!;
+  expect(id).not.toBe(firstId);
+  expect(await getPurchase(db, id)).toMatchObject({ birthDate: DATE, amountKopecks: 0, inputKey: expect.stringContaining("owner-test:"), status: "succeeded" });
+  expect(await getPurchaseView(deps, { purchaseId: id, userId })).toMatchObject({ status: "generating", duplicateOf: null });
+  expect(await getBirthDate(db, userId)).toBe(DATE);
+  expect(store.size).toBe(0);
+  expect(await listReceiptsToSend(db)).toEqual([]);
+  expect(enqueue).toHaveBeenCalledWith({ purchaseId: id });
+  expect(await repeatOwnerBookTest({ ...deps, isOwner: async () => false }, { userId, purchaseId: firstId })).toEqual({ ok:false, error:"not_found" });
+});
+
+test("owner repeat preserves the natal snapshot and starts a new job without a charge", async () => {
+  deps = { ...deps, isOwner: async id => id === userId };
+  const first = await startNatalPurchase(deps, { userId, email: undefined, birth: { birthDate: "1990-03-07", time: "12:00", name: "Москва", latitude: 55.7558, longitude: 37.6173, zone: "Europe/Moscow" } });
+  if (!first.ok) throw new Error(first.error);
+  const firstId = first.url.split("/").at(-1)!;
+  await saveReport(db, { purchaseId: firstId, chapters: [] });
+  const repeat = await repeatOwnerBookTest(deps, { userId, purchaseId: firstId });
+  if (!repeat.ok) throw new Error(repeat.error);
+  const id = repeat.url.split("/").at(-1)!;
+  expect(id).not.toBe(firstId);
+  expect(await getPurchase(db, id)).toMatchObject({ natalInput: (await getPurchase(db, firstId))!.natalInput, amountKopecks: 0, status: "succeeded" });
+  expect(await getPurchaseView(deps, { purchaseId: id, userId })).toMatchObject({ status: "generating", duplicateOf: null });
+  expect(enqueueNatal).toHaveBeenCalledWith({ purchaseId: id });
+  expect(store.size).toBe(0);
+  expect(await getBirthDate(db, userId)).toBe(DATE);
 });

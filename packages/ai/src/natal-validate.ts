@@ -3,7 +3,7 @@ import { findStopPhrases } from "@oracle/content";
 import type { NatalChapterInput } from "./natal-input";
 import { natalProseLimits } from "./natal-prompt";
 import type { NatalChapter } from "./natal-fallback";
-import { concreteExperiment, editorialFailure, extractJson, readProse, readScenario, readerGenderFailure, type ValidationFailure } from "./validate";
+import { concreteExperiment, describeAnswer, editorialFailure, extractJson, readProse, readScenario, readerGenderFailure, repeatsSource, type ValidationFailure } from "./validate";
 
 // Модель иногда пишет, что данных о доме нет («информация о положении планет в этом доме отсутствует»): читателю это не нужно
 const MISSING_DATA = /отсутству|нет\s+(данных|информации|сведений)|недостаточно\s+(данных|информации)|(данных|информации|сведений)[^.]{0,40}недостаточно|не\s+(указан|известн)/i;
@@ -98,7 +98,10 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   } else {
     const limits = natalProseLimits(input.chapter);
     const read = readProse(raw, limits);
-    if (!read.ok) return read;
+    if (!read.ok) {
+      const sizes = describeAnswer(raw);
+      return read.reason === "length" ? { ...read, detail: `Нужно ${limits.minParagraphs}–${limits.maxParagraphs} абз., ${limits.minChars}–${limits.maxChars} знаков; получено ${sizes.paragraphs ?? 0} абз., ${sizes.textChars ?? 0} знаков` } : read;
+    }
     const paragraphs = input.chapter === "depth" ? withGenerationNote(dropRecap(read.paragraphs, limits)) : dropRecap(read.paragraphs, limits);
     chapter = { id: input.chapter, source: "ai", paragraphs };
   }
@@ -118,6 +121,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   const blocks = (chapter.paragraphs ?? Object.values(chapter.scenario ?? {})).map(normalized);
   if (new Set(blocks).size !== blocks.length) return { ok: false, reason: "repeat" };
   if (input.chapter === "work" && !MONEY_TOPIC.test(text)) return { ok: false, reason: "off_topic" };
+  if (input.chapter === "scenario" && chapter.scenario && repeatsSource(input.previousTakeaways ?? [], chapter.scenario.turningPoint)) return { ok: false, reason: "repeat" };
   const factError = natalFactError(input, text);
   if (factError) return { ok: false, reason: "chart_facts", detail: factError };
   return { ok: true, chapter };
