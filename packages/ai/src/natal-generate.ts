@@ -22,6 +22,7 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const prompt = buildNatalPrompt(input, failure);
     failure = undefined;
+    const started = Date.now();
     let reason: string;
     let facts: Record<string, unknown> = {};
     try {
@@ -34,7 +35,7 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
     } catch (error) {
       reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
     }
-    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, ...facts });
+    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackNatalChapter(input);
 }
@@ -48,6 +49,6 @@ export async function generateNatalReport(writer: ReportWriter | null, chart: Na
   const rest = inputs.filter((input) => input.chapter !== "scenario");
   const chapters = await mapLimited(rest, options.concurrency ?? GENERATION_CONCURRENCY, (input) => generateNatalChapter(writer, input, options));
   if (!scenario) return chapters;
-  const last = await generateNatalChapter(writer, { ...scenario, previous: chapters.map(opening) }, options);
+  const last = await generateNatalChapter(writer, { ...scenario, previous: chapters.map(opening), previousTakeaways: chapters.map((chapter) => chapter.paragraphs?.at(-1) ?? "") }, options);
   return [...chapters, last];
 }

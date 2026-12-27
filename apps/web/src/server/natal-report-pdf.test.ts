@@ -7,7 +7,8 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { DEMO_THREAD_BIRTH, DEMO_TODAY } from "@/lib/thread-demo";
 import { GLYPHS } from "./natal-glyph-data";
-import { buildNatalReportPdf } from "./natal-report-pdf";
+import { reflections } from "@/components/report/natalPractice";
+import { buildNatalReportPdf, natalPdfChapterBlocks } from "./natal-report-pdf";
 import { pdfAssetsDir } from "./pdf-assets";
 import { DEMO_NATAL_CHART_DATA, DEMO_NATAL_DATE, DEMO_NATAL_PLACE, DEMO_NATAL_REPORT } from "./product-demos";
 import { buildThreadReportPdf } from "./thread-report-pdf";
@@ -16,6 +17,16 @@ const assetsDir = pdfAssetsDir();
 const images = (pdf: Buffer) => pdf.toString("latin1").match(/\/Subtype \/Image/g)?.length ?? 0;
 
 describe("natal report PDF", () => {
+  test("keeps all website reading aids and all paragraphs in the PDF layout", () => {
+    for (const chapter of DEMO_NATAL_REPORT) {
+      if (chapter.id === "scenario") continue;
+      const blocks = natalPdfChapterBlocks(chapter);
+      const guide = reflections[chapter.id];
+      expect(blocks.map(block => block.label).filter(Boolean)).toEqual(["Ключевая мысль", "Сильная сторона", "Зона роста", "Попробуйте сегодня"]);
+      expect(blocks.filter(block => !block.label || block.label === "Ключевая мысль").map(block => block.text)).toEqual(chapter.paragraphs);
+      expect(blocks.map(block => block.text)).toEqual(expect.arrayContaining([guide.strength, guide.growth, guide.step]));
+    }
+  });
   test("has the wheel page and gravures on the cover and in the chapters", async () => {
     const pdf = await buildNatalReportPdf({ chapters: DEMO_NATAL_REPORT, date: DEMO_NATAL_DATE, placeName: DEMO_NATAL_PLACE, chartData: DEMO_NATAL_CHART_DATA, assetsDir });
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
