@@ -113,3 +113,14 @@ describe("runGenerate", () => {
     expect((await getReport(db, purchase.id))?.chapters.every((chapter) => chapter.source === "fallback")).toBe(true);
   });
 });
+
+test("owner test key allows a fresh independent report for the same date", async () => {
+  const { userId } = await seedUser(db, { externalId: "vk-test" });
+  const first = await createPurchase(db, { userId, product: "matrix_report", birthDate: "1988-11-18", amountKopecks: 0 });
+  await markPurchaseSucceeded(db, first.id, new Date());
+  const repeat = await createPurchase(db, { userId, product: "matrix_report", birthDate: "1988-11-18", amountKopecks: 0, testRunId: "second-test" });
+  await markPurchaseSucceeded(db, repeat.id, new Date());
+  await runGenerate({ purchaseId: repeat.id }, { db, writer: null, log: vi.fn() });
+  expect((await getReport(db, repeat.id))?.chapters).toHaveLength(7);
+  expect(await getReport(db, first.id)).toBeNull();
+});

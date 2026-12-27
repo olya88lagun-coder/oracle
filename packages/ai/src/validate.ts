@@ -127,7 +127,7 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте(?:\s|,)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
   if (readerGenderFailure(text) || /быть\s+прав(?:ым|ой)/iu.test(text)) return { ok: false, reason: "gendered" };
   if (/^вы\s+стоите\s+перед\s+выбором|учит\s+нас/iu.test(text)) return { ok: false, reason: "filler" };
-  if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили/i.test(text)) return { ok: false, reason: "off_topic" };
+  if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили|(?:эта|такая)\s+установка\s+пришла\s+от|вы\s+унаследовали|вам\s+передал(?:а|и)?\s+(?:отец|мать|родители)/iu.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
@@ -135,6 +135,8 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   const parts = chapter.paragraphs ?? Object.values(chapter.scenario ?? {});
   const unique = new Set(parts.map(normalizePart));
   if (unique.size !== parts.length) return { ok: false, reason: "repeat" };
+  // Итоговая реплика должна развивать совет, а не копировать его из предыдущей главы.
+  if (input.chapter === "scenario" && chapter.scenario && repeatsSource(input.previousTakeaways ?? [], chapter.scenario.turningPoint)) return { ok: false, reason: "repeat" };
   const arcanaFailure = checkArcana(input, text);
   if (arcanaFailure) return { ok: false, ...arcanaFailure };
   if (input.chapter === "money" && /бюджет|уч[её]т доходов и расходов/i.test(text) && !/правк|объ[её]м работ|услови[а-яё]*\s+(?:оплат|заказ)|срок|доплат|что входит/i.test(text)) return { ok: false, reason: "off_topic" };
@@ -212,6 +214,21 @@ export function checkArcana(input: ChapterInput, text: string): ArcanaFailure | 
     const n = Number(match[1] ?? match[2]);
     if (!expected.has(n)) problems.add(`Посторонний аркан: ${label(n)}`);
   }
+  // Проверяем явно подписанные позиции, а не произвольные упоминания арканов.
+  // Сердце — самостоятельная общая точка отношений и денег, не центр E.
+  const roles = [
+    { pattern: "центр(?:\\s+(?:вашей|этой)\\s+матрицы|\\s+матрицы)?|центральный\\s+аркан", label: "центр", number: input.roleFacts?.center ?? input.arcana.find(a => a.role === "центр")?.number },
+    { pattern: "сердце\\s+(?:(?:вашей|этой)\\s+)?матрицы", label: "сердце матрицы", number: input.roleFacts?.heart ?? input.arcana.find(a => a.role === "сердце матрицы")?.number },
+    ...["личность", "задача", "точка любви", "точка денег", "личное предназначение", "социальное предназначение", "духовное предназначение"].map(role => ({ pattern: role, label: role, number: input.arcana.find(a => a.role === role)?.number })),
+  ];
+  for (const role of roles) {
+    if (role.number === undefined) continue;
+    const before = String.raw`(?<![а-я])(?:${role.pattern})\s*(?:[—–:,-]\s*|\s+(?:это|—|аркан)\s+)(?:(${names})\s*\(\s*(\d+)\s*\)|(\d+)\s+(${names}))`;
+    for (const match of normalized.matchAll(new RegExp(before, "gu"))) {
+      const actual = Number(match[2] ?? match[3]);
+      if (actual !== role.number) problems.add(`${role.label}: ожидается ${label(role.number)}, указан ${label(actual)}`);
+    }
+  }
   if (problems.size) return { reason: "unexpected_arcana", detail: [...problems].join("; ") };
   const missing = [...expected].filter(n => !seen.has(n));
   return missing.length ? { reason: "missing_data", detail: "Не названы: " + missing.map(label).join(", ") } : null;
@@ -221,7 +238,7 @@ export function checkArcana(input: ChapterInput, text: string): ArcanaFailure | 
 const GENDERED_READER = /(?<![а-яё])(?:(?:делает|сделает|делают|сделают|считает|считают)\s+вас\s+(?:(?:более|менее|очень)\s+)?[а-яё]+(?:ым|им|ой)|вы\s+(?:уверен[а]|готова|устал[а]?|чувствовал[а]?))(?![а-яё])/i;
 // Явные формы рода из реальных ответов; не блокируем множественное число.
 export function readerGenderFailure(text: string): boolean {
-  return GENDERED_READER.test(text) || /(?<![а-яё])(?:разобраться|справиться|решить|сделать)\s+(?:самому|самой|сам[а]?(?=\s*[,.;:!?)]))(?![а-яё])|(?<![а-яё])(?:оказаться|остаться|быть|чувствовать себя|вернуться домой)\s+(?:недооцен[её]нн[ыо]м|устал(?:ым|ой)|уставш(?:им|ей)|одинок(?:им|ой)|уверенн(?:ым|ой))|(?<![а-яё])(?:вернувшись|придя)\s+[^.!?]{0,30}\s+уставш(?:им|ей)(?![а-яё])/iu.test(text);
+  return GENDERED_READER.test(text) || /(?<![а-яё])(?:[а-яё]+(?:ым|им|ой|ей)\s*\((?:ой|ым|им|ей|ая|ый|а|ый)\)|(?:вами\s+самим|вам\s+сам(?:ому|ой))|(?:приходите|возвращаетесь)\s+домой\s+(?:устал(?:ым|ой)|уставш(?:им|ей)|голодн(?:ым|ой))|чувству(?:ю|ете|ешь)\s+себя\s+(?:(?:немного|очень)\s+)?(?:обиженн(?:ым|ой)|несправедлив(?:ым|ой)))(?![а-яё])/iu.test(text) || /(?<![а-яё])(?:разобраться|справиться|решить|сделать)\s+(?:самому|самой|сам[а]?(?=\s*[,.;:!?)]))(?![а-яё])|(?<![а-яё])(?:оказаться|остаться|быть|чувствовать себя|вернуться домой)\s+(?:недооцен[её]нн[ыо]м|устал(?:ым|ой)|уставш(?:им|ей)|одинок(?:им|ой)|уверенн(?:ым|ой)|готов(?:ым|ой))|(?<![а-яё])(?:вернувшись|придя)\s+[^.!?]{0,30}\s+уставш(?:им|ей)(?![а-яё])/iu.test(text);
 }
 const FILLER = /(?<![а-яё])(стоит|следует|важно|интересно|необходимо)\s+(заметить|отметить)(?![а-яё])|(?<![а-яё])таким\s+образом(?![а-яё])/i;
 const IMPORTANT_FORMULA = /(?<![а-яё])важно\s+(?:помнить|осознавать|отметить|понимать|замечать)(?![а-яё])/i;

@@ -64,7 +64,7 @@ describe("buildNatalPrompt", () => {
     expect(core.system).toContain("Нейтральный род");
     expect(core.system).toContain("Нельзя: предсказывать будущее");
     expect(core.system).toContain("Не упоминай дату, время и место рождения");
-    expect(core.system).toContain(`${NATAL_PROSE_LIMITS.minParagraphs}–${NATAL_PROSE_LIMITS.maxParagraphs} абзацев`);
+    expect(core.system).toContain(`${natalProseLimits("core").minParagraphs}–${natalProseLimits("core").maxParagraphs} абзацев`);
     const scenario = buildNatalPrompt(inputOf("scenario"));
     expect(scenario.system).toContain('"turningPoint"');
     expect(scenario.system).toContain("scenarioDraft");
@@ -107,7 +107,7 @@ describe("buildNatalPrompt", () => {
   test("a retry after a too long scenario field says how long a field may be", () => {
     const hint = buildNatalPrompt(inputOf("scenario"), "length").system;
     expect(hint).toContain("одно из полей длиннее");
-    expect(buildNatalPrompt(inputOf("core"), "length").system).toContain("выдержи число абзацев");
+    expect(buildNatalPrompt(inputOf("core"), "length").system).toContain("посчитай абзацы и знаки");
   });
 
   test("a retry after filler words says what to remove", () => {
@@ -142,7 +142,7 @@ describe("validateNatalChapter", () => {
     ["a gendered adjective after «оставайтесь»", `${prose(3)}\n\nНе оставайтесь равнодушным к своим границам.`, "gendered"],
     ["a gendered past tense after «вы»", `${prose(3)}\n\nВозможно, вы чувствовала усталость.`, "gendered"],
   ])("rejects a chapter that is %s", (_title, raw, reason) => {
-    expect(validateNatalChapter(core, raw)).toEqual({ ok: false, reason });
+    expect(validateNatalChapter(core, raw)).toMatchObject({ ok: false, reason });
   });
 
   test("the scenario may not talk about professions, a career or «your work»; other chapters may", () => {
@@ -225,7 +225,7 @@ ${"Эти три элемента формируют ядро личности. 
 
   test("the aspects chapter may be longer than the others, and a short answer is still too short for it", () => {
     const long = prose(8, 3);
-    expect(validateNatalChapter(core, long)).toEqual({ ok: false, reason: "length" });
+    expect(validateNatalChapter(core, long)).toMatchObject({ ok: false, reason: "length" });
     expect(validateNatalChapter(inputOf("aspects"), goodAnswer(inputOf("aspects"))).ok).toBe(true);
     expect(validateNatalChapter(inputOf("aspects"), "Коротко.\n\nЕщё.\n\nИ ещё.")).toMatchObject({ ok: false, reason: "schema" });
   });
@@ -418,4 +418,10 @@ test("rejects broken quotation and a budget-only chapter before fallback", () =>
   expect(validateNatalChapter(inputOf("action"), "«Начнём. " + prose())).toEqual({ ok: false, reason: "punctuation" });
   expect(validateNatalChapter(inputOf("love"), "Когда я прихожду домой. " + prose())).toEqual({ ok: false, reason: "punctuation" });
   expect(validateNatalChapter(inputOf("work"), "Проверьте бюджет и расходы. " + prose())).toEqual({ ok: false, reason: "off_topic" });
+});
+
+test("core accepts seven meaningful paragraphs and reports exact length on rejection", () => {
+  expect(validateNatalChapter(inputOf("core"), prose(7, 2)).ok).toBe(true);
+  expect(validateNatalChapter(inputOf("core"), prose(8, 2))).toMatchObject({ok:false, reason:"length", detail:expect.stringContaining("получено 8 абз.")});
+  expect(validateNatalChapter(inputOf("love"), prose(7, 2))).toMatchObject({ok:false, reason:"length"});
 });

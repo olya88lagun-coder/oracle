@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   LILA_SESSION_PRICE_KOPECKS,
   LILA_SESSION_PRODUCT,
@@ -211,6 +212,17 @@ export async function startNatalPurchase(deps: PaymentsDeps, p: { userId: string
   const parsed = parseNatalBirth(p.birth, deps.now());
   if (!parsed) return { ok: false, error: "invalid_birth" };
   return purchaseFor(deps, { userId: p.userId, product: NATAL_REPORT_PRODUCT, birthDate: parsed.snapshot.date, email, natal: parsed.snapshot });
+}
+
+// Отдельный бесплатный заказ для повторного теста: не меняем портрет, старую книгу или платёж.
+export async function repeatOwnerBookTest(deps: PaymentsDeps, p: { userId: string; purchaseId: string }): Promise<StartPurchaseOutcome> {
+  if (!(await isOwner(deps, p.userId))) return { ok: false, error: "not_found" };
+  const source = await getPurchase(deps.db, p.purchaseId);
+  if (!source || source.userId !== p.userId || source.amountKopecks !== 0 || source.status !== "succeeded" || !source.birthDate ||
+      (source.product !== MATRIX_REPORT_PRODUCT && source.product !== NATAL_REPORT_PRODUCT) ||
+      (source.product === NATAL_REPORT_PRODUCT && !source.natalInput) || !(await getReport(deps.db, source.id))) return { ok: false, error: "not_found" };
+  const purchase = await createPurchase(deps.db, { userId: p.userId, product: source.product, birthDate: source.birthDate, natal: source.natalInput, amountKopecks: 0, testRunId: randomUUID() });
+  return grantFree(deps, purchase);
 }
 
 // «Разбор нити» покупается по дате из запроса: график считается в браузере, портрет не трогается.

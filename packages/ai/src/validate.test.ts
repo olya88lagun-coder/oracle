@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { buildChapterInputs, buildScenarioInput } from "./input";
 import { buildPrompt } from "./prompt";
 import { EXAMPLE_MATRIX, proseAnswer, SCENARIO_ANSWER } from "./testing";
-import { describeAnswer, validateChapter } from "./validate";
+import { checkArcana, describeAnswer, readerGenderFailure, validateChapter } from "./validate";
 
 const labels = "Луна (18), Сила (11). ";
 const core = buildChapterInputs(EXAMPLE_MATRIX)[0]!;
@@ -202,4 +202,19 @@ test("rejects production defects in opening, claims and quotes", () => {
 test("не принимает выдуманное событие или категоричную причину", () => {
   expect(validateChapter(core, "Вы пришли на встречу. " + labels + proseAnswer())).toMatchObject({ok:false, reason:"off_topic"});
   expect(validateChapter(core, labels + "Луна в Раке заставляет молчать. " + proseAnswer())).toMatchObject({ok:false, reason:"stop_words"});
+});
+
+test("distinguishes center E from heart and catches a swapped explicit position", () => {
+  const money = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "money")!;
+  expect(checkArcana(money, "Сердце матрицы, Император (4). Точка денег — Иерофант (5).")).toBeNull();
+  expect(checkArcana(money, "Центр вашей матрицы — Император (4). Точка денег — Иерофант (5).")).toMatchObject({ reason: "unexpected_arcana", detail: expect.stringContaining("центр: ожидается Сила (11)") });
+  expect(checkArcana(money, "Точка денег — Император (4). Сердце матрицы — Иерофант (5).")).toMatchObject({ reason: "unexpected_arcana" });
+});
+
+test("rejects production gender and invented family claims, keeps neutral phrases", () => {
+  for (const phrase of ["Вы приходите домой усталым и голодным.", "Даже вами самим.", "Я чувствую себя немного обиженным(ой).", "Важно быть готовым к новому."]) expect(readerGenderFailure(phrase), phrase).toBe(true);
+  for (const phrase of ["Вам самим решать.", "Вы сами выбираете.", "Это может быть полезным инструментом."]) expect(readerGenderFailure(phrase), phrase).toBe(false);
+  const family = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "family")!;
+  const familyLabels = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
+  expect(validateChapter(family, familyLabels + ". Эта установка пришла от линии отца. " + proseAnswer())).toMatchObject({ ok: false, reason: "off_topic" });
 });

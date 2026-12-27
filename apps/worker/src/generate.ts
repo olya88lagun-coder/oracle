@@ -13,7 +13,7 @@ export async function runGenerate(job: GenerateReportJob, deps: GenerateDeps): P
     return;
   }
   // Сайт не ставит задачу для второй оплаты той же даты; проверяем ещё раз — задачу могли поставить до того, как нашлась первая
-  const first = await findPaidPurchase(deps.db, { userId: purchase.userId, product: purchase.product, birthDate: purchase.birthDate });
+  const first = await findPaidPurchase(deps.db, { userId: purchase.userId, product: purchase.product, birthDate: purchase.birthDate, inputKey: purchase.inputKey });
   if (first && first.id !== purchase.id) {
     deps.log("warn", "duplicate paid purchase — refund manually", { purchaseId: purchase.id });
     return;

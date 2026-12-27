@@ -6,7 +6,7 @@ type BlockKey = "essence" | "personality" | "center" | "task" | "love" | "money"
 // seen — блоки этого аркана, уже разобранные выше (в предыдущих главах или в этой же): заголовок блока → роль, в которой он был
 export type ChapterArcanum = { role: string; number: number; name: string; blocks: Record<string, readonly string[]>; seen?: Record<string, string> };
 // Всё, что уходит модели: описание позиции, номера и названия арканов, готовые блоки. Имени, даты и идентификаторов здесь нет
-export type ChapterInput = { chapter: ChapterId; title: string; position: string; arcana: ChapterArcanum[]; previous?: string[]; previousTakeaways?: string[]; sharedHeart?: number };
+export type ChapterInput = { chapter: ChapterId; title: string; position: string; arcana: ChapterArcanum[]; previous?: string[]; previousTakeaways?: string[]; sharedHeart?: number; roleFacts?: { center: number; heart: number } };
 
 type Slot = { point: MatrixPoint; role: string; blocks: readonly BlockKey[] };
 
@@ -56,7 +56,7 @@ function chapterArcanum(matrix: Matrix, slot: Slot): ChapterArcanum {
 }
 
 function chapterInput(matrix: Matrix, chapter: ChapterId): ChapterInput {
-  return { chapter, title: CHAPTER_TITLES[chapter], position: POSITIONS[chapter], arcana: SLOTS[chapter].map((slot) => chapterArcanum(matrix, slot)) };
+  return { chapter, title: CHAPTER_TITLES[chapter], position: POSITIONS[chapter], arcana: SLOTS[chapter].map((slot) => chapterArcanum(matrix, slot)), roleFacts: { center: matrix.E, heart: matrix.heart } };
 }
 
 // Главы 1–6 не зависят друг от друга и пишутся параллельно
