@@ -24,3 +24,9 @@ describe("response headers", () => {
     }
   });
 });
+
+
+test("redirects the legacy thread PDF to the generated example", async () => {
+  const rules = await nextConfig.redirects?.();
+  expect(rules).toContainEqual({ source: "/examples/thread.pdf", destination: "/numerologiya/grafik-sudby/primer/pdf", permanent: true });
+});

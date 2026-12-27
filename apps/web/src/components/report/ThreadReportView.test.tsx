@@ -31,9 +31,9 @@ describe("ThreadReportView", () => {
     }
   });
 
-  test("a bought report links to its PDF, the example links to the sample file", () => {
+  test("a bought report links to its PDF, the example links to the generated sample route", () => {
     expect(renderToStaticMarkup(<ThreadReportView chapters={chapters} birthDate="1990-07-15" purchaseId="abc" />)).toContain('href="/api/reports/abc/pdf"');
-    expect(html).toContain('href="/examples/thread.pdf"');
+    expect(html).toContain('href="/numerologiya/grafik-sudby/primer/pdf"');
   });
 
   test("shows the thread picture", () => {
