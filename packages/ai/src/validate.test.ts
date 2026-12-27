@@ -218,3 +218,23 @@ test("rejects production gender and invented family claims, keeps neutral phrase
   const familyLabels = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
   expect(validateChapter(family, familyLabels + ". Эта установка пришла от линии отца. " + proseAnswer())).toMatchObject({ ok: false, reason: "off_topic" });
 });
+
+
+test("repairs only an omitted scenario label from computed data, not a wrong arcana pair", () => {
+  const fields = JSON.parse(SCENARIO_ANSWER);
+  const omitted = { ...fields, pattern: "Может повторяться привычка терпеть до последнего." };
+  const fixed = validateChapter(scenario, JSON.stringify(omitted));
+  expect(fixed.ok && fixed.chapter.scenario?.pattern).toContain("В центре матрицы — Сила (11).");
+  expect(validateChapter(scenario, JSON.stringify({ ...omitted, pattern: "В центре — Маг (1)." }))).toMatchObject({ ok: false, reason: "unexpected_arcana" });
+  expect(validateChapter(scenario, JSON.stringify({ ...omitted, pattern: "В центре матрицы — Маг." }))).toMatchObject({ ok: false, reason: "missing_data" });
+  expect(buildPrompt(scenario, "missing_data").system).toContain("Начни pattern дословно: «В центре матрицы — Сила (11).»");
+});
+
+test("catches gender in first-person dialogue and unsupported ancestral claims", () => {
+  expect(readerGenderFailure("«Я готова выслушать тебя».")).toBe(true);
+  expect(readerGenderFailure("«Я могу выслушать тебя».")).toBe(false);
+  expect(readerGenderFailure("Это даёт возможность самому предложить формат.")).toBe(true);
+  const family = buildChapterInputs(EXAMPLE_MATRIX).find(input => input.chapter === "family")!;
+  const names = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
+  expect(validateChapter(family, names + ". В вашем роду ценились порядок и стабильность. " + proseAnswer())).toMatchObject({ ok: false, reason: "off_topic" });
+});
