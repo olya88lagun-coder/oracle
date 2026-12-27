@@ -6,6 +6,7 @@ import { formatBirthMeta, REPORT_PAGE_LEAD, REPORT_PAGE_TITLE } from "@/lib/nata
 import { pointLabel } from "@/lib/natal-report-offer";
 import { reflections } from "@/components/report/natalPractice";
 import { natalQuestions } from "@/lib/natal-questions";
+import { planReadingPages } from "./pdf-pagination";
 import { drawScenario, drawJournal, label, rule } from "./pdf-journal";
 import { formatIsoDate } from "@/lib/report-offer";
 import { existsSync } from "node:fs";
@@ -102,37 +103,32 @@ export function natalPdfChapterBlocks(chapter: StoredNatalChapter): ReadingBlock
 }
 
 function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
-  const end = PAGE.height - MARGIN.bottom;
+  // Небольшой запас защищает от округления метрик PDFKit.
+  const end = PAGE.height - MARGIN.bottom - 8;
   const options = { width: CONTENT_WIDTH, lineGap: 2 };
   const gap = 8;
-  const labelHeight = 15;
-  const measure = (block: ReadingBlock, size: number) => doc.font("body").fontSize(size).heightOfString(block.text, options) + (block.label ? labelHeight : 0) + gap;
-  const sum = (items: ReadingBlock[], size: number) => items.reduce((height, block) => height + measure(block, size), 0);
-  // Сначала пробуем уместить всю главу с дополнительными блоками без мелкого шрифта.
-  const onePage = [12.5, 12, 11.5, 11].find((value) => sum(blocks, value) <= end - doc.y);
+  const measure = (block: ReadingBlock, size: number) => {
+    const caption = block.label ? doc.font("bodyBold").fontSize(9.5).heightOfString(block.label, { width: CONTENT_WIDTH }) + 3 : 0;
+    return caption + doc.font("body").fontSize(size).heightOfString(block.text, options) + gap;
+  };
   const available = end - doc.y;
-  const secondAvailable = end - MARGIN.top - 48;
-  const splits = (size: number) => blocks.map((_, i) => i).filter(i => i > 0 && sum(blocks.slice(0, i), size) <= available && sum(blocks.slice(i), size) <= secondAvailable);
-  // На двух страницах используем более крупный текст, если обе половины помещаются.
-  const size = onePage ?? [13, 12.5, 12, 11.5].find(value => splits(value).length > 0) ?? 11.5;
+  const full = end - MARGIN.top - 54;
+  const plans = [12.5, 12, 11.5, 11].flatMap(size => {
+    const ends = planReadingPages(blocks.map(block => measure(block, size)), available, full);
+    return ends ? [{ size, ends }] : [];
+  });
+  plans.sort((a,b) => a.ends.length - b.ends.length || b.size - a.size);
+  const chosen = plans[0];
+  const size = chosen?.size ?? 11.5;
+  const breaks = new Set(chosen?.ends.slice(0, -1) ?? []);
   const continuation = () => {
     newPage(doc);
     doc.font("display").fontSize(19).fillColor(ink).text(title + " · продолжение", left, MARGIN.top, { width: CONTENT_WIDTH });
-    doc.y += 14;
+    doc.y = MARGIN.top + 54;
   };
-  // Если глава не помещается, не оставляем на следующем листе один короткий абзац:
-  // подбираем границу двух страниц по измеренной высоте и сохраняем блоки целиком.
-  let breakAt = -1;
-  if (sum(blocks, size) > available) {
-    const candidates = splits(size);
-    if (candidates.length) breakAt = candidates.reduce((best, i) => {
-      const score = (n: number) => Math.abs(sum(blocks.slice(0, n), size) / available - sum(blocks.slice(n), size) / secondAvailable);
-      return score(i) < score(best) ? i : best;
-    });
-  }
   blocks.forEach((block, index) => {
     const height = measure(block, size);
-    if (index === breakAt || (doc.y + height > end && height <= end - MARGIN.top - 48)) continuation();
+    if (breaks.has(index) || (!chosen && doc.y + height > end && height <= full)) continuation();
     if (block.label) {
       doc.font("bodyBold").fontSize(9.5).fillColor("#694B72").text(block.label, left, doc.y, { width: CONTENT_WIDTH });
       doc.y += 3;

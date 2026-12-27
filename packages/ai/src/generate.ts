@@ -55,8 +55,9 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
   let rejectedDraft: string | undefined;
+  let detail: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    const prompt = buildPrompt(input, failure, rejectedDraft);
+    const prompt = buildPrompt(input, failure, rejectedDraft, detail);
     const started = Date.now();
     let reason: string;
     let facts: ReturnType<typeof describeAnswer> = {};
@@ -69,14 +70,16 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
       }
       reason = checked.reason;
       failure = checked.reason;
+      detail = checked.detail;
       rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
+      detail = undefined;
       reason = providerFailure(error);
     }
     // Текст ответа в лог не пишется: в нём может оказаться то, что проверка как раз не пропустила; только размеры
-    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, elapsedMs: Date.now() - started, ...facts });
-    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
+    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, ...(detail ? { detail } : {}), elapsedMs: Date.now() - started, ...facts });
+    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, ...(detail ? { detail } : {}), elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackChapter(input);
 }

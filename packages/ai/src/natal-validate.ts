@@ -1,9 +1,9 @@
-import { matchesNatalFacts } from "./natal-facts";
+import { natalFactError } from "./natal-facts";
 import { findStopPhrases } from "@oracle/content";
 import type { NatalChapterInput } from "./natal-input";
 import { natalProseLimits } from "./natal-prompt";
 import type { NatalChapter } from "./natal-fallback";
-import { concreteExperiment, editorialFailure, extractJson, readProse, readScenario, type ValidationFailure } from "./validate";
+import { concreteExperiment, editorialFailure, extractJson, readProse, readScenario, readerGenderFailure, type ValidationFailure } from "./validate";
 
 // Модель иногда пишет, что данных о доме нет («информация о положении планет в этом доме отсутствует»): читателю это не нужно
 const MISSING_DATA = /отсутству|нет\s+(данных|информации|сведений)|недостаточно\s+(данных|информации)|(данных|информации|сведений)[^.]{0,40}недостаточно|не\s+(указан|известн)/i;
@@ -57,12 +57,39 @@ function withGenerationNote(paragraphs: string[]): string[] {
   return first ? [`${first} ${GENERATION_NOTE}`, ...rest] : paragraphs;
 }
 
-export type NatalValidation = { ok: true; chapter: NatalChapter } | { ok: false; reason: ValidationFailure };
+export type NatalValidation = { ok: true; chapter: NatalChapter } | { ok: false; reason: ValidationFailure; detail?: string };
+
+// В расчётных строках нет текста модели. От неё принимаем только интерпретации для известных ID.
+function readAspectInterpretations(input: NatalChapterInput, raw: string): NatalValidation {
+  const labels = input.aspectFacts ?? [];
+  const parsed = extractJson(raw) as { aspects?: unknown } | undefined;
+  if (!parsed || !Array.isArray(parsed.aspects)) return { ok: false, reason: "schema", detail: "Нужен JSON с массивом aspects" };
+  const byId = new Map<number, string>();
+  for (const item of parsed.aspects) {
+    if (!item || typeof item !== "object" || !Number.isInteger(item.id) || item.id < 1 || item.id > labels.length) return { ok: false, reason: "chart_facts", detail: "ID вне списка рассчитанных аспектов" };
+    const id: number = item.id;
+    if (byId.has(id)) return { ok: false, reason: "repeat", detail: `Повтор ID ${id}` };
+    if (typeof item.text !== "string" || item.text.trim().length < 100 || item.text.trim().length > 480) return { ok: false, reason: "length", detail: `Интерпретация ID ${id}: нужно 100–480 знаков` };
+    const text = item.text.trim();
+    // Запрещаем повторные астрологические утверждения в свободном тексте: только жизненная трактовка.
+    if (/(?<![а-яё])(?:солнц[а-яё]*|лун[а-яё]*|меркур[а-яё]*|венер[а-яё]*|марс[а-яё]*|юпитер[а-яё]*|сатурн[а-яё]*|уран[а-яё]*|нептун[а-яё]*|плутон[а-яё]*|асцендент[а-яё]*|орбис[а-яё]*|секстил[а-яё]*|трин[а-яё]*|оппозиц[а-яё]*|квадрат[а-яё]*|соединени[а-яё]*|знак[а-яё]*\s+зодиака|\d+[-–]?[йм]?\s+дом[а-яё]*)(?![а-яё])|\d\s*°/iu.test(text)) return { ok: false, reason: "chart_facts", detail: `ID ${id}: в интерпретации повторены расчётные термины` };
+    byId.set(id, text);
+  }
+  const missing = labels.map((_, i) => i + 1).filter(id => !byId.has(id));
+  if (missing.length) return { ok: false, reason: "missing_data", detail: "Пропущены ID: " + missing.join(", ") };
+  if (new Set([...byId.values()].map(normalized)).size !== labels.length) return { ok: false, reason: "repeat", detail: "Интерпретации аспектов совпадают" };
+  const paragraphs = [input.intro, ...labels.map((label, i) => `${label}. ${byId.get(i + 1)}`), "Выберите одну связь, которая напоминает знакомую ситуацию. Запишите оба желания и решение, которое учитывает их. При следующем похожем выборе проверьте, изменился ли результат."].filter(Boolean);
+  return { ok: true, chapter: { id: "aspects", source: "ai", paragraphs } };
+}
 
 // Проверка ответа модели: форма (текст нужной длины или JSON сценария), объём и обороты-предсказания из общего стоп-списка
 export function validateNatalChapter(input: NatalChapterInput, raw: string): NatalValidation {
   let chapter: NatalChapter;
-  if (input.chapter === "scenario") {
+  if (input.chapter === "aspects" && input.aspectFacts?.length) {
+    const result = readAspectInterpretations(input, raw);
+    if (!result.ok) return result;
+    chapter = result.chapter;
+  } else if (input.chapter === "scenario") {
     const value = extractJson(raw);
     if (typeof value !== "object" || value === null) return { ok: false, reason: "not_json" };
     const read = readScenario(value as Record<string, unknown>);
@@ -82,7 +109,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   if (MISSING_DATA.test(text)) return { ok: false, reason: "missing_data" };
-  if (GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
+  if (readerGenderFailure(text) || GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
   if (/(?:^|[.!?]\s+|\n)\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
@@ -91,6 +118,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   const blocks = (chapter.paragraphs ?? Object.values(chapter.scenario ?? {})).map(normalized);
   if (new Set(blocks).size !== blocks.length) return { ok: false, reason: "repeat" };
   if (input.chapter === "work" && !MONEY_TOPIC.test(text)) return { ok: false, reason: "off_topic" };
-  if (!matchesNatalFacts(input, text)) return { ok: false, reason: "chart_facts" };
+  const factError = natalFactError(input, text);
+  if (factError) return { ok: false, reason: "chart_facts", detail: factError };
   return { ok: true, chapter };
 }

@@ -14,7 +14,7 @@ const reasons: Record<string, string> = {
   timeout: "Истёк тайм-аут", provider_error: "Ошибка провайдера", provider_disabled: "ИИ не настроен",
   output_truncated: "Ответ обрезан", content_filtered: "Ответ отфильтрован", empty_answer: "Пустой ответ", oauth_invalid: "Ошибка авторизации",
   not_json: "Не удалось разобрать ответ", schema: "Неверный формат", length: "Объём текста", stop_words: "Категоричность или запрещённые обороты",
-  missing_data: "Не хватает обязательных данных", chart_facts: "Расхождение с расчётом карты", gendered: "Ненейтральный род",
+  missing_data: "Не хватает обязательных данных", unexpected_arcana: "Неверная или посторонняя пара арканов", chart_facts: "Расхождение с расчётом карты", gendered: "Ненейтральный род",
   filler: "Штампы", occupation: "Домыслы о занятиях", vague: "Неконкретная практика", repeat: "Повтор текста",
   off_topic: "Отклонение от темы", punctuation: "Редакционная ошибка",
 };
@@ -45,7 +45,7 @@ export default async function GenerationPage() {
       </div>
       <h2>Причины отказов</h2>
       {counts.size ? [...counts].sort((a,b) => b[1]-a[1]).map(([reason, count]) => <div className="sales-line" key={reason}>{reasonLabel(reason)} <b>{count}</b></div>) : <p>Нет сохранённых отказов.</p>}
-      <p>До текущего обновления сведения о попытках не сохранялись. Старые книги показаны без диагностики; статистика их не учитывает.</p>
+      <p>Старые книги без диагностики не учитываются. В новых попытках подробность показывает только расчётные обозначения или номера элементов, без текста ответа модели.</p>
     </section>
     {books.map(book => <section className="sales-panel" key={book.purchase}>
       <h2>{book.product === "matrix_report" ? "Матрица судьбы" : "Натальная карта"}</h2>
@@ -55,6 +55,7 @@ export default async function GenerationPage() {
         <summary>{(book.product === "matrix_report" ? CHAPTER_TITLES as Record<string,string> : NATAL_CHAPTER_TITLES as Record<string,string>)[chapter.id] ?? chapter.id} · {chapter.source === "ai" ? "ИИ" : "резерв"}</summary>
         {chapter.generation?.length ? chapter.generation.map((attempt, i) => <p key={i} style={{overflowWrap: "anywhere"}}>
           {attempt.attempt ? "Попытка " + attempt.attempt : "Без вызова"} · {attempt.model ?? "—"} · {attempt.outcome === "accepted" ? "Принято" : attempt.reason ? reasonLabel(attempt.reason) : "Отклонено"} · {(attempt.elapsedMs / 1000).toFixed(1)} с
+          {attempt.detail && <> · {attempt.detail}</>}
           {attempt.chars !== undefined && <> · {attempt.chars} знаков ответа</>}
           {attempt.paragraphs !== undefined && <> · {attempt.paragraphs} абз.</>}
           {attempt.textChars !== undefined && <> · {attempt.textChars} знаков текста</>}

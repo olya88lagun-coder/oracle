@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { fallbackNatalReport } from "./natal-fallback";
 import { fallbackNatalChapter, generateNatalChapter, generateNatalReport } from "./natal-generate";
 import { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
-import { buildNatalPrompt, NATAL_ASPECTS_LIMITS, NATAL_PROSE_LIMITS, natalProseLimits } from "./natal-prompt";
+import { buildNatalPrompt, NATAL_PROSE_LIMITS, natalProseLimits } from "./natal-prompt";
 import { validateNatalChapter } from "./natal-validate";
 import type { Prompt, ReportWriter } from "./writer";
 
@@ -35,7 +35,7 @@ function fakeWriter(answer: (input: NatalChapterInput) => string | Promise<strin
   return writer;
 }
 // Глава об аспектах длиннее остальных: ей нужен ответ побольше
-const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? `${prose(4)}\n\nОбсудите цену заказа и условия оплаты.` : input.chapter === "aspects" ? prose(6) + "\n\n" + input.aspectFacts!.join(". ") + "." : prose(4));
+const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? `${prose(4)}\n\nОбсудите цену заказа и условия оплаты.` : input.chapter === "aspects" ? JSON.stringify({ aspects: input.aspectFacts!.map((_, i) => ({ id: i + 1, text: `В ситуации ${i + 1} может возникнуть желание согласиться сразу, хотя одновременно нужно обдумать условия. Попробуйте назвать одно условие и спросить, подходит ли оно собеседнику.` })) }) : prose(4));
 const inputOf = (id: string) => buildNatalChapterInputs(chart).find((input) => input.chapter === id)!;
 
 describe("buildNatalChapterInputs", () => {
@@ -98,8 +98,8 @@ describe("buildNatalPrompt", () => {
 
   test("the aspects chapter gets its own wider format and the order to cover every aspect", () => {
     const aspects = buildNatalPrompt(inputOf("aspects")).system;
-    expect(aspects).toContain(`${NATAL_ASPECTS_LIMITS.minParagraphs}–${NATAL_ASPECTS_LIMITS.maxParagraphs} абзацев`);
-    expect(aspects).toContain("разбери каждый аспект");
+    expect(aspects).toContain('"aspects"');
+    expect(aspects).toContain("Разбери каждый аспект");
     expect(buildNatalPrompt(inputOf("core")).system).not.toContain("разбери каждый аспект");
     expect(natalProseLimits("aspects").maxChars).toBeGreaterThan(natalProseLimits("core").maxChars);
   });
@@ -226,8 +226,8 @@ ${"Эти три элемента формируют ядро личности. 
   test("the aspects chapter may be longer than the others, and a short answer is still too short for it", () => {
     const long = prose(8, 3);
     expect(validateNatalChapter(core, long)).toEqual({ ok: false, reason: "length" });
-    expect(validateNatalChapter(inputOf("aspects"), `${long}\n\n${inputOf("aspects").aspectFacts!.join(". ")}.`).ok).toBe(true);
-    expect(validateNatalChapter(inputOf("aspects"), "Коротко.\n\nЕщё.\n\nИ ещё.")).toEqual({ ok: false, reason: "length" });
+    expect(validateNatalChapter(inputOf("aspects"), goodAnswer(inputOf("aspects"))).ok).toBe(true);
+    expect(validateNatalChapter(inputOf("aspects"), "Коротко.\n\nЕщё.\n\nИ ещё.")).toMatchObject({ ok: false, reason: "schema" });
   });
 
   test("does not take things for the reader: «стать мощным инструментом», «стать основой»", () => {
@@ -277,15 +277,21 @@ describe("проверка рассчитанных данных", () => {
     const input = inputOf("core");
     const sun = input.facts!.find(f => f.name === "Солнце")!;
     const wrong = sun.signIn === "Раке" ? "Деве" : "Раке";
-    expect(validateNatalChapter(input, prose(3) + "\n\nСолнце в " + wrong + ", " + sun.house + " дом.")).toEqual({ ok: false, reason: "chart_facts" });
+    expect(validateNatalChapter(input, prose(3) + "\n\nСолнце в " + wrong + ", " + sun.house + " дом.")).toMatchObject({ ok: false, reason: "chart_facts" });
   });
   test("аспекты должны совпадать целиком, включая орбис", () => {
     const input = inputOf("aspects");
     const correct = goodAnswer(input);
     expect(validateNatalChapter(input, correct).ok).toBe(true);
-    const changed = correct.replace(/орбис \d+,\d+°/, "орбис 99,9°");
-    expect(validateNatalChapter(input, changed)).toEqual({ ok: false, reason: "chart_facts" });
-    expect(validateNatalChapter(input, prose(6))).toEqual({ ok: false, reason: "chart_facts" });
+    const accepted = validateNatalChapter(input, correct);
+    expect(accepted.ok && accepted.chapter.paragraphs?.slice(1, -1).map((p, i) => p.startsWith(input.aspectFacts![i]!))).toEqual(input.aspectFacts!.map(() => true));
+    const changed = correct.replace("может возникнуть", "орбис 99,9° — может возникнуть");
+    expect(validateNatalChapter(input, changed)).toMatchObject({ ok: false, reason: "chart_facts" });
+    const missing = JSON.parse(correct); missing.aspects.pop();
+    expect(validateNatalChapter(input, JSON.stringify(missing))).toMatchObject({ ok: false, reason: "missing_data", detail: expect.stringContaining("Пропущены ID") });
+    const duplicate = JSON.parse(correct); duplicate.aspects.push(duplicate.aspects[0]);
+    expect(validateNatalChapter(input, JSON.stringify(duplicate))).toMatchObject({ ok: false, reason: "repeat" });
+    expect(validateNatalChapter(input, prose(6))).toMatchObject({ ok: false, reason: "schema" });
   });
   test("семидневный дневник не может предлагать запись раз в неделю", () => {
     const raw = JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Каждую неделю в 21:00 за столом записывайте пример." });

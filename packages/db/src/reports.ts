@@ -9,7 +9,7 @@ import { isUuid } from "./uuid";
 export type StoredChapter = {
   id: ChapterId;
   source: "ai" | "fallback";
-  generation?: { chapter: string; attempt: number; model: string | null; outcome: "accepted" | "rejected" | "disabled"; reason: string | null; elapsedMs: number; chars?: number; paragraphs?: number; textChars?: number }[];
+  generation?: { chapter: string; attempt: number; model: string | null; outcome: "accepted" | "rejected" | "disabled"; reason: string | null; detail?: string; elapsedMs: number; chars?: number; paragraphs?: number; textChars?: number }[];
   paragraphs?: string[];
   scenario?: Record<ScenarioField, string>;
 };

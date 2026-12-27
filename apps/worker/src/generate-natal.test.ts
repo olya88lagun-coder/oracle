@@ -96,13 +96,18 @@ describe("runGenerateNatal with the AI editor", () => {
         writer.prompts.push(prompt);
         const input = JSON.parse(prompt.user) as { chapter: string; aspectFacts?: string[] };
         const raw = answer(input.chapter);
-        return input.chapter === "aspects" ? `${raw}\n\n${input.aspectFacts!.join(". ")}.` : raw;
+        if (input.chapter !== "aspects") return raw;
+        // The model returns interpretations by ID; the worker must retain the calculated labels.
+        return JSON.stringify({ aspects: input.aspectFacts!.map((_, i) => ({
+          id: i + 1,
+          text: `В ситуации ${i + 1} может возникнуть желание согласиться сразу, хотя одновременно нужно обдумать условия. Попробуйте назвать одно условие и спросить, подходит ли оно собеседнику.`,
+        })) });
       },
     };
     return writer;
   };
-  // Глава об аспектах длиннее остальных (свои границы в packages/ai/src/natal-prompt.ts): ей нужен ответ побольше
-  const good = (chapter: string) => (chapter === "scenario" ? SCENARIO : Array.from({ length: chapter === "aspects" ? 6 : 4 }, (_, index) => `${SENTENCE.repeat(3).trim()} Наблюдение ${index + 1}.${chapter === "work" && index === 0 ? " Обсудите цену заказа и условия оплаты." : ""}`).join("\n\n"));
+  // Для обычных глав — проза, для сценария — JSON. Аспекты обрабатываются в writerFor.
+  const good = (chapter: string) => (chapter === "scenario" ? SCENARIO : Array.from({ length: 4 }, (_, index) => `${SENTENCE.repeat(3).trim()} Наблюдение ${index + 1}.${chapter === "work" && index === 0 ? " Обсудите цену заказа и условия оплаты." : ""}`).join("\n\n"));
 
   test("saves the chapters written by the model and sends it no birth data", async () => {
     const { userId } = await seedUser(db, { externalId: "vk-ai1" });
@@ -116,6 +121,10 @@ describe("runGenerateNatal with the AI editor", () => {
     expect(report?.chapters).toHaveLength(9);
     expect(report?.chapters.every((chapter) => chapter.source === "ai")).toBe(true);
     expect(writer.prompts).toHaveLength(9);
+    const calculated = JSON.parse(writer.prompts.find(p => JSON.parse(p.user).chapter === "aspects")!.user).aspectFacts as string[];
+    const paragraphs = report?.chapters.find(chapter => String(chapter.id) === "aspects")?.paragraphs ?? [];
+    expect(calculated.length).toBeGreaterThan(0);
+    expect(paragraphs.slice(1, -1).map((paragraph, i) => paragraph.startsWith(calculated[i]!))).toEqual(calculated.map(() => true));
     for (const prompt of writer.prompts) for (const forbidden of ["1990", "12:00", "Москва", "55.75", "a@b.ru"]) expect(`${prompt.system}${prompt.user}`, forbidden).not.toContain(forbidden);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/1990|Москва|a@b\.ru/);
   });

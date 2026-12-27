@@ -9,7 +9,7 @@ const ORDINALS = ["перв", "втор", "треть", "четверт", "пя�
 const HOUSE = "(\\d{1,2})(?:[-–]?(?:м|й|ом|ый|го))?\\s+дом[а-я]*|(" + ORDINALS.join("|") + ")[а-я]*\\s+дом[а-я]*";
 const houseNumber = (digits?: string, word?: string) => digits ? Number(digits) : ORDINALS.indexOf(word ?? "") + 1;
 
-export function matchesNatalFacts(input: NatalChapterInput, text: string): boolean {
+export function natalFactError(input: NatalChapterInput, text: string): string | null {
   const value = norm(text);
   const facts = input.facts ?? [];
   // Все знаки, включая те, которых нет в карте, иначе неверный знак мог бы пройти незамеченным.
@@ -21,30 +21,35 @@ export function matchesNatalFacts(input: NatalChapterInput, text: string): boole
     const prefix = "(?<![а-я])" + body + "(?![а-я])\\s*(?:[-,]\\s*)?(?:(?:находится|расположен[ао]?|стоит|попадает)\\s+)?";
     const placement = new RegExp(prefix + "(?:в|во)\\s+(?:знаке\\s+)?(" + zodiac + ")(?![а-я])(?:\\s*,?\\s*(?:в\\s+)?(?:" + HOUSE + "))?", "g");
     for (const m of value.matchAll(placement)) {
-      if (m[1] !== norm(fact.sign) && m[1] !== norm(fact.signIn)) return false;
-      if ((m[2] || m[3]) && houseNumber(m[2], m[3]) !== fact.house) return false;
+      if (m[1] !== norm(fact.sign) && m[1] !== norm(fact.signIn)) return `Неверный знак: ${fact.name} — ${fact.sign}`;
+      if ((m[2] || m[3]) && houseNumber(m[2], m[3]) !== fact.house) return `Неверный дом: ${fact.name} — ${fact.house ?? "без дома"}`;
     }
     const houseOnly = new RegExp(prefix + "(?:в\\s+)?(?:" + HOUSE + ")", "g");
-    for (const m of value.matchAll(houseOnly)) if (houseNumber(m[1], m[2]) !== fact.house) return false;
+    for (const m of value.matchAll(houseOnly)) if (houseNumber(m[1], m[2]) !== fact.house) return `Неверный дом: ${fact.name} — ${fact.house ?? "без дома"}`;
   }
   for (const h of input.houseFacts ?? []) {
     const n = h.house;
     const title = "(?:(?:дом\\s+" + n + "|" + n + "(?:-й)?\\s+дом|" + ORDINALS[n - 1] + "[а-я]*\\s+дом))";
-    const cusp = new RegExp("(?<![а-я0-9])" + title + "\\s+начинается\\s+в\\s+знаке\\s+(" + zodiac + ")(?![а-я])", "g");
+    const cusp = new RegExp("(?<![а-я0-9])" + title + "\\s+(?:начинается|находится|расположен|стоит)\\s+в\\s+(?:знаке\\s+)?(" + zodiac + ")(?![а-я])", "g");
     for (const m of value.matchAll(cusp)) {
       const sign = Object.values(SIGN_NAMES).find(s => norm(s.nominative) === norm(h.cusp));
-      if (m[1] !== norm(h.cusp) && m[1] !== (sign && norm(sign.prepositional))) return false;
+      if (m[1] !== norm(h.cusp) && m[1] !== (sign && norm(sign.prepositional))) return `Дом ${n}: знак границы — ${h.cusp}`;
     }
     const ruler = new RegExp("(?<![а-я0-9])" + title + "[^.!?;]{0,90}[;,.]?\\s*его\\s+управитель\\s*[-:]?\\s*([а-я]+)", "g");
-    for (const m of value.matchAll(ruler)) if (m[1] !== norm(h.ruler)) return false;
+    for (const m of value.matchAll(ruler)) if (m[1] !== norm(h.ruler)) return `Дом ${n}: управитель — ${h.ruler}`;
   }
   // В главе аспектов модель обязана перенести каждую рассчитанную строку целиком:
   // это связывает пару, тип, оба положения и орбис, а не проверяет слова по отдельности.
   if (input.aspectFacts?.length) {
     const expected = input.aspectFacts.map(norm);
-    if (expected.some(label => !value.includes(label))) return false;
+    const missing = expected.map((label, i) => value.includes(label) ? 0 : i + 1).filter(Boolean);
+    if (missing.length) return "Не совпали расчётные строки аспектов: " + missing.join(", ");
     const explicit = value.match(/\s-\s(?:соединение|секстиль|квадрат|трин|оппозиция)\s-\s/g) ?? [];
-    if (explicit.length !== expected.length) return false;
+    if (explicit.length !== expected.length) return "Количество указанных аспектов не совпадает с расчётом";
   }
-  return true;
+  return null;
+}
+
+export function matchesNatalFacts(input: NatalChapterInput, text: string): boolean {
+  return natalFactError(input, text) === null;
 }
