@@ -3,10 +3,10 @@ import { fallbackChapter } from "./fallback";
 import { buildChapterInputs, buildScenarioInput, type ChapterInput } from "./input";
 import { buildPrompt } from "./prompt";
 import { describeAnswer, validateChapter, type ValidationFailure } from "./validate";
-import type { GeneratedChapter, Prompt, ReportWriter } from "./writer";
+import type { GeneratedChapter, Prompt, ReportWriter, GenerationAttempt } from "./writer";
 
 export type GenerateLog = (message: string, extra: Record<string, unknown>) => void;
-export type GenerateOptions = { timeoutMs?: number; attempts?: number; concurrency?: number; log?: GenerateLog };
+export type GenerateOptions = { timeoutMs?: number; attempts?: number; concurrency?: number; log?: GenerateLog; onAttempt?: (event: GenerationAttempt) => void };
 
 export const GENERATION_TIMEOUT_MS = 60_000;
 export const GENERATION_ATTEMPTS = 3;
@@ -14,6 +14,19 @@ export const GENERATION_ATTEMPTS = 3;
 export const GENERATION_CONCURRENCY = 1;
 
 export class TimeoutError extends Error {}
+
+export function providerFailure(error: unknown): string {
+  if (error instanceof TimeoutError) return "timeout";
+  const message = error instanceof Error ? error.message : "";
+  const http = /^GigaChat (OAuth )?responded (\d{3})$/.exec(message);
+  if (http) return (http[1] ? "oauth_http_" : "http_") + http[2];
+  if (message === "GigaChat output truncated") return "output_truncated";
+  if (message === "GigaChat content filtered") return "content_filtered";
+  if (message === "GigaChat answer has no content") return "empty_answer";
+  if (message === "GigaChat OAuth answer has no token") return "oauth_invalid";
+  return "provider_error";
+}
+
 
 // Сигнал отменяет запрос у провайдера; гонка с таймером страхует, если провайдер сигнал не слушает
 export async function completeWithTimeout(writer: ReportWriter, prompt: Prompt, timeoutMs: number): Promise<string> {
@@ -35,29 +48,34 @@ export async function completeWithTimeout(writer: ReportWriter, prompt: Prompt, 
 }
 
 export async function generateChapter(writer: ReportWriter | null, input: ChapterInput, options: GenerateOptions = {}): Promise<GeneratedChapter> {
-  if (!writer) return fallbackChapter(input);
+  if (!writer) {
+    options.onAttempt?.({ chapter: input.chapter, attempt: 0, model: null, outcome: "disabled", reason: "provider_disabled", elapsedMs: 0 });
+    return fallbackChapter(input);
+  }
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
   let rejectedDraft: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const prompt = buildPrompt(input, failure, rejectedDraft);
-    failure = undefined;
-    rejectedDraft = undefined;
     const started = Date.now();
     let reason: string;
-    let facts: Record<string, unknown> = {};
+    let facts: ReturnType<typeof describeAnswer> = {};
     try {
       const raw = await completeWithTimeout(writer, prompt, options.timeoutMs ?? GENERATION_TIMEOUT_MS);
       const checked = validateChapter(input, raw);
-      if (checked.ok) return checked.chapter;
+      if (checked.ok) {
+        options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "accepted", reason: null, elapsedMs: Date.now() - started, ...describeAnswer(raw) });
+        return checked.chapter;
+      }
       reason = checked.reason;
       failure = checked.reason;
       rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
-      reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
+      reason = providerFailure(error);
     }
-    // Текст ответа в лог не пишется: в нём может оказаться то, что проверка как раз не пропустила; только размеры и края
+    // Текст ответа в лог не пишется: в нём может оказаться то, что проверка как раз не пропустила; только размеры
+    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, elapsedMs: Date.now() - started, ...facts });
     options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackChapter(input);
