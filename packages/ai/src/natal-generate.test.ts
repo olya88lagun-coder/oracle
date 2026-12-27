@@ -12,7 +12,7 @@ import type { Prompt, ReportWriter } from "./writer";
 const chart = computeNatalChart({ instant: new Date("1990-03-07T09:00:00Z"), latitude: 55.7558, longitude: 37.6173, timeKnown: true });
 
 const SENTENCE = "Положения этой главы могут складываться в единую картину, где одно усиливает другое, а напряжение подсказывает, на что стоит обратить внимание. ";
-const prose = (paragraphs = 4, repeat = 3) => Array.from({ length: paragraphs }, () => SENTENCE.repeat(repeat).trim()).join("\n\n");
+const prose = (paragraphs = 4, repeat = 3) => Array.from({ length: paragraphs }, (_, index) => (SENTENCE.repeat(repeat).trim() + ` Наблюдение ${index + 1}.`)).join("\n\n");
 const SCENARIO = JSON.stringify({
   pattern: "Может повторяться привычка откладывать главное.",
   tension: "Напряжение — между желанием сделать и страхом ошибиться.",
@@ -35,7 +35,7 @@ function fakeWriter(answer: (input: NatalChapterInput) => string | Promise<strin
   return writer;
 }
 // Глава об аспектах длиннее остальных: ей нужен ответ побольше
-const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : prose(input.chapter === "aspects" ? 6 : 4));
+const goodAnswer = (input: NatalChapterInput) => (input.chapter === "scenario" ? SCENARIO : input.chapter === "work" ? `${prose(4)}\n\nОбсудите цену заказа и условия оплаты.` : prose(input.chapter === "aspects" ? 6 : 4));
 const inputOf = (id: string) => buildNatalChapterInputs(chart).find((input) => input.chapter === id)!;
 
 describe("buildNatalChapterInputs", () => {
@@ -153,7 +153,7 @@ describe("validateNatalChapter", () => {
     expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Семь дней подряд выполняйте одно простое действие." }))).toEqual({ ok: false, reason: "vague" });
     expect(validateNatalChapter(inputOf("work"), `${prose(3)}
 
-Карьера и профессиональный путь связаны с десятым домом.`).ok).toBe(true);
+Карьера и профессиональный путь связаны с десятым домом. Обсудите цену и условия оплаты.`).ok).toBe(true);
   });
 
   test("rejects the filler phrases from two on, and lets one through", () => {
@@ -211,7 +211,7 @@ ${recap}`);
   test("keeps the last paragraph when dropping the recap would make the chapter too short, and keeps an ordinary last paragraph", () => {
     const short = `${prose(1, 2)}
 
-${prose(1, 2)}
+${prose(1, 2)} Второй пример отличается.
 
 ${"Эти три элемента формируют ядро личности. ".repeat(7).trim()}`;
     const kept = validateNatalChapter(core, short);
@@ -238,6 +238,14 @@ ${"Эти три элемента формируют ядро личности. 
   test("does not take neutral wording for gendered: nouns after «вас», the plural «вы чувствуете»", () => {
     const text = `${prose(3)}\n\nВ вас проявляется мягкость. Вы чувствуете усталость, поэтому важно беречь силы. Это делает вас способными к близости.`;
     expect(validateNatalChapter(core, text).ok).toBe(true);
+  });
+
+  test("rejects stock openings, repeated blocks and work without a money topic", () => {
+    expect(validateNatalChapter(core, `Что если вы хотите начать разговор? ${prose(4)}`)).toEqual({ ok: false, reason: "filler" });
+    expect(validateNatalChapter(core, `${prose(3)}\n\nСитуация уходит в перекос.`)).toEqual({ ok: false, reason: "filler" });
+    expect(validateNatalChapter(core, `${prose(3)}\n\n${prose(1)}`)).toEqual({ ok: false, reason: "repeat" });
+    expect(validateNatalChapter(inputOf("work"), prose(4))).toEqual({ ok: false, reason: "off_topic" });
+    expect(validateNatalChapter(inputOf("work"), goodAnswer(inputOf("work"))).ok).toBe(true);
   });
 
   test("accepts a scenario whose values end with the stray «}» the model likes to add, and cleans it", () => {
