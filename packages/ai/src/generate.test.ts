@@ -89,7 +89,7 @@ describe("generateReport", () => {
     expect(parallel.ids).toEqual([...CHAPTER_IDS]);
   });
 
-  test("logs the size and edges of a rejected answer, not its text", async () => {
+  test("logs only the size of a rejected answer", async () => {
     const log = vi.fn();
     const rambling = writer(() => Promise.resolve("Вот ваш разбор без всякого JSON, просто длинный текст"));
 
@@ -97,7 +97,7 @@ describe("generateReport", () => {
 
     expect(log).toHaveBeenCalledWith(
       "chapter attempt rejected",
-      expect.objectContaining({ reason: "not_json", chars: 53, head: "Вот ваш разбор б", tail: "то длинный текст" }),
+      expect.objectContaining({ reason: "not_json", chars: 53 }),
     );
   });
 
@@ -107,7 +107,7 @@ describe("generateReport", () => {
 
     await generateReport(broken, EXAMPLE_MATRIX, { attempts: 1, log });
 
-    expect(log).toHaveBeenCalledWith("chapter attempt rejected", expect.objectContaining({ reason: "error: Error: GigaChat responded 500" }));
+    expect(log).toHaveBeenCalledWith("chapter attempt rejected", expect.objectContaining({ reason: "http_500" }));
   });
 });
 
@@ -158,4 +158,16 @@ test("retry provides the rejected draft as data and preserves the chapter contex
   expect(chapters[0]?.source).toBe("ai");
   expect(JSON.parse(fake.calls[1]!.user).rejectedDraft).toBe("Короткий черновик");
   expect(JSON.parse(fake.calls[1]!.user).chapter).toBe("core");
+});
+
+test("records disabled and rejected attempts without exposing raw text", async () => {
+  const events: unknown[] = [];
+  await generateReport(null, EXAMPLE_MATRIX, { onAttempt: event => events.push(event) });
+  expect(events).toHaveLength(7);
+  expect(events[0]).toMatchObject({ outcome: "disabled", reason: "provider_disabled" });
+  events.length = 0;
+  await generateReport({name: "mock", model: "GigaChat-2-Max", async complete() { throw new Error("private arbitrary text"); }}, EXAMPLE_MATRIX, { attempts: 1, onAttempt: event => events.push(event) });
+  expect(events).toHaveLength(7);
+  expect(events[0]).toMatchObject({ model: "GigaChat-2-Max", outcome: "rejected", reason: "provider_error" });
+  expect(JSON.stringify(events)).not.toContain("private arbitrary text");
 });
