@@ -10,3 +10,16 @@ export type GeneratedChapter = {
   paragraphs?: string[];
   scenario?: Record<ScenarioField, string>;
 };
+
+// Только технические метрики, без исходных текстов и персональных данных.
+export type GenerationAttempt = {
+  chapter: string;
+  attempt: number;
+  model: string | null;
+  outcome: "accepted" | "rejected" | "disabled";
+  reason: string | null;
+  elapsedMs: number;
+  chars?: number;
+  paragraphs?: number;
+  textChars?: number;
+};

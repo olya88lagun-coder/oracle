@@ -1,7 +1,7 @@
 import { LILA_QUEUES, QUEUES, RECEIPTS_QUEUE, type ConclusionJob, type GenerateNatalReportJob, type GenerateReportJob, type GenerateThreadReportJob, type GuideMoveJob, type ReceiptsReminderJob } from "@oracle/core";
 import { createDb } from "@oracle/db";
 import { PgBoss } from "pg-boss";
-import { createWriter, limitConcurrency } from "./ai";
+import { createWriter, createSharedLimiter } from "./ai";
 import { readWorkerEnv } from "./env";
 import { runGenerate } from "./generate";
 import { runGenerateNatal } from "./generate-natal";
@@ -17,7 +17,9 @@ const SHUTDOWN_TIMEOUT_MS = 20_000;
 const env = readWorkerEnv();
 const db = createDb(env.DATABASE_URL, { maxConnections: env.poolMax });
 // Один ограничитель на все очереди: запросов к модели одновременно не больше AI_CONCURRENCY
-const writer = limitConcurrency(createWriter(env.ai, fetch), env.aiConcurrency);
+const limit = createSharedLimiter(env.aiConcurrency);
+const writer = limit(createWriter(env.ai, fetch));
+const paidWriter = limit(createWriter(env.ai, fetch, true));
 
 // Без токена и без режима «в холостую» напоминание о чеках только пишет в лог, что оно не настроено
 const { receipts } = env;
@@ -36,7 +38,7 @@ await boss.createQueue(RECEIPTS_QUEUE);
 await boss.work<GenerateReportJob>(QUEUES.generateReport, async ([job]) => {
   if (!job) return;
   try {
-    await runGenerate(job.data, { db, writer, log, concurrency: env.aiConcurrency });
+    await runGenerate(job.data, { db, writer: paidWriter, log, concurrency: env.aiConcurrency });
   } catch (error) {
     // pg-boss пометит задачу для повтора, но в лог контейнера без этого ничего не попадёт.
     // У ошибок Drizzle в тексте только запрос, а причина (ECONNRESET, нарушение ограничения) лежит в cause
@@ -48,7 +50,7 @@ await boss.work<GenerateReportJob>(QUEUES.generateReport, async ([job]) => {
 await boss.work<GenerateNatalReportJob>(QUEUES.generateNatalReport, async ([job]) => {
   if (!job) return;
   try {
-    await runGenerateNatal(job.data, { db, writer, log, concurrency: env.aiConcurrency });
+    await runGenerateNatal(job.data, { db, writer: paidWriter, log, concurrency: env.aiConcurrency });
   } catch (error) {
     log("warn", "natal generate job failed", { purchaseId: job.data.purchaseId, error: String(error), cause: error instanceof Error ? String(error.cause) : undefined });
     throw error;

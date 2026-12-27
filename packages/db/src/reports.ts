@@ -9,6 +9,7 @@ import { isUuid } from "./uuid";
 export type StoredChapter = {
   id: ChapterId;
   source: "ai" | "fallback";
+  generation?: { chapter: string; attempt: number; model: string | null; outcome: "accepted" | "rejected" | "disabled"; reason: string | null; elapsedMs: number; chars?: number; paragraphs?: number; textChars?: number }[];
   paragraphs?: string[];
   scenario?: Record<ScenarioField, string>;
 };
@@ -33,7 +34,7 @@ export async function saveReport(db: Database, p: { purchaseId: string; chapters
 export async function getReport(db: Database, purchaseId: string): Promise<StoredReport | null> {
   if (!isUuid(purchaseId)) return null;
   const [row] = await db.select().from(reports).where(eq(reports.purchaseId, purchaseId)).limit(1);
-  return row ? { chapters: row.chapters as StoredChapter[], createdAt: row.createdAt } : null;
+  return row ? { chapters: (row.chapters as StoredChapter[]).map(({ generation: _generation, ...chapter }) => chapter), createdAt: row.createdAt } : null;
 }
 
 // Разбор натальной карты: хранится в той же таблице, главы читаются со своим типом

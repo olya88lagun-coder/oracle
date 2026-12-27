@@ -38,8 +38,9 @@ describe("validateChapter", () => {
     const facts = describeAnswer(proseAnswer(2, 8));
 
     expect(facts).toMatchObject({ paragraphs: 2, textChars: expect.any(Number), chars: expect.any(Number) });
-    expect(String(facts.head).length).toBeLessThanOrEqual(16);
-    expect(describeAnswer("просто текст")).toEqual({ chars: 12, head: "просто текст", tail: "просто текст", paragraphs: 1, textChars: 12 });
+    expect(facts).not.toHaveProperty("head");
+    expect(facts).not.toHaveProperty("tail");
+    expect(describeAnswer("просто текст")).toEqual({ chars: 12, paragraphs: 1, textChars: 12 });
   });
 
   test("accepts plain text paragraphs separated by blank lines, with the model's own quotes", () => {

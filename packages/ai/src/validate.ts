@@ -41,10 +41,10 @@ export function extractJson(raw: string): unknown {
   return undefined;
 }
 
-// Что можно записать в лог об отклонённом ответе: размеры и по нескольку знаков с краёв.
-// Во входе модели нет личных данных, поэтому эти знаки безопасны; целиком текст в лог не идёт
-export function describeAnswer(raw: string): Record<string, unknown> {
-  const facts: Record<string, unknown> = { chars: raw.length, head: raw.slice(0, 16), tail: raw.slice(-16) };
+// Что можно записать в лог об отклонённом ответе: только размеры.
+// Ни фрагменты ответа, ни исходный текст не записываются.
+export function describeAnswer(raw: string): { chars?: number; paragraphs?: number; textChars?: number } {
+  const facts: { chars?: number; paragraphs?: number; textChars?: number } = { chars: raw.length };
   const found = proseParagraphs(raw);
   if (found.ok) {
     const paragraphs = found.items.filter((item): item is string => typeof item === "string");
@@ -125,7 +125,8 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   if (editorial) return { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
   if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте(?:\s|,)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
-  if (GENDERED_READER.test(text)) return { ok: false, reason: "gendered" };
+  if (GENDERED_READER.test(text) || /быть\s+прав(?:ым|ой)/iu.test(text)) return { ok: false, reason: "gendered" };
+  if (/^вы\s+стоите\s+перед\s+выбором|учит\s+нас/iu.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили/i.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
@@ -149,8 +150,8 @@ export function editorialFailure(text: string): ValidationFailure | null {
     if (c === "«") quotes++;
     if (c === "»" && --quotes < 0) return "punctuation";
   }
-  if (quotes !== 0 || /прихожду/iu.test(text)) return "punctuation";
-  if (/за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т/iu.test(text)) return "stop_words";
+  if (quotes !== 0 || /прихожду|времени\s+[хx](?![а-яё])/iu.test(text)) return "punctuation";
+  if (/вам предстоит|(?:уверенность|л[её]гкость)[^.!?]{0,45}(?:говорят|свидетельствуют) о правильн[а-яё]+ решени|за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т/iu.test(text)) return "stop_words";
   return null;
 }
 
@@ -182,12 +183,12 @@ const GENDERED_READER = /(?<![а-яё])(?:(?:делает|сделает|дел�
 const FILLER = /(?<![а-яё])(стоит|следует|важно|интересно|необходимо)\s+(заметить|отметить)(?![а-яё])|(?<![а-яё])таким\s+образом(?![а-яё])/i;
 const IMPORTANT_FORMULA = /(?<![а-яё])важно\s+(?:помнить|осознавать|отметить|понимать|замечать)(?![а-яё])/i;
 const WEEKLY_ONLY = /(?:каждую\s+неделю|раз\s+в\s+неделю|еженедельно)/i;
-const EXPERIMENT_TIME = /\d{1,2}[:.]\d{2}|утр|вечер|перед сном/;
+const EXPERIMENT_TIME = /(?<!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)/;
 const EXPERIMENT_PLACE = /стол|кроват|кухн|дорог|душ|прогул|окн|блокнот|тетрад|телефон|кресл|комнат|дневник|бумаг|ноутбук|записн/;
 const VAGUE_EXPERIMENT = /одно\s+(?:простое|небольшое)\s+действие|выполняйте\s+одно|семь\s+дней\s+подряд\s+—\s+одно/i;
 
 export function concreteExperiment(text: string): boolean {
-  return EXPERIMENT_TIME.test(text) && EXPERIMENT_PLACE.test(text) && !VAGUE_EXPERIMENT.test(text) && !WEEKLY_ONLY.test(text);
+  return /каждый|каждое|каждую|ежедневно|семь\s+дней\s+подряд|7\s+дней\s+подряд/i.test(text) && EXPERIMENT_TIME.test(text) && EXPERIMENT_PLACE.test(text) && !VAGUE_EXPERIMENT.test(text) && !WEEKLY_ONLY.test(text);
 }
 
 function normWords(text: string): string[] {

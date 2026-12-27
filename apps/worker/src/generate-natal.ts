@@ -1,4 +1,4 @@
-import { generateNatalReport, type ReportWriter } from "@oracle/ai";
+import { generateNatalReport, type ReportWriter, type GenerationAttempt } from "@oracle/ai";
 import type { GenerateNatalReportJob } from "@oracle/core";
 import { computeNatalChart } from "@oracle/core/natal";
 import { findPaidPurchase, getPurchase, getReport, saveReport, type Database } from "@oracle/db";
@@ -25,10 +25,12 @@ export async function runGenerateNatal(job: GenerateNatalReportJob, deps: Genera
     return;
   }
   const chart = computeNatalChart({ instant: new Date(natal.instant), latitude: natal.latitude, longitude: natal.longitude, timeKnown: true });
+  const diagnostics: GenerationAttempt[] = [];
   const chapters = await generateNatalReport(deps.writer ?? null, chart, {
     concurrency: deps.concurrency,
+    onAttempt: event => diagnostics.push(event),
     log: (message, extra) => deps.log("warn", message, { purchaseId: purchase.id, ...extra }),
   });
-  const { created } = await saveReport(deps.db, { purchaseId: purchase.id, chapters });
+  const { created } = await saveReport(deps.db, { purchaseId: purchase.id, chapters: chapters.map(chapter => ({ ...chapter, generation: diagnostics.filter(event => event.chapter === chapter.id) })) });
   deps.log("info", "natal report generated", { purchaseId: purchase.id, created, sources: chapters.map((chapter) => chapter.source), model: deps.writer?.model ?? null, chapterSources: chapters.map(({ id, source }) => ({ id, source })) });
 }

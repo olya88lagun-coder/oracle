@@ -67,7 +67,7 @@ function aspectParagraphs(chart: NatalChart, blocks: NatalBlocks): string[] {
   const bodies = [...new Set(aspects.flatMap((aspect) => [aspect.a, aspect.b]))];
   const functions = bodies.flatMap((body) => {
     const text = blocks.planet(body);
-    return text ? [text] : [];
+    return text ? [blocks === DEFAULT_BLOCKS ? `${BODY_NAMES[body].name}: ${concerns[body]}.` : text] : [];
   });
   const seen = new Set<string>();
   return [...functions, ...aspects.flatMap((aspect) => {
@@ -83,8 +83,7 @@ function aspectParagraphs(chart: NatalChart, blocks: NatalBlocks): string[] {
       conjunction: `Знакомо ли вам желание одновременно ${a} и ${b}? Как это сказалось на последнем важном решении?`,
     }[aspect.aspect];
     return [
-      `${placed(chart, aspect.a)} — ${NATAL_ASPECT_NAMES[aspect.aspect]} — ${placed(chart, aspect.b)} (орбис ${orb(aspect.orb)}°).`,
-      ...definition, example,
+      [`${placed(chart, aspect.a)} — ${NATAL_ASPECT_NAMES[aspect.aspect]} — ${placed(chart, aspect.b)} (орбис ${orb(aspect.orb)}°).`, ...definition, example].join(" "),
     ];
   })];
 }
