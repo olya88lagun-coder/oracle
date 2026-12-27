@@ -3,7 +3,7 @@ import { attachPayment, createPurchase, createTestDb, deleteUserData, getReport,
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { runGenerate } from "./generate";
 
-const LONG = "Абзац о том, как арканы проявляются вместе, где ресурс и где перекос, и что с этим можно делать сегодня. ";
+const LONG = "Абзац о том, как арканы проявляются вместе, какие способности помогают в деле и как проверить их на практике. ";
 const SCENARIO = JSON.stringify({
   pattern: "В центре — Сила (11). Сценарий.",
   tension: "Напряжение.",
