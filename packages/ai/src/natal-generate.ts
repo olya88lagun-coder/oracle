@@ -23,8 +23,9 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
   let rejectedDraft: string | undefined;
+  let detail: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    const prompt = buildNatalPrompt(input, failure, rejectedDraft);
+    const prompt = buildNatalPrompt(input, failure, rejectedDraft, detail);
     const started = Date.now();
     let reason: string;
     let facts: ReturnType<typeof describeAnswer> = {};
@@ -37,13 +38,15 @@ export async function generateNatalChapter(writer: ReportWriter | null, input: N
       }
       reason = checked.reason;
       failure = checked.reason;
+      detail = checked.detail;
       rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
+      detail = undefined;
       reason = providerFailure(error);
     }
-    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, elapsedMs: Date.now() - started, ...facts });
-    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
+    options.onAttempt?.({ chapter: input.chapter, attempt, model: writer.model ?? writer.name, outcome: "rejected", reason, ...(detail ? { detail } : {}), elapsedMs: Date.now() - started, ...facts });
+    options.log?.("natal chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, ...(detail ? { detail } : {}), elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackNatalChapter(input);
 }

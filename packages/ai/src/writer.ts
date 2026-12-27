@@ -18,6 +18,7 @@ export type GenerationAttempt = {
   model: string | null;
   outcome: "accepted" | "rejected" | "disabled";
   reason: string | null;
+  detail?: string; // только сформированная кодом ошибка, без текста модели
   elapsedMs: number;
   chars?: number;
   paragraphs?: number;

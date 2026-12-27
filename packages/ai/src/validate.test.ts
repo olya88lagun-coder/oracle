@@ -102,7 +102,7 @@ describe("validateChapter", () => {
     const p = labels + "Ситуация из разговора. ".repeat(16);
     expect(validateChapter(core, [p, p, p].join("\n\n"))).toEqual({ ok: false, reason: "repeat" });
     for (const prefix of ["", "Луна (11), Сила (18). ", labels + "99-й аркан. ", labels + "Маг (1). "]) {
-      expect(validateChapter(core, prefix + proseAnswer())).toEqual({ ok: false, reason: "missing_data" });
+      expect(validateChapter(core, prefix + proseAnswer())).toMatchObject({ ok: false, reason: prefix ? "unexpected_arcana" : "missing_data", detail: expect.any(String) });
     }
     const fields = JSON.parse(SCENARIO_ANSWER);
     expect(validateChapter(scenario, JSON.stringify({ ...fields, tension: fields.resource }))).toEqual({ ok: false, reason: "repeat" });
@@ -178,7 +178,7 @@ test("screens vague openings and the generic advice seen in a paid money chapter
 
 test("does not mistake a numbered everyday example for an arcanum", () => {
   expect(validateChapter(core, labels + "Вариант (2) можно обсудить завтра. " + proseAnswer()).ok).toBe(true);
-  expect(validateChapter(core, labels + "Маг (1). " + proseAnswer())).toEqual({ ok: false, reason: "missing_data" });
+  expect(validateChapter(core, labels + "Маг (1). " + proseAnswer())).toMatchObject({ ok: false, reason: "unexpected_arcana", detail: expect.stringContaining("Маг (1)") });
 });
 
 test("rejects production defects in opening, claims and quotes", () => {
@@ -187,4 +187,19 @@ test("rejects production defects in opening, claims and quotes", () => {
   }
   expect(validateChapter(core, labels + "За каждым спадом обязательно последует подъём. " + proseAnswer())).toEqual({ ok: false, reason: "stop_words" });
   expect(validateChapter(core, labels + "«Начнём с ответа. " + proseAnswer())).toEqual({ ok: false, reason: "punctuation" });
+});
+
+ test("принимает падежи и не смешивает соседние подписи", () => {
+  expect(validateChapter(core, "С Луной (18) и Силой (11). " + proseAnswer()).ok).toBe(true);
+  expect(validateChapter(core, "18 Луна, 11 Сила. " + proseAnswer()).ok).toBe(true);
+  expect(validateChapter(core, "18-й аркан — Луна, 11 (Сила). " + proseAnswer()).ok).toBe(true);
+  expect(validateChapter(core, labels + "9 (Сила). " + proseAnswer())).toMatchObject({ok:false, reason:"unexpected_arcana"});
+  expect(validateChapter(core, "Луной (11), Сила (11). " + proseAnswer())).toMatchObject({ok:false, reason:"unexpected_arcana", detail: expect.stringContaining("Луна (18)")});
+  expect(validateChapter(core, "Луна (18). " + proseAnswer())).toMatchObject({ok:false, reason:"missing_data", detail:"Не названы: Сила (11)"});
+  expect(validateChapter(core, labels + "Вы можете оказаться недооценённым. " + proseAnswer())).toMatchObject({ok:false, reason:"gendered"});
+});
+
+test("не принимает выдуманное событие или категоричную причину", () => {
+  expect(validateChapter(core, "Вы пришли на встречу. " + labels + proseAnswer())).toMatchObject({ok:false, reason:"off_topic"});
+  expect(validateChapter(core, labels + "Луна в Раке заставляет молчать. " + proseAnswer())).toMatchObject({ok:false, reason:"stop_words"});
 });

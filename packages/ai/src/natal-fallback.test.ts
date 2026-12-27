@@ -39,8 +39,8 @@ describe("fallbackNatalReport", () => {
   test("the aspects chapter lists exact aspects with the orb and the kind of aspect", () => {
     const aspects = text("aspects");
     expect(aspects).toMatch(/в [А-Яа-яЁё]+, \d+ дом — .* — .*в [А-Яа-яЁё]+.*\(орбис \d+,\d°\)\./);
-    for (const definition of Object.values(ASPECT_TEXTS)) expect(aspects.split(definition).length).toBeLessThanOrEqual(2);
-    expect(Object.values(ASPECT_TEXTS).some((description) => aspects.includes(description))).toBe(true);
+    for (const definition of Object.values(ASPECT_TEXTS)) expect(aspects.split(definition.split(/(?<=[.!?])\s+/)[0]!).length).toBeLessThanOrEqual(2);
+    expect(Object.values(ASPECT_TEXTS).some((description) => aspects.includes(description.split(/(?<=[.!?])\s+/)[0]!))).toBe(true);
   });
 
   test("the scenario has all seven fields, no empty value and no job formula", () => {

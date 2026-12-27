@@ -30,6 +30,7 @@ describe("проверка фактов натальной карты", () => {
   test("не пропускает неправильный знак, управителя, аспект или орбис", () => {
     expect(matchesNatalFacts(input, good + ". Венера в Рыбах.")).toBe(false);
     expect(matchesNatalFacts(input, good + ". Дом 2 начинается в знаке Рыбы.")).toBe(false);
+    expect(matchesNatalFacts(input, good + ". Второй дом находится в Рыбах.")).toBe(false);
     expect(matchesNatalFacts(input, good + ". Дом 2 начинается в знаке Скорпион; его управитель — Венера.")).toBe(false);
     expect(matchesNatalFacts(input, good.replace("секстиль", "трин"))).toBe(false);
     expect(matchesNatalFacts(input, good.replace("0,5°", "0,1°"))).toBe(false);

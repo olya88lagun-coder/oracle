@@ -70,17 +70,17 @@ function aspectParagraphs(chart: NatalChart, blocks: NatalBlocks): string[] {
     return text ? [blocks === DEFAULT_BLOCKS ? `${BODY_NAMES[body].name}: ${concerns[body]}.` : text] : [];
   });
   const seen = new Set<string>();
-  return [...functions, ...aspects.flatMap((aspect) => {
-    const definition = seen.has(aspect.aspect) ? [] : [ASPECT_TEXTS[aspect.aspect]];
+  return [...(blocks === DEFAULT_BLOCKS ? [] : functions), ...aspects.flatMap((aspect) => {
+    const definition = seen.has(aspect.aspect) ? [] : [ASPECT_TEXTS[aspect.aspect].split(/(?<=[.!?])\s+/)[0]!];
     seen.add(aspect.aspect);
     const a = concerns[aspect.a];
     const b = concerns[aspect.b];
     const example = {
       opposition: `Что обычно перевешивает, когда хочется и ${a}, и ${b}? Вспомните случай, когда удалось учесть оба желания.`,
       square: `Если попытка ${a} мешает вам ${b}, с чего проще начать? Что можно отложить до завтра?`,
-      sextile: `В какой ситуации возможность ${a} помогла бы вам заодно и ${b}?`,
+      sextile: `Если появляется возможность ${a}, попробуйте заодно ${b}. Вспомните подходящий недавний случай: какой конкретный шаг мог бы соединить оба желания?`,
       trine: `Бывало ли, что вам удавалось и ${a}, и ${b} без особых усилий? Что тогда помогло?`,
-      conjunction: `Знакомо ли вам желание одновременно ${a} и ${b}? Как это сказалось на последнем важном решении?`,
+      conjunction: `Когда хочется и ${a}, и ${b}, можно не выбирать одно вместо другого. Что в последнем решении позволило бы оставить место для обоих мотивов?`,
     }[aspect.aspect];
     return [
       [`${placed(chart, aspect.a)} — ${NATAL_ASPECT_NAMES[aspect.aspect]} — ${placed(chart, aspect.b)} (орбис ${orb(aspect.orb)}°).`, ...definition, example].join(" "),

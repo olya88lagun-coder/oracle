@@ -1,6 +1,7 @@
 import { reportChapters, type Matrix } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
 import type { StoredChapter } from "@oracle/db";
+import { planReadingPages } from "./pdf-pagination";
 import { drawScenario, drawJournal, label, rule } from "./pdf-journal";
 import { chapterArcanaLabel, formatIsoDate, orderedChapters } from "@/lib/report-offer";
 import { pdfArcanumImagePath } from "./pdf-assets";
@@ -100,20 +101,29 @@ function drawChapter(doc: Doc, chapter: StoredChapter, entry: Omit<Entry, "page"
   rule(doc, divider);
   doc.y = divider + 20;
   const paragraphs = chapter.paragraphs ?? [];
-  const options = { width: CONTENT_WIDTH, lineGap: 3.5 };
-  const measure = (size: number) => {
-    doc.font("body").fontSize(size);
-    return paragraphs.reduce((sum, p) => sum + doc.heightOfString(p, options) + 12, -12);
-  };
-  const size = [12.5, 12, 11.5].find((value) => measure(value) <= end - doc.y) ?? 11.5;
-  for (const paragraph of paragraphs) {
-    doc.font("body").fontSize(size);
-    const height = doc.heightOfString(paragraph, options);
-    // Короткий абзац переносим целиком, длинному разрешаем продолжиться на следующем листе.
-    ensureSpace(doc, height <= 220 ? height : 72);
-    doc.fillColor(plum).text(paragraph, left, doc.y, options);
-    doc.y += 12;
-  }
+  const options = { width: CONTENT_WIDTH, lineGap: 4 };
+  const gap = 14;
+  const capacity = end - 8;
+  const available = capacity - doc.y;
+  const full = capacity - MARGIN.top - 54;
+  const measure = (p: string, size: number) => doc.font("body").fontSize(size).heightOfString(p, options) + gap;
+  const plans = [14, 13.5, 13, 12, 11.5].flatMap(size => {
+    const ends = planReadingPages(paragraphs.map(p => measure(p, size)), available, full);
+    return ends ? [{ size, ends }] : [];
+  }).sort((a,b) => a.ends.length - b.ends.length || b.size - a.size);
+  const chosen = plans[0];
+  const size = chosen?.size ?? 12;
+  const breaks = new Set(chosen?.ends.slice(0, -1) ?? []);
+  paragraphs.forEach((paragraph, index) => {
+    const height = measure(paragraph, size);
+    if (breaks.has(index) || (!chosen && doc.y + height > capacity && height <= full)) {
+      newPage(doc);
+      doc.font("display").fontSize(19).fillColor(plum).text(entry.title + " · продолжение", left, MARGIN.top, { width: CONTENT_WIDTH });
+      doc.y = MARGIN.top + 54;
+    } else if (!chosen) ensureSpace(doc, Math.min(height, 72));
+    doc.font("body").fontSize(size).fillColor(plum).text(paragraph, left, doc.y, options);
+    doc.y += gap;
+  });
   if (chapter.scenario) drawScenario(doc, chapter.scenario);
 }
 
