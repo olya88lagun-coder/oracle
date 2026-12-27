@@ -4,10 +4,9 @@ import type { StoredNatalChapter } from "@oracle/db";
 import type { NatalReportChart } from "@/components/report/NatalReportView";
 import { formatBirthMeta, REPORT_PAGE_LEAD, REPORT_PAGE_TITLE } from "@/lib/natal-copy";
 import { pointLabel } from "@/lib/natal-report-offer";
-import { SCENARIO_FIELDS, SCENARIO_TITLES } from "@oracle/core";
 import { reflections } from "@/components/report/natalPractice";
 import { natalQuestions } from "@/lib/natal-questions";
-import { drawField, drawJournal, label, rule } from "./pdf-journal";
+import { drawScenario, drawJournal, label, rule } from "./pdf-journal";
 import { formatIsoDate } from "@/lib/report-offer";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -166,12 +165,7 @@ function chapterPage(doc: Doc, chapter: StoredNatalChapter, index: number, galle
 
   const blocks = natalPdfChapterBlocks(chapter);
   if (blocks.length) drawChapterBlocks(doc, blocks, NATAL_CHAPTER_TITLES[chapter.id]);
-  if (chapter.scenario) {
-    for (const field of SCENARIO_FIELDS) {
-      if (field === "experiment" || field === "question") continue;
-      drawField(doc, SCENARIO_TITLES[field], chapter.scenario[field] ?? "", field === "turningPoint");
-    }
-  }
+  if (chapter.scenario) drawScenario(doc, chapter.scenario);
 }
 
 export function buildNatalReportPdf({ chapters, date, placeName, chartData, assetsDir, demo }: NatalPdfInput): Promise<Buffer> {
