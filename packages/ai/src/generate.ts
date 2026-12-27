@@ -38,9 +38,11 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
   if (!writer) return fallbackChapter(input);
   const attempts = options.attempts ?? GENERATION_ATTEMPTS;
   let failure: ValidationFailure | undefined;
+  let rejectedDraft: string | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    const prompt = buildPrompt(input, failure);
+    const prompt = buildPrompt(input, failure, rejectedDraft);
     failure = undefined;
+    rejectedDraft = undefined;
     const started = Date.now();
     let reason: string;
     let facts: Record<string, unknown> = {};
@@ -50,12 +52,13 @@ export async function generateChapter(writer: ReportWriter | null, input: Chapte
       if (checked.ok) return checked.chapter;
       reason = checked.reason;
       failure = checked.reason;
+      rejectedDraft = raw;
       facts = describeAnswer(raw);
     } catch (error) {
       reason = error instanceof TimeoutError ? "timeout" : `error: ${String(error)}`;
     }
     // Текст ответа в лог не пишется: в нём может оказаться то, что проверка как раз не пропустила; только размеры и края
-    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
+    options.log?.("chapter attempt rejected", { chapter: input.chapter, writer: writer.name, model: writer.model, attempt, reason, elapsedMs: Date.now() - started, fallback: attempt === attempts, ...facts });
   }
   return fallbackChapter(input);
 }

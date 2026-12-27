@@ -151,3 +151,11 @@ test("does not consume the request deadline while waiting for the shared provide
   enter();
   await expect(pending).resolves.toBe("ok");
 });
+
+test("retry provides the rejected draft as data and preserves the chapter context", async () => {
+  const fake = writer((prompt, call) => Promise.resolve(call === 1 ? "Короткий черновик" : answer(prompt)));
+  const chapters = await generateReport(fake, EXAMPLE_MATRIX);
+  expect(chapters[0]?.source).toBe("ai");
+  expect(JSON.parse(fake.calls[1]!.user).rejectedDraft).toBe("Короткий черновик");
+  expect(JSON.parse(fake.calls[1]!.user).chapter).toBe("core");
+});

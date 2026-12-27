@@ -94,7 +94,9 @@ describe("runGenerateNatal with the AI editor", () => {
       prompts: [] as Prompt[],
       async complete(prompt: Prompt) {
         writer.prompts.push(prompt);
-        return answer((JSON.parse(prompt.user) as { chapter: string }).chapter);
+        const input = JSON.parse(prompt.user) as { chapter: string; aspectFacts?: string[] };
+        const raw = answer(input.chapter);
+        return input.chapter === "aspects" ? `${raw}\n\n${input.aspectFacts!.join(". ")}.` : raw;
       },
     };
     return writer;

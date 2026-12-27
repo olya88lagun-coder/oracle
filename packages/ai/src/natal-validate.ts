@@ -1,3 +1,4 @@
+import { matchesNatalFacts } from "./natal-facts";
 import { findStopPhrases } from "@oracle/content";
 import type { NatalChapterInput } from "./natal-input";
 import { natalProseLimits } from "./natal-prompt";
@@ -83,11 +84,12 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
-  if (/^\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
+  if (/(?:^|[.!?]\s+|\n)\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
   if (/вы унаследовали|вам передал(?:а|и)? (?:отец|мать|родители)|вы с детства|раскрыть свой потенциал|энергия вселенной|ваша звезда тускнеет/iu.test(text)) return { ok: false, reason: "off_topic" };
   if (TEMPLATE_OPENING.test(chapter.paragraphs?.[0] ?? "") || JARGON.test(text)) return { ok: false, reason: "filler" };
   const blocks = (chapter.paragraphs ?? Object.values(chapter.scenario ?? {})).map(normalized);
   if (new Set(blocks).size !== blocks.length) return { ok: false, reason: "repeat" };
   if (input.chapter === "work" && !MONEY_TOPIC.test(text)) return { ok: false, reason: "off_topic" };
+  if (!matchesNatalFacts(input, text)) return { ok: false, reason: "chart_facts" };
   return { ok: true, chapter };
 }

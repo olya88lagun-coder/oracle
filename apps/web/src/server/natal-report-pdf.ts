@@ -110,7 +110,12 @@ function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
   const measure = (block: ReadingBlock, size: number) => doc.font("body").fontSize(size).heightOfString(block.text, options) + (block.label ? labelHeight : 0) + gap;
   const sum = (items: ReadingBlock[], size: number) => items.reduce((height, block) => height + measure(block, size), 0);
   // Сначала пробуем уместить всю главу с дополнительными блоками без мелкого шрифта.
-  const size = [12, 11.5, 11].find((value) => sum(blocks, value) <= end - doc.y) ?? 11.5;
+  const onePage = [12.5, 12, 11.5, 11].find((value) => sum(blocks, value) <= end - doc.y);
+  const available = end - doc.y;
+  const secondAvailable = end - MARGIN.top - 48;
+  const splits = (size: number) => blocks.map((_, i) => i).filter(i => i > 0 && sum(blocks.slice(0, i), size) <= available && sum(blocks.slice(i), size) <= secondAvailable);
+  // На двух страницах используем более крупный текст, если обе половины помещаются.
+  const size = onePage ?? [13, 12.5, 12, 11.5].find(value => splits(value).length > 0) ?? 11.5;
   const continuation = () => {
     newPage(doc);
     doc.font("display").fontSize(19).fillColor(ink).text(title + " · продолжение", left, MARGIN.top, { width: CONTENT_WIDTH });
@@ -119,10 +124,8 @@ function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
   // Если глава не помещается, не оставляем на следующем листе один короткий абзац:
   // подбираем границу двух страниц по измеренной высоте и сохраняем блоки целиком.
   let breakAt = -1;
-  const available = end - doc.y;
   if (sum(blocks, size) > available) {
-    const secondAvailable = end - MARGIN.top - 48;
-    const candidates = blocks.map((_, i) => i).filter((i) => i > 0 && sum(blocks.slice(0, i), size) <= available && sum(blocks.slice(i), size) <= secondAvailable);
+    const candidates = splits(size);
     if (candidates.length) breakAt = candidates.reduce((best, i) => {
       const score = (n: number) => Math.abs(sum(blocks.slice(0, n), size) / available - sum(blocks.slice(n), size) / secondAvailable);
       return score(i) < score(best) ? i : best;

@@ -44,6 +44,7 @@ export function createGigaChatWriter(p: {
 
   return {
     name: "gigachat",
+    model: p.model ?? DEFAULT_MODEL,
     async complete(prompt, signal) {
       const response = await p.fetchFn(GIGACHAT_CHAT_URL, {
         method: "POST",
