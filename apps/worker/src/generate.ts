@@ -1,4 +1,4 @@
-import { generateReport, type ReportWriter } from "@oracle/ai";
+import { generateReport, type ReportWriter, type GenerationAttempt } from "@oracle/ai";
 import { calculateMatrix, parseBirthDate, type GenerateReportJob } from "@oracle/core";
 import { findPaidPurchase, getPurchase, getReport, saveReport, type Database } from "@oracle/db";
 import type { Logger } from "./log";
@@ -24,10 +24,12 @@ export async function runGenerate(job: GenerateReportJob, deps: GenerateDeps): P
     deps.log("error", "report skipped", { purchaseId: purchase.id, reason: "bad_birth_date" });
     return;
   }
+  const diagnostics: GenerationAttempt[] = [];
   const chapters = await generateReport(deps.writer, calculateMatrix(birthDate), {
     concurrency: deps.concurrency,
+    onAttempt: event => diagnostics.push(event),
     log: (message, extra) => deps.log("warn", message, { purchaseId: purchase.id, ...extra }),
   });
-  const { created } = await saveReport(deps.db, { purchaseId: purchase.id, chapters });
+  const { created } = await saveReport(deps.db, { purchaseId: purchase.id, chapters: chapters.map(chapter => ({ ...chapter, generation: diagnostics.filter(event => event.chapter === chapter.id) })) });
   deps.log("info", "report generated", { purchaseId: purchase.id, created, sources: chapters.map((chapter) => chapter.source), model: deps.writer?.model ?? null, chapterSources: chapters.map(({ id, source }) => ({ id, source })) });
 }
