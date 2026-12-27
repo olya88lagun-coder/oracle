@@ -1,7 +1,7 @@
-import { reportChapters, SCENARIO_FIELDS, SCENARIO_TITLES, type Matrix } from "@oracle/core";
+import { reportChapters, type Matrix } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
 import type { StoredChapter } from "@oracle/db";
-import { drawField, drawJournal, label, rule } from "./pdf-journal";
+import { drawScenario, drawJournal, label, rule } from "./pdf-journal";
 import { chapterArcanaLabel, formatIsoDate, orderedChapters } from "@/lib/report-offer";
 import { pdfArcanumImagePath } from "./pdf-assets";
 import {
@@ -114,12 +114,7 @@ function drawChapter(doc: Doc, chapter: StoredChapter, entry: Omit<Entry, "page"
     doc.fillColor(plum).text(paragraph, left, doc.y, options);
     doc.y += 12;
   }
-  if (chapter.scenario) {
-    for (const field of SCENARIO_FIELDS) {
-      if (field === "experiment" || field === "question") continue;
-      drawField(doc, SCENARIO_TITLES[field], chapter.scenario[field] ?? "", field === "turningPoint");
-    }
-  }
+  if (chapter.scenario) drawScenario(doc, chapter.scenario);
 }
 
 export function buildReportPdf(input: ReportPdfInput): Promise<Buffer> {
