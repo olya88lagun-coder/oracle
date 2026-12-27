@@ -425,3 +425,11 @@ test("core accepts seven meaningful paragraphs and reports exact length on rejec
   expect(validateNatalChapter(inputOf("core"), prose(8, 2))).toMatchObject({ok:false, reason:"length", detail:expect.stringContaining("получено 8 абз.")});
   expect(validateNatalChapter(inputOf("love"), prose(7, 2))).toMatchObject({ok:false, reason:"length"});
 });
+
+
+test("mind retries stay focused on Mercury and identify unsupported biography without logging the draft", () => {
+  const input = inputOf("mind");
+  expect(buildNatalPrompt(input, "off_topic").system).toContain("Перепиши главу с новой сцены");
+  expect(buildNatalPrompt(input, "gendered").system).toContain("я могу выслушать");
+  expect(validateNatalChapter(input, "На первой встрече вы слушали коллег. " + prose())).toMatchObject({ ok: false, reason: "off_topic", detail: expect.stringContaining("биографии") });
+});

@@ -107,16 +107,16 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   }
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
   const editorial = editorialFailure(text);
-  if (editorial) return { ok: false, reason: editorial };
+  if (editorial) return editorial === "off_topic" ? { ok: false, reason: editorial, detail: "Вступление: событие описано как факт биографии, а не условный пример" } : { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   if (MISSING_DATA.test(text)) return { ok: false, reason: "missing_data" };
-  if (readerGenderFailure(text) || GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered" };
+  if (readerGenderFailure(text) || GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered", ...(input.chapter === "mind" ? { detail: "Род читателя или реплики; используйте безличные конструкции" } : {}) };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
   if (/(?:^|[.!?]\s+|\n)\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
-  if (/вы унаследовали|вам передал(?:а|и)? (?:отец|мать|родители)|вы с детства|раскрыть свой потенциал|энергия вселенной|ваша звезда тускнеет/iu.test(text)) return { ok: false, reason: "off_topic" };
+  if (/вы унаследовали|вам передал(?:а|и)? (?:отец|мать|родители)|вы с детства|раскрыть свой потенциал|энергия вселенной|ваша звезда тускнеет/iu.test(text)) return { ok: false, reason: "off_topic", detail: "Биографическое утверждение или образный штамп вне темы главы" };
   if (TEMPLATE_OPENING.test(chapter.paragraphs?.[0] ?? "") || JARGON.test(text)) return { ok: false, reason: "filler" };
   const blocks = (chapter.paragraphs ?? Object.values(chapter.scenario ?? {})).map(normalized);
   if (new Set(blocks).size !== blocks.length) return { ok: false, reason: "repeat" };

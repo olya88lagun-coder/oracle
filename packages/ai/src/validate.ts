@@ -127,7 +127,7 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте(?:\s|,)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
   if (readerGenderFailure(text) || /быть\s+прав(?:ым|ой)/iu.test(text)) return { ok: false, reason: "gendered" };
   if (/^вы\s+стоите\s+перед\s+выбором|учит\s+нас/iu.test(text)) return { ok: false, reason: "filler" };
-  if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили|(?:эта|такая)\s+установка\s+пришла\s+от|вы\s+унаследовали|вам\s+передал(?:а|и)?\s+(?:отец|мать|родители)/iu.test(text)) return { ok: false, reason: "off_topic" };
+  if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили|(?:эта|такая)\s+установка\s+пришла\s+от|вы\s+унаследовали|в\s+вашем\s+роду\s+(?:ценились|было\s+принято)|ваши\s+предки\s+(?:придерживались|были|считали)|вам\s+передал(?:а|и)?\s+(?:отец|мать|родители)/iu.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
@@ -138,7 +138,17 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   // Итоговая реплика должна развивать совет, а не копировать его из предыдущей главы.
   if (input.chapter === "scenario" && chapter.scenario && repeatsSource(input.previousTakeaways ?? [], chapter.scenario.turningPoint)) return { ok: false, reason: "repeat" };
   const arcanaFailure = checkArcana(input, text);
-  if (arcanaFailure) return { ok: false, ...arcanaFailure };
+  if (arcanaFailure) {
+    // Только вычисляемая подпись, если модель вообще не назвала позицию. Не исправляем
+    // противоречащие расчёту пары и не маскируем другие редакционные отказы.
+    const central = input.arcana[0];
+    if (arcanaFailure.reason !== "missing_data" || input.chapter !== "scenario" || !chapter.scenario || input.arcana.length !== 1 || central?.role !== "центр" || /(?<![а-яё])(?:аркан[а-яё]*|центр[а-яё]*)(?![а-яё])/iu.test(text)) return { ok: false, ...arcanaFailure };
+    const anchored = `В центре матрицы — ${central.name} (${central.number}). ${chapter.scenario.pattern}`;
+    if (anchored.length > SCENARIO_FIELD_MAX_CHARS) return { ok: false, ...arcanaFailure };
+    chapter.scenario.pattern = anchored;
+    const after = checkArcana(input, Object.values(chapter.scenario).join("\n"));
+    if (after) return { ok: false, ...after };
+  }
   if (input.chapter === "money" && /бюджет|уч[её]т доходов и расходов/i.test(text) && !/правк|объ[её]м работ|услови[а-яё]*\s+(?:оплат|заказ)|срок|доплат|что входит/i.test(text)) return { ok: false, reason: "off_topic" };
   if (input.chapter === "money" && !/(?:(?<![а-яё])цен(?:а|у|ы|е|ой)(?![а-яё])|стоимост|(?<![а-яё])оплат[а-яё]*|оплач|гонорар|тариф|ставк[а-яё]*|объ[её]м работ|услови[а-яё]*\s+заказ)/i.test(text)) {
     return { ok: false, reason: "off_topic" };
@@ -156,7 +166,7 @@ export function editorialFailure(text: string): ValidationFailure | null {
   if (quotes !== 0 || /прихожду|времени\s+[хx](?![а-яё])/iu.test(text)) return "punctuation";
   if (/вам предстоит|(?:уверенность|л[её]гкость)[^.!?]{0,45}(?:говорят|свидетельствуют) о правильн[а-яё]+ решени|за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т/iu.test(text)) return "stop_words";
   if (/(?:асцендент|аркан|планета|луна|солнце)(?:\s+в(?:о)?\s+[а-яё]+)?\s+(?:заставляет|гарантирует|предопределяет)(?![а-яё])|(?<![а-яё])(?:вы всегда|вы никогда)(?![а-яё])/iu.test(text)) return "stop_words";
-  if (/^\s*вы\s+(?:пришли|вернулись|провели|получили|встретили|познакомились)\s/iu.test(text)) return "off_topic";
+  if (/^\s*(?:[А-ЯЁа-яё]+\s+){0,5}вы\s+(?:пришли|вернулись|провели|получили|встретили|познакомились|слушали|решили)\s/iu.test(text) && !/^\s*(?:допустим|например|если|бывает|возможно|предположим|когда)(?=[\s,])/iu.test(text)) return "off_topic";
   return null;
 }
 
@@ -238,7 +248,7 @@ export function checkArcana(input: ChapterInput, text: string): ArcanaFailure | 
 const GENDERED_READER = /(?<![а-яё])(?:(?:делает|сделает|делают|сделают|считает|считают)\s+вас\s+(?:(?:более|менее|очень)\s+)?[а-яё]+(?:ым|им|ой)|вы\s+(?:уверен[а]|готова|устал[а]?|чувствовал[а]?))(?![а-яё])/i;
 // Явные формы рода из реальных ответов; не блокируем множественное число.
 export function readerGenderFailure(text: string): boolean {
-  return GENDERED_READER.test(text) || /(?<![а-яё])(?:[а-яё]+(?:ым|им|ой|ей)\s*\((?:ой|ым|им|ей|ая|ый|а|ый)\)|(?:вами\s+самим|вам\s+сам(?:ому|ой))|(?:приходите|возвращаетесь)\s+домой\s+(?:устал(?:ым|ой)|уставш(?:им|ей)|голодн(?:ым|ой))|чувству(?:ю|ете|ешь)\s+себя\s+(?:(?:немного|очень)\s+)?(?:обиженн(?:ым|ой)|несправедлив(?:ым|ой)))(?![а-яё])/iu.test(text) || /(?<![а-яё])(?:разобраться|справиться|решить|сделать)\s+(?:самому|самой|сам[а]?(?=\s*[,.;:!?)]))(?![а-яё])|(?<![а-яё])(?:оказаться|остаться|быть|чувствовать себя|вернуться домой)\s+(?:недооцен[её]нн[ыо]м|устал(?:ым|ой)|уставш(?:им|ей)|одинок(?:им|ой)|уверенн(?:ым|ой)|готов(?:ым|ой))|(?<![а-яё])(?:вернувшись|придя)\s+[^.!?]{0,30}\s+уставш(?:им|ей)(?![а-яё])/iu.test(text);
+  return GENDERED_READER.test(text) || /(?<![а-яё])(?:я\s+(?:готова?|уверен[а]?|устал[а]?)|вам\s+(?:лучше\s+)?сам(?:ому|ой)|возможность\s+сам(?:ому|ой))(?![а-яё])/iu.test(text) || /(?<![а-яё])(?:[а-яё]+(?:ым|им|ой|ей)\s*\((?:ой|ым|им|ей|ая|ый|а|ый)\)|(?:вами\s+самим|вам\s+сам(?:ому|ой))|(?:приходите|возвращаетесь)\s+домой\s+(?:устал(?:ым|ой)|уставш(?:им|ей)|голодн(?:ым|ой))|чувству(?:ю|ете|ешь)\s+себя\s+(?:(?:немного|очень)\s+)?(?:обиженн(?:ым|ой)|несправедлив(?:ым|ой)))(?![а-яё])/iu.test(text) || /(?<![а-яё])(?:разобраться|справиться|решить|сделать)\s+(?:самому|самой|сам[а]?(?=\s*[,.;:!?)]))(?![а-яё])|(?<![а-яё])(?:оказаться|остаться|быть|чувствовать себя|вернуться домой)\s+(?:недооцен[её]нн[ыо]м|устал(?:ым|ой)|уставш(?:им|ей)|одинок(?:им|ой)|уверенн(?:ым|ой)|готов(?:ым|ой))|(?<![а-яё])(?:вернувшись|придя)\s+[^.!?]{0,30}\s+уставш(?:им|ей)(?![а-яё])/iu.test(text);
 }
 const FILLER = /(?<![а-яё])(стоит|следует|важно|интересно|необходимо)\s+(заметить|отметить)(?![а-яё])|(?<![а-яё])таким\s+образом(?![а-яё])/i;
 const IMPORTANT_FORMULA = /(?<![а-яё])важно\s+(?:помнить|осознавать|отметить|понимать|замечать)(?![а-яё])/i;

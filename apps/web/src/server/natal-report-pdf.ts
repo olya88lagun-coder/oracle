@@ -105,21 +105,24 @@ export function natalPdfChapterBlocks(chapter: StoredNatalChapter): ReadingBlock
 function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
   // Небольшой запас защищает от округления метрик PDFKit.
   const end = PAGE.height - MARGIN.bottom - 8;
-  const options = { width: CONTENT_WIDTH, lineGap: 2 };
-  const gap = 8;
-  const measure = (block: ReadingBlock, size: number) => {
+  const measure = (block: ReadingBlock, size: number, lineGap: number, gap: number) => {
+    const options = { width: CONTENT_WIDTH, lineGap };
     const caption = block.label ? doc.font("bodyBold").fontSize(9.5).heightOfString(block.label, { width: CONTENT_WIDTH }) + 3 : 0;
     return caption + doc.font("body").fontSize(size).heightOfString(block.text, options) + gap;
   };
   const available = end - doc.y;
   const full = end - MARGIN.top - 54;
-  const plans = [12.5, 12, 11.5, 11].flatMap(size => {
-    const ends = planReadingPages(blocks.map(block => measure(block, size)), available, full);
-    return ends ? [{ size, ends }] : [];
+  const styles = [13.5, 13, 12.5, 12, 11.5, 11].map(size => ({ size, lineGap: 2, gap: 8 }));
+  // Compact spacing is an alternative to splitting a chapter; keep body at least 11 pt.
+  styles.push({ size: 11.5, lineGap: 1, gap: 5 }, { size: 11, lineGap: 1, gap: 5 });
+  const plans = styles.flatMap(style => {
+    const ends = planReadingPages(blocks.map(block => measure(block, style.size, style.lineGap, style.gap)), available, full);
+    return ends ? [{ ...style, ends }] : [];
   });
   plans.sort((a,b) => a.ends.length - b.ends.length || b.size - a.size);
   const chosen = plans[0];
-  const size = chosen?.size ?? 11.5;
+  const { size, lineGap, gap } = chosen ?? { size: 11.5, lineGap: 2, gap: 8 };
+  const options = { width: CONTENT_WIDTH, lineGap };
   const breaks = new Set(chosen?.ends.slice(0, -1) ?? []);
   const continuation = () => {
     newPage(doc);
@@ -127,7 +130,7 @@ function drawChapterBlocks(doc: Doc, blocks: ReadingBlock[], title: string) {
     doc.y = MARGIN.top + 54;
   };
   blocks.forEach((block, index) => {
-    const height = measure(block, size);
+    const height = measure(block, size, lineGap, gap);
     if (breaks.has(index) || (!chosen && doc.y + height > end && height <= full)) continuation();
     if (block.label) {
       doc.font("bodyBold").fontSize(9.5).fillColor("#694B72").text(block.label, left, doc.y, { width: CONTENT_WIDTH });
