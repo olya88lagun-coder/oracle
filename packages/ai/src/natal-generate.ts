@@ -55,7 +55,13 @@ export async function generateNatalReport(writer: ReportWriter | null, chart: Na
   const inputs = buildNatalChapterInputs(chart, blocks);
   const scenario = inputs.find((input) => input.chapter === "scenario");
   const rest = inputs.filter((input) => input.chapter !== "scenario");
-  const chapters = await mapLimited(rest, options.concurrency ?? GENERATION_CONCURRENCY, (input) => generateNatalChapter(writer, input, options));
+  const concurrency = options.concurrency ?? GENERATION_CONCURRENCY;
+  const chapters: NatalChapter[] = [];
+  if (concurrency === 1) {
+    for (const input of rest) chapters.push(await generateNatalChapter(writer, { ...input, previous: chapters.map(opening).map(text => text.slice(0, 200)) }, options));
+  } else {
+    chapters.push(...await mapLimited(rest, concurrency, input => generateNatalChapter(writer, input, options)));
+  }
   if (!scenario) return chapters;
   const last = await generateNatalChapter(writer, { ...scenario, previous: chapters.map(opening), previousTakeaways: chapters.map((chapter) => chapter.paragraphs?.at(-1) ?? "") }, options);
   return [...chapters, last];
