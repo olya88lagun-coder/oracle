@@ -1,3 +1,4 @@
+import { area, choices, closing, concerns } from "./natal-reader";
 import {
   ASPECT_TEXTS,
   BODY_NAMES,
@@ -33,7 +34,7 @@ function pointParagraphs(point: ChapterPoint, blocks: NatalBlocks): string[] {
   const title = point.house === null ? `${name}.` : `${name}, ${point.house} дом.`;
   // Знак Урана, Нептуна и Плутона общий для поколения: в материал не кладём «Суть» знака, иначе модель читает её как характер
   const lead = OUTER.has(point.body)
-    ? `${title} Знак общий для поколения, это не личный характер. Личное звучание задаёт дом.`
+    ? title
     : essence
       ? `${title} ${essence}`
       : title;
@@ -68,46 +69,67 @@ function aspectParagraphs(chart: NatalChart, blocks: NatalBlocks): string[] {
     const text = blocks.planet(body);
     return text ? [text] : [];
   });
-  return [...functions, ...aspects.flatMap((aspect) => [
-    `${placed(chart, aspect.a)} — ${NATAL_ASPECT_NAMES[aspect.aspect]} — ${placed(chart, aspect.b)} (орбис ${orb(aspect.orb)}°).`,
-    ASPECT_TEXTS[aspect.aspect],
-  ])];
+  const seen = new Set<string>();
+  return [...functions, ...aspects.flatMap((aspect) => {
+    const definition = seen.has(aspect.aspect) ? [] : [ASPECT_TEXTS[aspect.aspect]];
+    seen.add(aspect.aspect);
+    const a = concerns[aspect.a];
+    const b = concerns[aspect.b];
+    const example = {
+      opposition: `Что обычно перевешивает, когда хочется и ${a}, и ${b}? Вспомните случай, когда удалось учесть оба желания.`,
+      square: `Если попытка ${a} мешает вам ${b}, с чего проще начать? Что можно отложить до завтра?`,
+      sextile: `В какой ситуации возможность ${a} помогла бы вам заодно и ${b}?`,
+      trine: `Бывало ли, что вам удавалось и ${a}, и ${b} без особых усилий? Что тогда помогло?`,
+      conjunction: `Знакомо ли вам желание одновременно ${a} и ${b}? Как это сказалось на последнем важном решении?`,
+    }[aspect.aspect];
+    return [
+      `${placed(chart, aspect.a)} — ${NATAL_ASPECT_NAMES[aspect.aspect]} — ${placed(chart, aspect.b)} (орбис ${orb(aspect.orb)}°).`,
+      ...definition, example,
+    ];
+  })];
 }
 
-// «роли, связанные с…» и «ваша работа» — та же формула, которую проверка не пускает в ответ модели
-const OCCUPATION_SENTENCE = /(?<![а-яё])(?:професси[а-яё]*|карьер[а-яё]*|психолог[а-яё]*|в\s+работе|ваш[а-яё]*\s+работ[а-яё]*|работ[а-яё]*\s*,?\s*связанн[а-яё]*|рол[а-яё]*\s*,?\s*(?:связанн[а-яё]*|где)|могут\s+подход[а-яё]*)(?![а-яё])/i;
-const withoutOccupation = (text: string): string => {
-  const kept = text.split(/(?<=[.!?])\s+/).filter((sentence) => sentence.trim() && !OCCUPATION_SENTENCE.test(sentence));
-  return kept.join(" ").trim();
-};
-
-// Поля сценария — из текстов страниц Солнца, Луны и асцендента этой карты: они уже вычитаны владелицей.
-// Предложения про профессии из этих страниц в платный итог не попадают: это пересказ «вашей работы», а не сценарий
+// Один эпизод для всех семи полей. В каждой части своя роль знака.
 function scenario(chart: NatalChart): Record<ScenarioField, string> {
   const sun = chart.points.find((point) => point.id === "sun");
   const moon = chart.points.find((point) => point.id === "moon");
   if (!sun || !moon || !chart.ascendant) throw new RangeError("Нужно время рождения");
-  const sunText = pageOf("sun", sun.sign);
-  const moonText = pageOf("moon", moon.sign);
-  const ascText = pageOf("ascendant", chart.ascendant.sign);
-  const first = (values: readonly string[] | undefined, index = 0) => values?.[index] ?? "";
-  const keep = (text: string, spare: string) => withoutOccupation(text) || spare;
+  const rising = chart.ascendant.sign;
   return {
-    pattern: keep(first(sunText?.manifestation), "Может повторяться привычка уходить в глубину там, где другим достаточно поверхности."),
-    tension: keep(first(moonText?.pitfalls), "Чужое напряжение легко принять за своё, и тогда силы уходят быстрее, чем заметно."),
-    resource: keep(first(ascText?.manifestation), "Опора — пауза перед ответом и право не объяснять себя сразу."),
-    blindSpot: keep(first(sunText?.pitfalls), "Легко не заметить, как проверка ситуации превращается в проверку человека."),
-    turningPoint: keep(first(ascText?.pitfalls), "Ход меняет короткая теплота в начале разговора: вопрос, а не вывод."),
-    experiment: `Каждый вечер в 21:00, за столом, запишите одну строку ответа на вопрос: ${first(moonText?.questions, 1)}`.trim(),
-    question: first(sunText?.questions),
+    pattern: `В компании обсуждают выходные. ${natalPageName("ascendant", rising)}. Возможно, ваша первая реакция — ${choices[rising][2]}.`,
+    tension: `${natalPageName("moon", moon.sign)}. Чтобы спокойно провести этот день, вам может быть важно ${choices[moon.sign][1]}. Удастся ли это при нынешнем плане?`,
+    resource: `${natalPageName("sun", sun.sign)}. Возможно, вам самим хотелось бы ${choices[sun.sign][0]}. Об этом можно сказать, пока остальные ещё выбирают.`,
+    blindSpot: "Если вы помогли договориться о встрече, остальные могут решить, что вас всё устраивает. Что из ваших пожеланий они действительно слышали?",
+    turningPoint: "Прежде чем ответить «мне подходит», добавьте одно условие своими словами. «Я с удовольствием приду, если мы закончим до восьми».",
+    experiment: "Каждый вечер в течение недели в 21:00 за столом записывайте один пример из переписки. Чего вам хотелось, что вы написали и о чём в итоге договорились? Если переписки не было, возьмите устный разговор.",
+    question: "В какой день вам удалось сказать о своём желании прямо и что после этого изменилось в общем плане?",
   };
+}
+
+function houseReading(detail: HouseDetail) {
+  const topic = detail.rulerHouse && area[detail.rulerHouse];
+  const subject = ({
+    2: "Второй дом помогает обсудить, за что вы получаете деньги.",
+    6: "Шестой дом связан с распорядком дня и регулярными делами.",
+    7: "Седьмой дом связан с тем, как двое согласуют свои желания.",
+    10: "Десятый дом связан с тем, за что вас знают и ценят другие.",
+  } as Record<number, string>)[detail.house];
+  const lead = `${subject ?? HOUSE_TEXTS[detail.house]} ${houseCuspLine(detail)}`;
+  if (!topic) return lead;
+  const question = ({
+    2: "Какая часть ваших усилий обычно остаётся за пределами оговорённой цены?",
+    6: "Что приходится делать снова и снова, даже если в плане на день этого нет?",
+    7: "О чём вы пока молчите в надежде, что близкий человек догадается сам?",
+    10: "За какой результат вы хотели бы отвечать лично?",
+  } as Record<number, string>)[detail.house];
+  return question ? `${lead} Возможная тема — ${topic}. ${question}` : lead;
 }
 
 function chapterOf(outline: NatalChapterOutline, chart: NatalChart, blocks: NatalBlocks): NatalChapter {
   if (outline.id === "scenario") return { id: outline.id, source: "fallback", scenario: scenario(chart) };
   if (outline.id === "aspects") return { id: outline.id, source: "fallback", paragraphs: [NATAL_CHAPTER_INTROS.aspects, ...aspectParagraphs(chart, blocks)] };
-  const extraHouses = outline.houseDetails.flatMap((detail) => (HOUSE_TEXTS[detail.house] ? [`${HOUSE_TEXTS[detail.house]} ${houseCuspLine(detail)}`] : []));
-  return { id: outline.id, source: "fallback", paragraphs: [NATAL_CHAPTER_INTROS[outline.id], ...outline.points.flatMap((point) => pointParagraphs(point, blocks)), ...extraHouses] };
+  const extraHouses = outline.houseDetails.flatMap((detail) => (HOUSE_TEXTS[detail.house] ? [houseReading(detail)] : []));
+  return { id: outline.id, source: "fallback", paragraphs: [NATAL_CHAPTER_INTROS[outline.id], ...outline.points.flatMap((point) => pointParagraphs(point, blocks)), ...extraHouses, closing[outline.id]] };
 }
 
 // Девять глав по порядку. Нужно время рождения: без него нет домов и асцендента (natalChapterOutline бросит RangeError)

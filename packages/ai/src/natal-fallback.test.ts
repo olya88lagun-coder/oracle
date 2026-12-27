@@ -26,8 +26,8 @@ describe("fallbackNatalReport", () => {
   });
 
   test("love adds the seventh house and work the second, sixth and tenth", () => {
-    expect(text("love")).toContain(HOUSE_TEXTS[7]);
-    for (const house of [2, 6, 10]) expect(text("work")).toContain(HOUSE_TEXTS[house]);
+    expect(text("love")).toContain("Седьмой дом связан");
+    for (const house of [2, 6, 10]) expect(text("work")).toContain(`Дом ${house} начинается`);
   });
 
   test("every house of the work and love chapters names the sign on its edge and where its ruler stands", () => {
@@ -39,6 +39,7 @@ describe("fallbackNatalReport", () => {
   test("the aspects chapter lists exact aspects with the orb and the kind of aspect", () => {
     const aspects = text("aspects");
     expect(aspects).toMatch(/в [А-Яа-яЁё]+, \d+ дом — .* — .*в [А-Яа-яЁё]+.*\(орбис \d+,\d°\)\./);
+    for (const definition of Object.values(ASPECT_TEXTS)) expect(aspects.split(definition).length).toBeLessThanOrEqual(2);
     expect(Object.values(ASPECT_TEXTS).some((description) => aspects.includes(description))).toBe(true);
   });
 
@@ -73,9 +74,9 @@ describe("fallbackNatalReport with the planet-in-house blocks", () => {
     expect(textOf("core")).not.toContain(HOUSE_TEXTS[10]);
     // Асцендент без дома: блока нет, текст не ломается
     expect(textOf("core")).toContain("Асцендент в Раке.");
-    // Дома, о которых глава рассказывает сама (7, 2, 6, 10), описываются общими текстами
-    expect(textOf("love")).toContain(HOUSE_TEXTS[7]);
-    expect(textOf("work")).toContain(HOUSE_TEXTS[6]);
+    // Дома, о которых глава рассказывает сама (7, 2, 6, 10), получают короткое объяснение
+    expect(textOf("love")).toContain("Седьмой дом связан");
+    expect(textOf("work")).toContain("Шестой дом связан");
   });
 
   test("the aspects chapter starts with the function of each planet that takes part, once", () => {
