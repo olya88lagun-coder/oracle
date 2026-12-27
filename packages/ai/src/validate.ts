@@ -122,7 +122,9 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
     "scenario" in read ? { id: input.chapter, source: "ai", scenario: read.scenario } : { id: input.chapter, source: "ai", paragraphs: read.paragraphs };
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
-  if (/^[«"“]?что,?\s+если\s|в перекос|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
+  if (/^[«"“]?что,?\s+если\s|(?<![а-яё])перекос[а-яё]*|^[«"“]?представьте\s+(?:себе\s+)?(?:ситуацию|семейное\s+правило)|помочь\s+помочь|встречи неслучайны/i.test(text)) return { ok: false, reason: "filler" };
+  if (GENDERED_READER.test(text)) return { ok: false, reason: "gendered" };
+  if (input.chapter === "family" && /(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили/i.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
@@ -131,7 +133,7 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   const unique = new Set(parts.map(normalizePart));
   if (unique.size !== parts.length) return { ok: false, reason: "repeat" };
   if (!matchesArcana(input, text)) return { ok: false, reason: "missing_data" };
-  if (input.chapter === "money" && !/(?:(?<![а-яё])цен[ауыеой]|стоимост|плат[ауыёе]|оплач|заказ|гонорар|ставк|смет|рубл|бюджет|тариф|объ[её]м работ|₽)/i.test(text)) {
+  if (input.chapter === "money" && !/(?:(?<![а-яё])цен(?:а|у|ы|е|ой)(?![а-яё])|стоимост|(?<![а-яё])оплат[а-яё]*|оплач|гонорар|тариф|ставк[а-яё]*|объ[её]м работ|услови[а-яё]*\s+заказ)/i.test(text)) {
     return { ok: false, reason: "off_topic" };
   }
   return { ok: true, chapter };
@@ -155,6 +157,8 @@ function matchesArcana(input: ChapterInput, text: string): boolean {
   return true;
 }
 
+// Окончания о читателе, а не о предмете: «делает вас гибким» и «вы уверена».
+const GENDERED_READER = /(?<![а-яё])(?:(?:делает|сделает|делают|сделают|считает|считают)\s+вас\s+(?:(?:более|менее|очень)\s+)?[а-яё]+(?:ым|им|ой)|вы\s+(?:уверен[а]|готова|устал[а]?|чувствовал[а]?))(?![а-яё])/i;
 const FILLER = /(?<![а-яё])(стоит|следует|важно|интересно|необходимо)\s+(заметить|отметить)(?![а-яё])|(?<![а-яё])таким\s+образом(?![а-яё])/i;
 const IMPORTANT_FORMULA = /(?<![а-яё])важно\s+(?:помнить|осознавать|отметить|понимать|замечать)(?![а-яё])/i;
 const EXPERIMENT_TIME = /\d{1,2}[:.]\d{2}|утр|вечер|перед сном/;
