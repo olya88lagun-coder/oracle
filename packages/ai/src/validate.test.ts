@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { buildChapterInputs, buildScenarioInput } from "./input";
 import { buildPrompt } from "./prompt";
 import { EXAMPLE_MATRIX, proseAnswer, SCENARIO_ANSWER } from "./testing";
-import { checkArcana, describeAnswer, readerGenderFailure, validateChapter } from "./validate";
+import { checkArcana, concreteExperiment, describeAnswer, readerGenderFailure, validateChapter } from "./validate";
 
 const labels = "Луна (18), Сила (11). ";
 const core = buildChapterInputs(EXAMPLE_MATRIX)[0]!;
@@ -141,7 +141,8 @@ describe("buildPrompt", () => {
     expect(JSON.parse(prompt.user)).toEqual(core);
     expect(buildPrompt(scenario).system).toMatch(/blindSpot/);
     expect(buildPrompt(scenario).system).toMatch(/JSON-объект/);
-    expect(buildPrompt(scenario).system).toMatch(/21:00 за столом/);
+    expect(buildPrompt(scenario).system).toMatch(/формате ЧЧ:ММ/);
+    expect(buildPrompt(scenario).system).not.toMatch(/21:00 за столом/);
     expect(buildPrompt(scenario, "vague").system).toMatch(/не было часа и места/);
   });
 });
@@ -273,4 +274,38 @@ test("rejects parenthesized reader gender in dialogue", () => {
   expect(readerGenderFailure("Я заметил(-а), что условия изменились.")).toBe(true);
   expect(readerGenderFailure("Я заметил(а), что условия изменились.")).toBe(true);
   expect(readerGenderFailure("Я замечаю, что условия изменились.")).toBe(false);
+});
+
+
+test("daily concrete records allow home and computer but not a vague action or a monthly cadence", () => {
+  expect(concreteExperiment("Ежедневно в 20:30 дома отмечайте, какую деталь отдыха хотели бы изменить и говорили ли об этом вслух.")).toBe(true);
+  expect(concreteExperiment("Каждый день в 18:00 возле компьютера запишите одно пожелание и ответ.")).toBe(true);
+  expect(concreteExperiment("Каждый день в 20:00 дома выполняйте что-нибудь.")).toBe(false);
+  expect(concreteExperiment("Каждый месяц в 20:00 дома отмечайте пожелание.")).toBe(false);
+  expect(concreteExperiment("Ежедневно дома записывайте пожелание.")).toBe(false);
+  expect(concreteExperiment("Ежедневно в 20:00 отмечайте пожелание.")).toBe(false);
+  expect(concreteExperiment("Раз в неделю в 20:00 дома записывайте пожелание.")).toBe(false);
+});
+
+test("matrix scenario does not send other arcana from context or from a rejected draft", () => {
+  const input = { ...scenario, previous: ["Если требуется выбор, сравните условия. Повешенный (12) предлагает паузу.", "Влюблённые (6) — тема выбора. Назовите два варианта."], previousTakeaways: ["Сравните два варианта. Колесница (7) помогает двигаться."] };
+  const prompt = buildPrompt(input, "unexpected_arcana", "В прошлом ответе Повешенный (12).", "Посторонний аркан: Повешенный (12)");
+  const payload = JSON.parse(prompt.user);
+  expect(payload.previous).toEqual(["Если требуется выбор, сравните условия.", "Назовите два варианта."]);
+  expect(payload.previousTakeaways).toEqual(["Сравните два варианта."]);
+  expect(payload.rejectedDraft).toBeUndefined();
+  expect(payload.roleFacts).toBeUndefined();
+  expect(prompt.system).not.toContain("Повешенный (12)");
+  expect(prompt.system).toContain("Единственная разрешённая");
+  expect(input.previous[0]).toContain("Повешенный (12)");
+});
+
+test("money retry starts afresh with price and a neutral agreement rather than copying a failed draft", () => {
+  const money = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "money")!;
+  for (const reason of ["off_topic", "stop_words", "gendered"]) {
+    const prompt = buildPrompt(money, reason, "Доход приходит от аркана. Я готов.");
+    expect(JSON.parse(prompt.user).rejectedDraft).toBeUndefined();
+    expect(prompt.system).toContain("В заключении явно обсуди цену, оплату, объём");
+    expect(prompt.system).toContain("нейтральной реплики");
+  }
 });
