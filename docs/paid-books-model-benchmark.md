@@ -44,3 +44,15 @@
 Старый адрес генерации GigaChat отключён: новый endpoint `https://api.giga.chat/v1/chat/completions`; OAuth остаётся на официальном отдельном URL. См. [документацию GigaChat](https://developers.sber.ru/docs/ru/gigachat/api/reference/rest/gigachat-api).
 
 Фактического сравнительного прогона до получения доступа к обоим API нет. Мок-тесты проверяют только интеграцию и диагностику, не качество литературного текста.
+
+### Запуск на сервере через одноразовый контейнер
+
+После деплоя образа с `dist/benchmark-paid-books.mjs`, из `/opt/oracle` (ключи уже сохранены в `.env`, `PAID_AI_PROVIDER` не изменять):
+
+```bash
+umask 077
+result="paid-books-benchmark-$(date +%Y%m%d-%H%M%S).json"
+docker compose run --rm --no-deps -T -e BENCHMARK_FIXTURES=1 -e BENCHMARK_OUTPUT=/tmp/paid-books-benchmark-results.json worker sh -c 'node apps/worker/dist/benchmark-paid-books.mjs >&2 && cat /tmp/paid-books-benchmark-results.json' > "$result"
+```
+
+Вывод агрегатов виден в терминале, JSON содержит только синтетические тексты и метрики. Результат создаётся на хосте в отдельном файле. Если команда завершилась ошибкой, не считать пустой файл результатом. Контейнер основной очереди не перезапускается; тест не запускает `main.mjs`, не обращается к базе и не активирует DeepSeek в генерации заказов.
