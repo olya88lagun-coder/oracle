@@ -59,7 +59,8 @@ describe("buildNatalChapterInputs", () => {
 describe("buildNatalPrompt", () => {
   test("states the rules and sends the input as JSON, with different answer formats for prose and the scenario", () => {
     const core = buildNatalPrompt(inputOf("core"));
-    expect(core.user).toBe(JSON.stringify(inputOf("core")));
+    expect(JSON.parse(core.user)).toEqual({ ...inputOf("core"), intro: expect.stringContaining("Гипотетическое знакомство") });
+    expect(JSON.parse(core.user).intro).not.toBe(inputOf("core").intro);
     expect(core.system).toContain("на «вы»");
     expect(core.system).toContain("Нейтральный род");
     expect(core.system).toContain("Нельзя: предсказывать будущее");
