@@ -92,3 +92,17 @@ test("rejects the actual before-entry errors and invented causal links from the 
   expect(validateConclusionChapter(`Отсутствие повторных посещений говорит о готовности пробовать новое. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"overreach"});
   expect(validateConclusionChapter(`На клетке «Гнев» вы изучали вопрос. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"route_fact"});
 });
+
+
+test("rejects fabricated observations when there is no note", () => {
+  const body = SENTENCE.repeat(4).trim();
+  const check = { chapter: "noticed" as const, visited: [], facts: { moves: 10, waits: 10, snakes: 0, arrows: 0, openedCells: 0, reachedGoal: false, stoppedAt: null }, notes: [], repeated: [] };
+  expect(validateConclusionChapter(`Вы заметили несколько важных закономерностей. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"route_fact"});
+});
+
+test("accepts concise, focused guide above 200 characters", () => {
+  const text = "Клетка «Небесный план» предлагает сравнить идеальную картину домашней жизни с нынешней. Для разговора о распределении дел можно выбрать одну конкретную обязанность, которую хотелось бы обсудить. Какой договорённости вам хотелось бы достичь?";
+  expect(text.length).toBeGreaterThan(200);
+  expect(text.length).toBeLessThan(250);
+  expect(validateGuideText(text, {cell:"Небесный план",note:null}).ok).toBe(true);
+});
