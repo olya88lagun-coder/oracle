@@ -75,7 +75,7 @@ describe("generateConclusion", () => {
   const cellOf = (n: number) => ({ name: `Клетка ${n}`, about: "О.", questions: ["В1?", "В2?", "В3?"] as const, transition: null });
   const base = buildConclusionInputs({ intention: "Что мне важно?", moves: [{ n: 1, roll: 6, from: 0, landed: 1, to: 1, transition: "none", note: null }], cellOf });
 
-  test("writes four chapters from the model and feeds the last one the openings of the others", async () => {
+  test("writes four chapters from the model and feeds the last one the complete text of the others", async () => {
     const fake = writer(async () => CHAPTER);
     const chapters = await generateConclusion(fake, base);
     expect(chapters.map((c) => [c.id, c.source])).toEqual(LILA_CONCLUSION_CHAPTERS.map((id) => [id, "ai"]));
@@ -83,6 +83,8 @@ describe("generateConclusion", () => {
     expect(last.chapter).toBe("outcome");
     expect(last.earlier).toHaveLength(3);
     expect(last.earlier[0]).toContain("Клетка 1");
+    expect(last.earlier[0]).toContain("Каждый вечер");
+    expect(JSON.parse(fake.calls[1]!.user).earlier).toEqual([]);
   });
 
   test("falls back chapter by chapter when the model fails, and entirely without a writer", async () => {
