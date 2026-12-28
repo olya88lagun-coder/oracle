@@ -1,4 +1,4 @@
-import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, type ReportWriter } from "@oracle/ai";
+import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, summarizePaidBookEditorial, type ReportWriter } from "@oracle/ai";
 import { writeFile } from "node:fs/promises";
 
 // Явный ручной запуск: только синтетические карты, без БД и без клиентских заказов.
@@ -54,7 +54,8 @@ for (const [writer, usage] of writers) {
   const durations = rows.map(row => row.elapsedMs).sort((a,b) => a-b);
   const p95Ms = durations[Math.ceil(durations.length * 0.95) - 1];
   const settings = { maxTokens: 5000, maxAttempts, ...(writer.name === "yandex-ai-studio" ? { reasoningEffort: "low" } : {}) };
-  reports.push({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms, rows });
-  console.log(JSON.stringify({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms }));
+  const editorial = summarizePaidBookEditorial(rows);
+  reports.push({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms, editorial, rows });
+  console.log(JSON.stringify({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms, editorial: { aspects: editorial.aspects, scenarioTimes: editorial.scenarioTimes } }));
 }
 await writeFile(env.BENCHMARK_OUTPUT ?? "paid-books-benchmark-results.json", JSON.stringify({ date: new Date().toISOString(), fixtureCount, provider, reports }, null, 2), { mode: 0o600, flag: "wx" });
