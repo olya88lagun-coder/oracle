@@ -45,3 +45,11 @@ describe("проверка фактов натальной карты", () => {
     expect(matchesNatalFacts(chapter, "Плутон в Скорпионе, 11 дом.")).toBe(false);
   });
 });
+
+test("checks the direct house-ruler formula with ordinals and numeric houses", () => {
+  const work = { ...input, chapter: "work" as const, aspectFacts: undefined };
+  expect(matchesNatalFacts(work, "Управитель второго дома — Плутон.")).toBe(true);
+  expect(matchesNatalFacts(work, "Управитель второго дома — Венера.")).toBe(false);
+  expect(matchesNatalFacts(work, "Управитель 2-го дома — Венера.")).toBe(false);
+  expect(matchesNatalFacts(work, "Управитель дома 2 — Плутон.")).toBe(true);
+});
