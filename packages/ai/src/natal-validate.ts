@@ -48,7 +48,28 @@ const GENDERED = [
 const OCCUPATION = /(?<![а-яё])(?:професси[а-яё]*|карьер[а-яё]*|психолог[а-яё]*|в\s+работе|ваш[а-яё]*\s+работ[а-яё]*|работ[а-яё]*\s*,?\s*связанн[а-яё]*|рол[а-яё]*\s*,?\s*(?:связанн[а-яё]*|где)|могут\s+подход[а-яё]*)(?![а-яё])/i;
 // «Выполняйте одно простое действие» и «одно небольшое действие» не говорят, что делать
 const GENERATION_NOTE = "Знак Урана, Нептуна и Плутона общий для поколения, а личное звучание задают дом и аспекты.";
-const HAS_GENERATION_NOTE = /общий\s+для\s+поколен/i;
+const HAS_GENERATION_NOTE = /(?:общ[а-яё]*|одинаков[а-яё]*)\s+для\s+(?:(?:целого|всего|вашего)\s+)*поколен/i;
+const GENERATION_PLANETS = /(?=.*(?<![а-яё])уран[а-яё]*)(?=.*(?<![а-яё])нептун[а-яё]*)(?=.*(?<![а-яё])плутон[а-яё]*)/iu;
+
+// Только отдельная поколенческая оговорка сразу после вступления:
+// сохраняем все слова, объединяем два связанных абзаца и вновь проверяем обычный лимит.
+function readNatalProse(input: NatalChapterInput, raw: string, limits: ReturnType<typeof natalProseLimits>) {
+  const read = readProse(raw, limits);
+  if (read.ok || read.reason !== "length" || input.chapter !== "depth") return read;
+  const expanded = readProse(raw, { ...limits, maxParagraphs: limits.maxParagraphs + 1 });
+  if (!expanded.ok || expanded.paragraphs.length !== limits.maxParagraphs + 1) return read;
+  const [first, note, ...rest] = expanded.paragraphs;
+  if (!first || !note || !/^(?:планеты\s+)?уран[а-яё]*[,\s]/iu.test(note) || !GENERATION_PLANETS.test(note) || !HAS_GENERATION_NOTE.test(note)) return read;
+  return readProse(JSON.stringify({ paragraphs: [first + " " + note, ...rest] }), limits);
+}
+
+// Не маскируем род обращения; исключаем ровно две грамматически безличные конструкции.
+function natalReaderGenderFailure(text: string): boolean {
+  const neutral = text
+    .replace(/(?<![а-яё])что\s+могло\s+остаться\s+невысказанным(?=\s*\?)/giu, "что могло остаться без слов")
+    .replace(/(?<![а-яё])может\s+казаться\s+естественным(?=\s*,\s*что(?![а-яё]))/giu, "может казаться естественным обстоятельством");
+  return readerGenderFailure(text) || GENDERED.some(pattern => pattern.test(neutral));
+}
 
 // Глава 7 часто читает Плутон как личную историю. Если оговорки про поколение нет, она добавляется, а не отклоняет главу
 function withGenerationNote(paragraphs: string[]): string[] {
@@ -97,7 +118,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
     chapter = { id: input.chapter, source: "ai", scenario: read.scenario };
   } else {
     const limits = natalProseLimits(input.chapter);
-    const read = readProse(raw, limits);
+    const read = readNatalProse(input, raw, limits);
     if (!read.ok) {
       const sizes = describeAnswer(raw);
       return read.reason === "length" ? { ...read, detail: `Нужно ${limits.minParagraphs}–${limits.maxParagraphs} абз., ${limits.minChars}–${limits.maxChars} знаков; получено ${sizes.paragraphs ?? 0} абз., ${sizes.textChars ?? 0} знаков` } : read;
@@ -112,7 +133,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
   if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
   if (MISSING_DATA.test(text)) return { ok: false, reason: "missing_data" };
-  if (readerGenderFailure(text) || GENDERED.some((pattern) => pattern.test(text))) return { ok: false, reason: "gendered", ...(input.chapter === "mind" ? { detail: "Род читателя или реплики; используйте безличные конструкции" } : {}) };
+  if (natalReaderGenderFailure(text)) return { ok: false, reason: "gendered", ...(input.chapter === "mind" ? { detail: "Род читателя или реплики; используйте безличные конструкции" } : {}) };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
   if (/(?:^|[.!?]\s+|\n)\s*представьте(?:\s|,)|(?:^|[^а-яё])([а-яё]{4,})\s+\1(?![а-яё])/iu.test(text)) return { ok: false, reason: "repeat" };
