@@ -16,20 +16,19 @@ async function ownRoll(page: Page, value: number) {
 }
 
 async function buy(page: Page, outcome: "Оплатить" | "Отменить") {
-  await page.goto("/lila/igra");
+  await page.goto("/lila/igra?mode=guided");
   await page.getByRole("textbox", { name: "Ваше намерение" }).fill(INTENTION);
   await page.getByRole("textbox", { name: "E-mail для чека" }).fill("test@example.ru");
-  await page.getByRole("button", { name: "Начать с проводником — 490 ₽" }).click();
+  await page.getByRole("button", { name: "Перейти к оплате · 490 ₽" }).click();
   await expect(page).toHaveURL(/\/dev\/pay\//);
   await page.getByRole("button", { name: outcome }).click();
 }
 
 test("a guest is offered to log in before buying the guide", async ({ page }) => {
   await page.goto("/lila/igra");
-  await expect(page.getByRole("link", { name: "Войти и начать с проводником" })).toHaveAttribute("href", "/login?next=%2Flila%2Figra");
   await expect(page.getByRole("button", { name: "Играть без проводника" })).toBeVisible();
-  // ИИ назван прямо, а передача текстов сервису — по-прежнему отдельной фразой
-  await expect(page.getByText(/Абзацы проводника пишет ИИ\./)).toBeVisible();
+  await page.getByRole("group", { name: "Как играть" }).getByRole("button", { name: /С проводником/ }).click();
+  await expect(page.getByRole("link", { name: /Войти через VK · 490 ₽/ })).toHaveAttribute("href", "/login?next=%2Flila%2Figra%3Fmode%3Dguided");
   await expect(page.getByText(/GigaChat, ПАО Сбербанк/)).toBeVisible();
 });
 
@@ -50,9 +49,14 @@ test("a signed-in player buys the guide, plays ten moves and reads the conclusio
   await page.getByRole("button", { name: "Завершить партию" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Завершить партию" }).click();
   await expect(page).toHaveURL(/\/portret\/lila\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-  await expect(page.getByRole("heading", { level: 2, name: "Намерение и путь" })).toBeVisible({ timeout: 60_000 });
-  for (const title of ["Что повторялось", "Что вы замечали", "Вывод и шаг на неделю"]) {
-    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+  const book = page.getByRole("region", { name: "Книга Лилы" });
+  await expect(book.getByRole("heading", { level: 2, name: "Книга моего пути" })).toBeVisible({ timeout: 60_000 });
+  const chapterButtons = book.getByRole("navigation", { name: "Оглавление" }).getByRole("button");
+  await expect(chapterButtons).toHaveCount(5);
+  for (let i = 1; i <= 4; i++) {
+    await chapterButtons.nth(i).click();
+    await expect(book.locator(".lv-leaf h2")).toBeVisible();
+    await expect(book.locator(".lv-copy")).not.toBeEmpty();
   }
   await expect(page.getByRole("link", { name: "Скачать PDF" })).toBeVisible();
 
@@ -60,6 +64,7 @@ test("a signed-in player buys the guide, plays ten moves and reads the conclusio
   const pdf = await page.request.get(`/api/lila/games/${gameId}/pdf`);
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(pdf.headers()["content-disposition"]).toContain("attachment");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 
   const { context: strangerContext, page: stranger } = await signIn(browser, uniqueName("Чужой"));
@@ -106,12 +111,12 @@ test("a finished free game points to the guide for the conclusion and PDF", asyn
   await expect(page.getByText("10 ходов", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Завершить партию" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Завершить партию" }).click();
-  await expect(page.getByText("Итог партии и PDF — в игре с проводником.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Следующая партия с проводником" })).toBeVisible();
 
   await page.goto("/portret");
   await page.getByRole("link", { name: "Открыть партию" }).first().click();
   await expect(page).toHaveURL(/\/portret\/lila\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("link", { name: "в игре с проводником" })).toHaveAttribute("href", "/lila/igra");
+  await expect(page.getByRole("link", { name: "в новой игре с проводником" })).toHaveAttribute("href", "/lila/igra?mode=guided");
   await expect(page.getByRole("link", { name: "Скачать PDF" })).toHaveCount(0);
   await context.close();
 });

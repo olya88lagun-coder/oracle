@@ -35,7 +35,7 @@ export function ThreadReportView({ chapters, birthDate, today, purchaseId }: { p
           {book && <p>Личный год {book.year.value} · {book.theme}<br /><small>{formatIsoDate(book.year.start)} — {formatIsoDate(book.year.end)}</small></p>}
         </div>
         <p>
-          {purchaseId ? <ReportPdfLink purchaseId={purchaseId} /> : <a className="button button--ghost report-pdf" href="/numerologiya/grafik-sudby/primer/pdf" download>Скачать пример PDF</a>}
+          {purchaseId ? <ReportPdfLink purchaseId={purchaseId} product="thread_report" /> : <a className="button button--ghost report-pdf" href="/numerologiya/grafik-sudby/primer/pdf" download>Скачать пример PDF</a>}
         </p>
         {ordered.length > 0 && (
           <nav className="card report-contents thread-report__contents" aria-labelledby="thread-report-contents">

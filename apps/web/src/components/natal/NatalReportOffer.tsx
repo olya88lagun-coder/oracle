@@ -104,7 +104,7 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
           {error}
         </p>
       )}
-      <p className="muted">{free ? OFFER_FREE_NOTE : <>Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.</>}</p>
+      <p className="muted">{free ? OFFER_FREE_NOTE : <>Чек придёт на указанную почту, а книга и PDF будут в «Моём портрете». Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.</>}</p>
       <p className="muted">{OFFER_DATA_NOTE}</p>
     </form>
   );

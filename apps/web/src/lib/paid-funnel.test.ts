@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { exampleProduct, startPaidVk, takePaidReturn, hasPaidSent, markPaidLogin, paidParams, PAID_LOGIN_KEY, PAID_SENT_KEY, purchasePaidParams, rememberPaidLogin, rememberPaidSent, takePaidLogin } from "./paid-funnel";
+import { reportPdfParams, exampleProduct, startPaidVk, takePaidReturn, hasPaidSent, markPaidLogin, paidParams, PAID_LOGIN_KEY, PAID_SENT_KEY, purchasePaidParams, rememberPaidLogin, rememberPaidSent, takePaidLogin } from "./paid-funnel";
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -158,4 +158,11 @@ test("guided VK login returns to the Lila pathname exactly once", () => {
   expect(startPaidVk("/lila/igra?mode=guided", storage)).toEqual(paidParams("lila"));
   expect(takePaidReturn("/lila/igra", storage)).toEqual(paidParams("lila"));
   expect(takePaidReturn("/lila/igra", storage)).toBeNull();
+});
+
+test("PDF clicks distinguish all products without purchase or personal data", () => {
+  expect(reportPdfParams("matrix_report")).toEqual({ product: "matrix" });
+  expect(reportPdfParams("natal_report")).toEqual({ product: "natal" });
+  expect(reportPdfParams("thread_report")).toEqual({ product: "thread" });
+  expect(reportPdfParams("lila_session")).toEqual({ product: "lila", kind: "lila" });
 });

@@ -29,7 +29,7 @@ test("a guest sees the offer with nine chapters and a login link; without the bi
   await expect(offer(page)).toBeVisible();
   await expect(offer(page).locator(".report-toc li")).toHaveCount(9);
   await expect(offer(page)).toContainText("Любовь и ценности");
-  await expect(offer(page).getByRole("link", { name: "Войти и купить разбор — 490 ₽" })).toHaveAttribute("href", "/login?next=%2Fnatalnaya-karta");
+  await expect(offer(page).getByRole("link", { name: "Войти и купить разбор — 490 ₽" })).toHaveAttribute("href", "/login?next=%2Fnatalnaya-karta&book=natal");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto(NATAL);
@@ -61,7 +61,16 @@ test("a signed-in visitor buys the report, reads nine chapters, cannot buy the s
   await expect(page.getByText("07.03.1990, Москва")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const id = new URL(reportUrl).pathname.split("/").pop();
-  expect((await page.request.get(`/api/reports/${id}/pdf`)).status()).toBe(404);
+  const pdfUrl = `/api/reports/${id}/pdf`;
+  await expect(page.getByRole("link", { name: "Скачать PDF" })).toHaveAttribute("href", pdfUrl);
+  const pdf = await page.request.get(pdfUrl);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(pdf.headers()["content-disposition"]).toContain("attachment");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  const { context: strangerContext, page: stranger } = await signIn(browser, uniqueName("Чужой"));
+  try { expect((await stranger.request.get(pdfUrl)).status()).toBe(404); }
+  finally { await strangerContext.close(); }
 
   // Те же данные второй раз не продаются: страница ведёт на готовый разбор
   await page.goto(NATAL);

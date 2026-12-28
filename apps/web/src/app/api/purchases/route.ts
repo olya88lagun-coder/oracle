@@ -33,6 +33,10 @@ export async function POST(request: NextRequest) {
   // При повторной попытке продукт берётся из самой покупки, а не из тела запроса: иначе выключенный продукт можно купить через чужой переключатель
   const retried = typeof retry === "string" ? await getPurchase(getDb(), retry) : null;
   const requested = retried?.product ?? product;
+  // Старые клиенты Матрицы не передают product, но неизвестный явный продукт нельзя превращать в другой заказ.
+  if (requested !== undefined && requested !== MATRIX_REPORT_PRODUCT && requested !== NATAL_REPORT_PRODUCT && requested !== THREAD_REPORT_PRODUCT && requested !== LILA_SESSION_PRODUCT) {
+    return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
+  }
   const lila = requested === LILA_SESSION_PRODUCT;
   const sold: Product = lila ? LILA_SESSION_PRODUCT : requested === NATAL_REPORT_PRODUCT || requested === THREAD_REPORT_PRODUCT ? requested : MATRIX_REPORT_PRODUCT;
   const deps = paymentsDeps();

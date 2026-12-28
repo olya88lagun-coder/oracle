@@ -93,7 +93,7 @@ export function GuidedOffer({ onBusy, intention, signedIn, free = false }: Props
             <>
               <label htmlFor="lila-receipt-email">E-mail для чека <span aria-hidden="true">*</span></label>
               <input ref={emailRef} onInput={checkout.start} id="lila-receipt-email" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" required aria-describedby="lila-receipt-hint" />
-              <p id="lila-receipt-hint" className="hint">На этот адрес придёт чек. Укажите почту, к которой у вас есть доступ.</p>
+              <p id="lila-receipt-hint" className="hint">На этот адрес придёт чек. Книга и PDF появятся в «Моём портрете» после завершения партии. Укажите почту, к которой у вас есть доступ.</p>
             </>
           )}
           {!ready && <p className="hint">Введите вопрос выше — минимум три символа.</p>}

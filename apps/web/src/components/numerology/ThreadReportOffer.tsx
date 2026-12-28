@@ -84,7 +84,7 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
         {free ? THREAD_OFFER_FREE_BUY : <span className="button__label">{THREAD_OFFER_BUY} — <span className="nowrap">{PRICE}</span></span>}
       </button>
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="muted">{free ? THREAD_OFFER_FREE_NOTE : <>Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.</>}</p>
+      <p className="muted">{free ? THREAD_OFFER_FREE_NOTE : <>Чек придёт на указанную почту, а книга и PDF будут в «Моём портрете». Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.</>}</p>
     </form>
   );
 }
