@@ -17,7 +17,7 @@ test("sends the official model URI, scoped key and prompt; returns final content
   expect(url).toBe(YANDEX_CHAT_URL);
   expect(init?.signal).toBe(signal);
   expect(init?.headers).toMatchObject({ authorization: "Bearer test", "OpenAI-Project": "folder" });
-  expect(JSON.parse(init?.body as string)).toEqual({ model: "gpt://folder/deepseek-v4.1-flash", messages: [{ role: "system", content: "s" }, { role: "user", content: "u" }], temperature: 0.3, max_tokens: 5000, stream: false });
+  expect(JSON.parse(init?.body as string)).toEqual({ model: "gpt://folder/deepseek-v4.1-flash", messages: [{ role: "system", content: "s" }, { role: "user", content: "u" }], temperature: 0.3, reasoning_effort: "low", max_tokens: 5000, stream: false });
 });
 const failures: [Response, string][] = [
   [response({ error: "secret" }, 502), "http_502"],
