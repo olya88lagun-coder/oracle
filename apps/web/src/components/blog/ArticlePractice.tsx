@@ -42,10 +42,14 @@ function PairExample() {
 }
 
 function GuideExample() {
-  const paragraph = DEMO_LILA_AI_CHAPTERS.find(chapter => chapter.id === "path")?.paragraphs[0];
+  // The path chapter begins with deterministic route facts. The article illustrates
+  // how a player note becomes a reflection, so use the corresponding observation.
+  const note = "Сравниваю свой темп с чужим.";
+  const observations = DEMO_LILA_AI_CHAPTERS.find(chapter => chapter.id === "noticed")?.paragraphs ?? [];
+  const paragraph = observations.find(text => text.includes(note)) ?? observations[0];
   return (
     <div className={styles.dialog}>
-      <p><strong>Запись игрока, ход 2</strong>Сравниваю свой темп с чужим.</p>
+      <p><strong>Запись игрока, ход 2</strong>{note}</p>
       <p><strong>Из книги партии</strong>{paragraph}</p>
     </div>
   );
