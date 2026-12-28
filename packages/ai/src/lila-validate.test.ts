@@ -106,3 +106,11 @@ test("accepts concise, focused guide above 200 characters", () => {
   expect(text.length).toBeLessThan(250);
   expect(validateGuideText(text, {cell:"Небесный план",note:null}).ok).toBe(true);
 });
+
+
+test("rejects reversed route narration even when both cells exist", () => {
+ const body = SENTENCE.repeat(4).trim();
+ const check = { chapter:"path" as const, visited:[{n:1,cell:"Рождение",from:null,passage:null,note:null},{n:2,cell:"Алчность",from:"Зависть",passage:"змея" as const,note:null}], facts:{moves:2,waits:0,snakes:1,arrows:0,openedCells:3,reachedGoal:false,stoppedAt:"Алчность"},notes:[],repeated:[] };
+ expect(validateConclusionChapter(`После клетки «Алчность» следовала змея. ${body}\n\n${body}`,check)).toMatchObject({ok:false,reason:"route_fact"});
+ expect(validateConclusionChapter(`«Рождение» и «Алчность» предлагают разные темы. ${body}\n\n${body}`,check).ok).toBe(true);
+});
