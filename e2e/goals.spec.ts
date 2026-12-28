@@ -117,15 +117,15 @@ test("drawing a card and starting a Lila game fire their goals", async ({ page }
 });
 
 test("a guest viewing the guide offer and heading to login fires two Lila offer goals without data", async ({ page }) => {
-  await page.goto("/lila/igra");
+  await page.goto("/lila/igra?mode=guided");
   await scrollThrough(page, "#lila-offer-title");
   await expect.poll(async () => names(page)).toContain("lila_offer_view");
 
-  await page.getByRole("link", { name: "Войти и начать с проводником" }).click();
+  await page.getByRole("link", { name: /Войти через VK · 490 ₽/ }).click();
   await expect(page).toHaveURL(/\/login/);
   const fired = await goals(page);
   expect(fired.map((call) => call.goal)).toContain("lila_login_click");
-  expect(fired.map((call) => call.goal)).not.toContain("vk_login_start");
+  expect(fired.map((call) => call.goal)).toContain("vk_login_start");
   expect(fired.find((call) => call.goal === "lila_login_click")?.params).toEqual({ product: "lila", price: 490 });
 });
 
@@ -141,10 +141,10 @@ test("buying the guide with necessary cookies fires checkout goals but no paid g
       sessionStorage.setItem("test-goals", JSON.stringify(calls));
     };
   });
-  await page.goto("/lila/igra");
+  await page.goto("/lila/igra?mode=guided");
   await page.getByRole("textbox", { name: "Ваше намерение" }).fill("Почему мне трудно принять решение о работе?");
   await page.getByRole("textbox", { name: "E-mail для чека" }).fill("test@example.ru");
-  await page.getByRole("button", { name: "Начать с проводником — 490 ₽" }).click();
+  await page.getByRole("button", { name: "Перейти к оплате · 490 ₽" }).click();
   await expect(page).toHaveURL(/\/dev\/pay\//);
   const redirect = (await goals(page)).find((call) => call.goal === "checkout_redirect");
   expect(redirect?.params).toEqual({ product: "lila", price: 490 });
@@ -172,7 +172,7 @@ test("buying the report with necessary cookies emits neither a paid goal nor an 
   });
   await page.goto("/matrica-sudby");
   await page.getByRole("textbox", { name: "Дата рождения" }).fill("1988-11-18");
-  await page.getByRole("button", { name: "Рассчитать" }).click();
+  await page.getByRole("button", { name: "Рассчитать матрицу" }).click();
   const offer = page.getByRole("region", { name: "Разбор всей матрицы — 390 ₽" });
   await offer.getByRole("textbox", { name: "E-mail для чека" }).fill("test@example.ru");
   await offer.getByRole("button", { name: "Купить разбор — 390 ₽" }).click();
@@ -181,13 +181,13 @@ test("buying the report with necessary cookies emits neither a paid goal nor an 
   await expect(page).toHaveURL(/\/portret\/razbor\/[0-9a-f-]{36}$/);
 
   // The report is ready, but necessary cookies and a bare ym function do not make analytics ready.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваш центр — Сила", { timeout: 60_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваша книга Матрицы", { timeout: 60_000 });
   expect((await names(page)).filter((goal) => goal === "report_opened")).toHaveLength(0);
   expect((await names(page)).filter((goal) => goal === "report_paid")).toHaveLength(0);
 
   // Повторное открытие той же покупки в этом браузере не засчитывает продажу второй раз
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваш центр — Сила");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваша книга Матрицы");
   const fired = await goals(page);
   expect(fired.filter((call) => call.goal === "report_paid")).toHaveLength(0);
   // Ни у продажи, ни у открытия нет параметров: ни дат, ни почты, ни номера покупки

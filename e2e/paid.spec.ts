@@ -6,7 +6,7 @@ const DATE = "1988-11-18";
 
 async function calculate(page: Page, iso = DATE) {
   await page.getByRole("textbox", { name: "Дата рождения" }).fill(iso);
-  await page.getByRole("button", { name: "Рассчитать" }).click();
+  await page.getByRole("button", { name: "Рассчитать матрицу" }).click();
 }
 
 const offer = (page: Page) => page.getByRole("region", { name: "Разбор всей матрицы — 390 ₽" });
@@ -59,7 +59,7 @@ test("a signed-in visitor buys the report, waits and reads it; the portrait list
   await expect(offer(page).getByRole("alert")).toContainText("e-mail");
 
   await buyAndPay(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваш центр — Сила", { timeout: 60_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ваша книга Матрицы", { timeout: 60_000 });
   await expect(page.getByRole("heading", { level: 2, name: "Отношения" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Ваш сценарий" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "Эксперимент на 7 дней" })).toBeVisible();

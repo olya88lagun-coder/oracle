@@ -67,7 +67,7 @@ export function NatalReportView({ chapters, date, placeName, demo = false, chart
             <div className={styles.navigation}>
               <Resume links={links} />
               {demo && <a href={NATAL_PATH + "/primer/pdf"} download>Скачать пример PDF</a>}
-              {purchaseId && <ReportPdfLink purchaseId={purchaseId} />}
+              {purchaseId && <ReportPdfLink purchaseId={purchaseId} product="natal_report" />}
             </div>
           </div>
           {chartData && summary && (

@@ -9,8 +9,8 @@ const ORIGIN = new URL(BASE_URL).origin;
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const CLAIM_PATH = "/api/analytics/purchases";
 const BIRTH = { birthDate: "1990-03-07", time: "12:00", name: "Москва", latitude: 55.7558, longitude: 37.6173, zone: "Europe/Moscow" };
-const PAID_GOALS = ["report_paid", "lila_paid", "natal_paid"];
-type Product = "matrix_report" | "lila_session" | "natal_report";
+const PAID_GOALS = ["report_paid", "lila_paid", "natal_paid", "thread_paid"];
+type Product = "matrix_report" | "lila_session" | "natal_report" | "thread_report";
 type GoalCall = { goal: string; params?: unknown };
 type Purchase = { ecommerce: { currencyCode: string; purchase: { actionField: { id: string; revenue: number }; products: { id: Product; name: string; price: number; quantity: number }[] } } };
 type Claim = { ok: boolean; events: { transactionId: string; product: Product; amountKopecks: number }[] };
@@ -60,15 +60,18 @@ async function login(page: Page, name = uniqueName("Покупки QA")) {
   await expect(page).toHaveURL(/\/portret$/);
 }
 
+const dates = new WeakMap<Page, string>();
+function savedDate(page: Page): string { return dates.get(page) ?? "1988-11-18"; }
 async function saveDate(page: Page, birthDate = "1988-11-18") {
   const response = await page.request.post("/api/profile/birth-date", { headers: { origin: ORIGIN }, data: { birthDate } });
   expect(response.ok()).toBe(true);
+  dates.set(page, birthDate);
 }
 
 async function createPurchase(page: Page, product: Product) {
   const response = await page.request.post("/api/purchases", {
     headers: { origin: ORIGIN },
-    data: { product, email: "purchase-qa@example.test", ...(product === "lila_session" ? { intention: "Как выбрать следующий шаг в работе?" } : {}), ...(product === "natal_report" ? { birth: BIRTH } : {}) },
+    data: { product, email: "purchase-qa@example.test", ...(product === "matrix_report" ? { expectedBirthDate: savedDate(page) } : {}), ...(product === "thread_report" ? { birth: BIRTH.birthDate } : {}), ...(product === "lila_session" ? { intention: "Как выбрать следующий шаг в работе?" } : {}), ...(product === "natal_report" ? { birth: BIRTH } : {}) },
   });
   expect(response.status()).toBe(200);
   const body = await response.json() as { ok: boolean; url: string };
@@ -96,7 +99,7 @@ const purchases = (page: Page): Promise<Purchase[]> => page.evaluate(() => ((win
 const goals = (page: Page): Promise<GoalCall[]> => page.evaluate(() => JSON.parse(sessionStorage.getItem("qa-purchase-goals") ?? "[]"));
 const paidGoals = async (page: Page) => (await goals(page)).filter(({ goal }) => PAID_GOALS.includes(goal));
 
-const FUNNEL_PRODUCT = { matrix_report: "matrix", lila_session: "lila", natal_report: "natal" } as const;
+const FUNNEL_PRODUCT = { matrix_report: "matrix", lila_session: "lila", natal_report: "natal", thread_report: "thread" } as const;
 
 async function releaseSdk(page: Page): Promise<Claim> {
   await expect.poll(() => page.evaluate(() => (window as QaWindow).__qaMetrikaCallbacks?.length ?? 0)).toBeGreaterThan(0);
@@ -133,7 +136,7 @@ test("the counter loads without the cookie banner and sends matrix revenue once 
     const reportUrl = qa.page.url();
     // The previous implementation lost purchases after its ten-second retry window.
     await qa.page.waitForTimeout(11_000);
-    await expect(qa.page.getByRole("heading", { level: 1 })).toHaveText("Ваш центр — Сила", { timeout: 60_000 });
+    await expect(qa.page.getByRole("heading", { level: 1 })).toHaveText("Ваша книга Матрицы", { timeout: 60_000 });
     expect(qa.tags()).toBeGreaterThan(0);
     expect(qa.claims).toHaveLength(0);
     expect(await purchases(qa.page)).toEqual([]);
@@ -163,7 +166,7 @@ test("the counter loads without the cookie banner and sends matrix revenue once 
   } finally { await qa.context.close(); }
 });
 
-for (const scenario of [{ product: "lila_session", goal: "lila_paid" }, { product: "natal_report", goal: "natal_paid" }] as const) {
+for (const scenario of [{ product: "lila_session", goal: "lila_paid" }, { product: "natal_report", goal: "natal_paid" }, { product: "thread_report", goal: "thread_paid" }] as const) {
   test(`${scenario.product} sends its actual 490 RUB amount after SDK readiness`, async ({ browser }) => {
     test.setTimeout(120_000);
     const qa = await harness(browser);
@@ -175,6 +178,9 @@ for (const scenario of [{ product: "lila_session", goal: "lila_paid" }, { produc
       if (scenario.product === "natal_report") {
         await expect(qa.page.getByRole("heading", { level: 1 })).toHaveText("Разбор натальной карты", { timeout: 60_000 });
         await expect.poll(() => goals(qa.page)).toContainEqual({ goal: "natal_report_opened" });
+      } else if (scenario.product === "thread_report") {
+        await expect(qa.page.getByRole("heading", { level: 1 })).toHaveText("Разбор нити", { timeout: 60_000 });
+        await expect.poll(() => goals(qa.page)).toContainEqual({ goal: "thread_report_opened" });
       }
     } finally { await qa.context.close(); }
   });

@@ -52,6 +52,16 @@ test("a signed-in visitor buys the report, reads six chapters and cannot buy the
   await page.getByRole("button", { name: "Оплатить" }).click();
   await expectReport(page);
   const reportUrl = page.url();
+  const pdfUrl = `/api/reports/${new URL(reportUrl).pathname.split("/").pop()}/pdf`;
+  await expect(page.getByRole("link", { name: "Скачать PDF" })).toHaveAttribute("href", pdfUrl);
+  const pdf = await page.request.get(pdfUrl);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(pdf.headers()["content-disposition"]).toContain("attachment");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  const { context: strangerContext, page: stranger } = await signIn(browser, uniqueName("Чужой"));
+  try { expect((await stranger.request.get(pdfUrl)).status()).toBe(404); }
+  finally { await strangerContext.close(); }
 
   // Ту же дату второй раз не продают: страница ведёт на готовый разбор
   await calculate(page);

@@ -26,6 +26,11 @@ export const PURCHASE_FUNNEL_PRODUCT = {
 
 export type PurchaseProduct = keyof typeof PURCHASE_FUNNEL_PRODUCT;
 
+// Клик по PDF — не новая оплата. Сохраняем старый kind Лилы, добавляем единый разрез по продукту.
+export function reportPdfParams(product: PurchaseProduct): Record<string, string> {
+  return product === "lila_session" ? { product: "lila", kind: "lila" } : { product: PURCHASE_FUNNEL_PRODUCT[product] };
+}
+
 export function purchasePaidParams(product: PurchaseProduct, amountKopecks: number): PaidParams {
   return { product: PURCHASE_FUNNEL_PRODUCT[product], price: amountKopecks / 100 };
 }

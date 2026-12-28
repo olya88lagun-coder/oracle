@@ -122,3 +122,12 @@ test("passes the displayed Matrix date through and reports a conflict", async ()
   expect(response.status).toBe(409);
   expect(mocks.startPurchase).toHaveBeenCalledWith(expect.anything(), { userId: "user-1", email: "a@b.ru", expectedBirthDate: "1992-03-14" });
 });
+
+test.each(["unknown_report", null, 123, ""])("rejects an invalid explicit product %s without charging Matrix", async (product) => {
+  const response = await call({ product, email: "a@b.ru", expectedBirthDate: "1992-03-14" });
+  expect(response.status).toBe(404);
+  expect(mocks.startPurchase).not.toHaveBeenCalled();
+  expect(mocks.startNatalPurchase).not.toHaveBeenCalled();
+  expect(mocks.startThreadPurchase).not.toHaveBeenCalled();
+  expect(mocks.startLilaPurchase).not.toHaveBeenCalled();
+});

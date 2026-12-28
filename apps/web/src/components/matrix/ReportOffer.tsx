@@ -111,7 +111,7 @@ function BuyForm({ orderDate, onSaveDate, clickGoal, product, free }: { orderDat
         <p className="muted">Вы владелица сайта: разбор для вас бесплатный, оплата и чек не нужны.</p>
       ) : (
         <p id="receipt-note" className="muted">
-          Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.
+          Чек придёт на указанную почту, а книга и PDF будут в «Моём портрете». Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.
         </p>
       )}
     </form>
