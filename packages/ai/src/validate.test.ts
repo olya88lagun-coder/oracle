@@ -244,3 +244,13 @@ test("rejects the gendered phrases missed in the successful editorial pilot", ()
   for (const phrase of ["Оставаться открытым изменениям.", "Оставаться открытой к диалогу.", "А как бы ты поступил?", "Как бы ты ответила?"]) expect(readerGenderFailure(phrase), phrase).toBe(true);
   for (const phrase of ["Оставаться открытыми к диалогу.", "Допускать изменения.", "Как бы вы поступили?", "Вопрос может оставаться открытым."]) expect(readerGenderFailure(phrase), phrase).toBe(false);
 });
+
+
+test("five-profile regression: rejects claims about relatives even with speculative modal words", () => {
+  const family = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "family")!;
+  const names = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
+  for (const phrase of ["Мать могла напоминать о правиле.", "По линии отца могли передавать такие установки.", "Возможно, в вашем роду была традиция."]) {
+    expect(validateChapter(family, names + ". " + phrase + " " + proseAnswer())).toMatchObject({ok:false,reason:"off_topic"});
+  }
+  expect(validateChapter(family, names + ". Если в вашей семье была традиция обсуждать решения, можно сравнить два подхода. " + proseAnswer()).ok).toBe(true);
+});
