@@ -75,3 +75,11 @@ ${body}`;
     expect(result.ok && result.paragraphs?.join(" ")).not.toContain("Таким образом");
   });
 });
+
+test("rejects a character inference from random dice or missing returns", () => {
+  const body = SENTENCE.repeat(4).trim();
+  const old = "Отсутствие возвратов на предыдущие клетки говорит о том, что вы избегаете пересмотра своих решений.";
+  expect(validateConclusionChapter(`${old} ${body}\n\n${body}`)).toEqual({ ok: false, reason: "overreach" });
+  expect(validateGuideText(`Рождение. ${old} ${SENTENCE.repeat(2)}`, { cell: "Рождение", note: null })).toEqual({ ok: false, reason: "overreach" });
+  expect(validateConclusionChapter(`${body} Возвратов не было. Это результат бросков, а не характеристика человека.\n\n${body}`).ok).toBe(true);
+});
