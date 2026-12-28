@@ -56,11 +56,11 @@ async function generateChapter(writer: ReportWriter | null, input: ConclusionInp
   return fallbackConclusionChapter(input);
 }
 
-// Главы пишутся по очереди: бесплатный тариф GigaChat принимает один запрос за раз; последняя глава опирается на начала прежних
+// Главы пишутся по очереди: бесплатный тариф GigaChat принимает один запрос за раз; последняя глава опирается на содержание прежних
 export async function generateConclusion(writer: ReportWriter | null, base: ReturnType<typeof buildConclusionInputs>, options: GenerateOptions = {}): Promise<GeneratedConclusionChapter[]> {
   const chapters: GeneratedConclusionChapter[] = [];
   for (const id of LILA_CONCLUSION_CHAPTERS) {
-    const earlier = chapters.map((chapter) => chapter.paragraphs[0] ?? "");
+    const earlier = id === "outcome" ? chapters.map((chapter) => chapter.paragraphs.join("\n\n")) : [];
     chapters.push(await generateChapter(writer, { ...base[id], earlier }, options));
   }
   return chapters;
