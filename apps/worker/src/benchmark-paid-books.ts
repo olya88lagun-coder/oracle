@@ -1,3 +1,4 @@
+import { manualQA } from "./qa-budget";
 import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, summarizePaidBookEditorial, type ReportWriter } from "@oracle/ai";
 import { writeFile } from "node:fs/promises";
 
@@ -6,15 +7,19 @@ const env = process.env;
 const fixtureCount = env.BENCHMARK_FIXTURES ?? "1";
 if (!["1", "3", "5"].includes(fixtureCount)) throw new Error("BENCHMARK_FIXTURES must be 1, 3 or 5");
 const attemptCount = env.BENCHMARK_ATTEMPTS ?? "1";
-if (!["1", "2", "3"].includes(attemptCount)) throw new Error("BENCHMARK_ATTEMPTS must be 1, 2 or 3");
-const maxAttempts = attemptCount === "3" ? 3 : attemptCount === "2" ? 2 : 1;
-const provider = env.BENCHMARK_PROVIDER ?? "both";
-if (!["both", "gigachat", "deepseek"].includes(provider)) throw new Error("BENCHMARK_PROVIDER must be both, gigachat or deepseek");
-const useGiga = provider !== "deepseek", useDeep = provider !== "gigachat";
-const credentials = [...(useGiga ? ["GIGACHAT_AUTH_KEY"] : []), ...(useDeep ? ["YANDEX_AI_API_KEY", "YANDEX_AI_FOLDER_ID"] : [])];
+if (attemptCount !== "1" && attemptCount !== "2") throw Error("At most one retry");
+const maxAttempts = attemptCount === "2" ? 2 : 1;
+const provider = env.BENCHMARK_PROVIDER;
+if (provider !== "deepseek" && provider !== "gigachat") throw Error("Select one provider");
+const useGiga = provider === "gigachat", useDeep = provider === "deepseek";
+const credentials = [...(useGiga ? ["QA_GIGACHAT_AUTH_KEY"] : []), ...(useDeep ? ["QA_API_KEY", "QA_FOLDER_ID"] : [])];
 for (const name of credentials) if (!env[name]) throw new Error(`Missing ${name}`);
-if (useDeep && !/^[a-z0-9]+$/.test(env.YANDEX_AI_FOLDER_ID!)) throw new Error("Invalid YANDEX_AI_FOLDER_ID");
-const cases = paidBookBenchmarkCases(fixtureCount === "5" ? 5 : fixtureCount === "3" ? 3 : 1);
+if (useDeep && !/^[a-z0-9]+$/.test(env.QA_FOLDER_ID!)) throw new Error("Invalid QA_FOLDER_ID");
+const sample = paidBookBenchmarkCases(fixtureCount === "5" ? 5 : fixtureCount === "3" ? 3 : 1)
+  .find(row => row.id === env.BENCHMARK_CASE);
+if (!sample) throw Error("BENCHMARK_CASE must name one synthetic chapter");
+const cases = [sample];
+const limitedFetch = manualQA("oracle", sample.id, useDeep ? "deepseek-v4.1-flash" : "GigaChat-2-Max");
 type Usage = { promptTokens: number; completionTokens: number; requestsWithUsage: number; reasoningTokens: number; requestsWithReasoningUsage: number };
 function tracker() {
   const totals: Usage = { promptTokens: 0, completionTokens: 0, requestsWithUsage: 0, reasoningTokens: 0, requestsWithReasoningUsage: 0 };
@@ -35,16 +40,17 @@ function tracker() {
 }
 const giga = tracker(), deep = tracker();
 const writers: [ReportWriter, Usage][] = [];
-if (useGiga) writers.push([createGigaChatWriter({ authKey: env.GIGACHAT_AUTH_KEY!, scope: env.GIGACHAT_SCOPE ?? "GIGACHAT_API_PERS", model: "GigaChat-2-Max", maxTokens: 5000, fetchFn: fetch, onUsage: giga.onUsage }), giga.totals]);
-if (useDeep) writers.push([createDeepSeekWriter({ apiKey: env.YANDEX_AI_API_KEY!, folderId: env.YANDEX_AI_FOLDER_ID!, maxTokens: 5000, fetchFn: fetch, onUsage: deep.onUsage }), deep.totals]);
+if (useGiga) writers.push([createGigaChatWriter({ authKey: env.QA_GIGACHAT_AUTH_KEY!, scope: env.GIGACHAT_SCOPE ?? "GIGACHAT_API_PERS", model: "GigaChat-2-Max", maxTokens: 5000, fetchFn: limitedFetch, onUsage: giga.onUsage }), giga.totals]);
+if (useDeep) writers.push([createDeepSeekWriter({ apiKey: env.QA_API_KEY!, folderId: env.QA_FOLDER_ID!, maxTokens: 5000, fetchFn: limitedFetch, onUsage: deep.onUsage }), deep.totals]);
 const reports = [];
 for (const [writer, usage] of writers) {
   // Одна попытка по умолчанию; повторы включаются только явным параметром.
   const rows = await runPaidBookBenchmark(writer, cases, 60_000, maxAttempts);
-  const products = ["matrix", "natal"].map(product => {
+  const products = [sample.product].map(product => {
     const selected = rows.filter(r => r.id.includes(`/${product}/`));
     return { product, accepted: selected.filter(r => r.accepted).length, total: selected.length };
   });
+  if (!rows[0]?.accepted) process.exitCode = 1;
   const profiles = summarizePaidBookProfiles(rows);
   const firstPassRows = rows.map(row => ({id: row.id, accepted: row.firstPassAccepted}));
   const firstPass = { accepted: firstPassRows.filter(r => r.accepted).length, total: rows.length, profiles: summarizePaidBookProfiles(firstPassRows) };
