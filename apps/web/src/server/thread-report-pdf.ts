@@ -125,8 +125,11 @@ function contents(doc: Doc, chapters: readonly StoredThreadChapter[], calendar: 
 function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, reading: ReturnType<typeof prepareReading>, calendar: Book | null, assetsDir: string) {
   const { id } = chapter;
   const { book } = reading;
-  newPage(doc);
-  doc.addNamedDestination(id, "Fit");
+  // Keep chapter openings together, while allowing a new chapter to follow a
+  // short continuation on the same page rather than leaving most of it blank.
+  if (number === 1 || id === "rules" || PDF_PAGE.height - MARGIN.bottom - doc.y < 460) newPage(doc);
+  else doc.y += 24;
+  doc.addNamedDestination(id, "XYZ", 0, doc.y, null);
   scene(doc, id, assetsDir);
   doc.font("bodyBold").fontSize(9).fillColor(COLORS.accent).text(`ГЛАВА 0${number}`, left, doc.y, { characterSpacing: 1.4 });
   doc.font("display").fontSize(24).fillColor(COLORS.ink).text(THREAD_CHAPTER_TITLES[id], left, doc.y + 6, { width });
@@ -142,53 +145,36 @@ function chapterPage(doc: Doc, chapter: StoredThreadChapter, number: number, rea
     doc.y = y + h;
   }
   doc.y += 18;
-  const body = { width, lineGap: 2.5, paragraphGap: 7 };
-  const heading = { width, paragraphGap: 7 };
+  const body = { width, lineGap: 2, paragraphGap: 5 };
+  const heading = { width, paragraphGap: 5 };
   const entries = reading.entries(chapter);
-  const measure = (block: (typeof entries)[number]) => {
-    doc.font("body").fontSize(12.5);
-    const height = block.paragraphs.reduce((sum, p) => sum + doc.heightOfString(p, body) + 8, 0);
+  // Keep a heading with at least its first paragraph. Longer blocks may
+  // continue across pages; short blocks no longer force large blank areas.
+  const openingHeight = (block: (typeof entries)[number]) => {
+    doc.font("body").fontSize(12);
+    const first = doc.heightOfString(block.paragraphs[0] ?? "", body);
     doc.font("bodyBold").fontSize(14);
-    const titleHeight = block.heading ? doc.heightOfString(block.heading, heading) + 12 : 0;
-    return titleHeight + height;
+    const title = block.heading ? doc.heightOfString(block.heading, heading) + 12 : 0;
+    doc.font("body").fontSize(12);
+    const total = block.paragraphs.reduce((sum, p) => sum + doc.heightOfString(p, body) + 4, 0);
+    return title + (total <= 200 ? total : first) + 12;
   };
   entries.forEach((block, i) => {
     if (id === "now" && reading.updated && i === reading.monthStart) {
-      if (doc.y > MARGIN.top + 245) newPage(doc);
-      else doc.y += 18;
+      const needed = openingHeight(block) + 70;
+      ensureSpace(doc, needed);
+      doc.y += 14;
       doc.font("display").fontSize(23).fillColor(COLORS.ink).text("Календарь личных месяцев", left, doc.y, { width });
       doc.y += 14;
     }
-    // Keep the last two short entries together when possible.
-    const last = i > 0 && i === entries.length - 2 ? entries[i + 1] : undefined;
-    const needed = measure(block);
-    const pair = last ? needed + 6 + measure(last) : needed;
-    const remaining = PDF_PAGE.height - MARGIN.bottom - doc.y;
-    const target = pair <= 690 ? pair : needed;
-    const balanceEnd = (id === "years" || id === "periods") && i >= entries.length - 2;
-    // Split longer sections between paragraphs if the current page still has room.
-    if (id === "rules" && i === entries.length - 1 && remaining < needed + 240 && remaining < 560) {
-      newPage(doc);
-    } else if (balanceEnd && pair <= 690) {
-      ensureSpace(doc, target);
-    } else if (target > remaining && needed > 290 && remaining >= 180) {
-      doc.font("body").fontSize(12.5);
-      ensureSpace(doc, 54 + doc.heightOfString(block.paragraphs[0] ?? "", body));
-    } else {
-      ensureSpace(doc, Math.min(target, 690));
-    }
+    ensureSpace(doc, openingHeight(block));
     doc.font("bodyBold").fontSize(14);
     if (id === "now" && calendar && i >= reading.monthStart) doc.addNamedDestination(`month-${i - reading.monthStart + 1}`, "XYZ", 0, doc.y, null);
     if (block.heading) doc.fillColor(COLORS.accent).text(block.heading, left, doc.y + 4, heading);
-    for (const [index, p] of block.paragraphs.entries()) {
-      // If the last pair is too long, keep the end of the penultimate entry with the final one.
-      if (balanceEnd && last && pair > 690 && index > 0 && index === block.paragraphs.length - 2) {
-        const tail = measure({ paragraphs: block.paragraphs.slice(index) }) + 6 + measure(last);
-        if (tail <= 690) ensureSpace(doc, tail);
-      }
-      doc.font("body").fontSize(12.5);
-      const needed = doc.heightOfString(p, body);
-      if (needed < 250) ensureSpace(doc, needed);
+    for (const p of block.paragraphs) {
+      doc.font("body").fontSize(12);
+      const needed = doc.heightOfString(p, body) + 4;
+      if (needed < PDF_PAGE.height - MARGIN.top - MARGIN.bottom) ensureSpace(doc, needed);
       doc.fillColor(COLORS.ink).text(p, left, doc.y, body);
     }
     doc.y += 6;
@@ -234,7 +220,7 @@ export function buildThreadReportPdf({ chapters, birthDate, today, assetsDir, de
     ordered.forEach((chapter, i) => chapterPage(doc, chapter, i + 1, reading, calendar, assetsDir));
     if (book && ordered.at(-1)?.id === "rules") {
       const room = PDF_PAGE.height - MARGIN.bottom - doc.y;
-      if (room >= 235) {
+      if (room >= 185) {
         doc.font("display").fontSize(18).fillColor(COLORS.accent).text("Мой шаг на этой неделе", left, doc.y + 14, { width });
         doc.font("body").fontSize(12).fillColor(COLORS.ink).text("Что я попробую и как пойму, что это мне подходит?", left, doc.y + 7, { width });
         const lines = Math.min(7, Math.floor((PDF_PAGE.height - MARGIN.bottom - doc.y - 76) / 28));
