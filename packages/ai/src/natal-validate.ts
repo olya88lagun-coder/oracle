@@ -67,7 +67,8 @@ function readNatalProse(input: NatalChapterInput, raw: string, limits: ReturnTyp
 function natalReaderGenderFailure(text: string): boolean {
   const neutral = text
     .replace(/(?<![а-яё])что\s+могло\s+остаться\s+невысказанным(?=\s*\?)/giu, "что могло остаться без слов")
-    .replace(/(?<![а-яё])может\s+казаться\s+естественным(?=\s*,\s*что(?![а-яё]))/giu, "может казаться естественным обстоятельством");
+    .replace(/(?<![а-яё])может\s+казаться\s+естественным(?=\s*,\s*что(?![а-яё]))/giu, "может казаться естественным обстоятельством")
+    .replace(/(?<![а-яё])энтузиазм\s+мог\s+остаться\s+незамеченным(?![а-яё])/giu, "энтузиазм могли не заметить");
   return readerGenderFailure(text) || GENDERED.some(pattern => pattern.test(neutral));
 }
 
@@ -127,7 +128,7 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
     chapter = { id: input.chapter, source: "ai", paragraphs };
   }
   const text = [...(chapter.paragraphs ?? []), ...Object.values(chapter.scenario ?? {})].join("\n");
-  const editorial = editorialFailure(text);
+  const editorial = editorialFailure(text) ?? (/(?<![а-яё])включить\s+фоновая\s+музыка(?![а-яё])/iu.test(text) ? "punctuation" : null);
   if (editorial) return editorial === "off_topic" ? { ok: false, reason: editorial, detail: "Вступление: событие описано как факт биографии, а не условный пример" } : { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
