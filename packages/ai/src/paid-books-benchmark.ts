@@ -6,7 +6,7 @@ import { buildChapterInputs, buildScenarioInput, type ChapterInput } from "./inp
 import { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
 import { buildPrompt } from "./prompt";
 import { buildNatalPrompt } from "./natal-prompt";
-import { describeAnswer, validateChapter, type ValidationFailure } from "./validate";
+import { describeAnswer, extractJson, validateChapter, type ValidationFailure } from "./validate";
 import { validateNatalChapter } from "./natal-validate";
 import type { Prompt, ReportWriter } from "./writer";
 
@@ -89,4 +89,54 @@ export function summarizePaidBookProfiles(rows: readonly { id: string; accepted:
     const selected = rows.filter(row => row.id.startsWith(`${id}/${product}/`));
     return { product, total: selected.length, accepted: selected.filter(row => row.accepted).length };
   }) }));
+}
+
+
+// Диагностика редактора, не оценка качества и не основание автоматически отклонять главы.
+export function summarizePaidBookEditorial(rows: readonly { id: string; accepted: boolean; raw: string }[]) {
+  const accepted = rows.filter(row => row.accepted);
+  const groups = new Map<string, { id: string; text: string }[]>();
+  const aspects = { interpretations: 0, belowPromptMinimum: 0, below160: 0, unparsedChapters: 0 };
+  const scenarioTimes: { id: string; time: string | null }[] = [];
+  for (const row of accepted) {
+    const chapter = row.id.split("/").slice(1).join("/");
+    let body = row.raw;
+    if (chapter === "natal/aspects") {
+      const parsed = extractJson(row.raw) as { aspects?: { text?: string }[] } | undefined;
+      if (!Array.isArray(parsed?.aspects)) aspects.unparsedChapters++;
+      else {
+        const texts = parsed.aspects.map(item => item?.text).filter((value): value is string => typeof value === "string");
+        for (const value of texts) {
+          aspects.interpretations++;
+          if (value.trim().length < 190) aspects.belowPromptMinimum++;
+          if (value.trim().length < 160) aspects.below160++;
+        }
+        body = texts.join("\n");
+      }
+    } else if (chapter.endsWith("/scenario")) {
+      const parsed = extractJson(row.raw) as Record<string, unknown> | undefined;
+      if (parsed && typeof parsed.experiment === "string") {
+        scenarioTimes.push({ id: row.id, time: parsed.experiment.match(/(?<!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)/)?.[0] ?? null });
+        body = Object.values(parsed).filter(value => typeof value === "string").join("\n");
+      }
+    }
+    const group = groups.get(chapter) ?? [];
+    group.push({ id: row.id, text: body });
+    groups.set(chapter, group);
+  }
+  const repetition = [...groups].map(([chapter, group]) => {
+    const index = new Map<string, Set<string>>();
+    for (const { id, text } of group) {
+      const words = text.toLowerCase().replace(/ё/g, "е").match(/[а-я]+/g) ?? [];
+      for (let i = 0; i + 7 <= words.length; i++) {
+        const phrase = words.slice(i, i + 7).join(" ");
+        const ids = index.get(phrase) ?? new Set<string>();
+        ids.add(id);
+        index.set(phrase, ids);
+      }
+    }
+    const shared = [...index].filter(([, ids]) => ids.size > 1).sort((a, b) => b[1].size - a[1].size || b[0].length - a[0].length);
+    return { chapter, acceptedProfiles: group.length, repeatedSevenWordPhrases: shared.length, examples: shared.slice(0, 3).map(([phrase, ids]) => ({ phrase, profiles: [...ids] })) };
+  });
+  return { acceptedChapters: accepted.length, aspects, scenarioTimes, repetition };
 }
