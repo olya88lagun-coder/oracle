@@ -43,8 +43,15 @@ describe("buildConclusionPrompt", () => {
     expect(prompt.system.indexOf("не достойны")).toBeLessThan(prompt.system.indexOf("1000–1500"));
     expect(prompt.system.indexOf("абзацем-итогом")).toBeLessThan(prompt.system.indexOf("1000–1500"));
     expect(prompt.system).toContain("21:00");
-    expect(prompt.system).toContain("если repeated пусто");
+    expect(prompt.system).toContain("Если repeated пусто");
     const retry = buildConclusionPrompt(conclusion("outcome"), "Прошлый ответ отклонён: проверка подсказки.");
     expect(retry.system.indexOf("1000–1500")).toBeLessThan(retry.system.lastIndexOf("Прошлый ответ отклонён"));
   });
+});
+
+test("the guide and every chapter separate chance from behaviour", () => {
+  expect(buildGuidePrompt(guide).system).toContain("Броски кубика случайны");
+  for (const chapter of LILA_CONCLUSION_CHAPTERS) {
+    expect(buildConclusionPrompt(conclusion(chapter)).system).toContain("не являются доказательством привычек");
+  }
 });
