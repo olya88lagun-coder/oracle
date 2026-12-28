@@ -90,3 +90,21 @@ describe("editorial quality", () => {
     }
   });
 });
+
+describe("editorial grammar", () => {
+  test("declines first-period duration and avoids nested question punctuation in all nine paths", () => {
+    const periods = new Set<number>();
+    for (let i = 1; i <= 9; i++) {
+      const { thread, text } = sample(`1990-01-0${i}`, 2026);
+      const length = 36 - thread.lifePath;
+      periods.add(length);
+      const expected = length === 31 ? "год" : length >= 32 && length <= 34 ? "года" : "лет";
+      expect(text).toContain(`= ${length} ${expected}.`);
+      expect(text).not.toMatch(/\?»\?/);
+    }
+    expect(periods.size).toBe(9);
+    const { text } = sample("1990-07-15", 2026);
+    expect(text).toContain("31 год.");
+    expect(text).toContain("Вернитесь к вопросу:");
+  });
+});
