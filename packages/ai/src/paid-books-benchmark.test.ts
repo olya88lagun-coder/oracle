@@ -93,3 +93,30 @@ test("regression: aspect retry has no conflicting instruction to reproduce label
   const raw = JSON.stringify({aspects:[{id:1,text:"Луна помогает замечать настроение. ".repeat(6)}]});
   expect(evaluateBenchmarkAnswer(item, raw)).toMatchObject({accepted:false,reason:"chart_facts",detail:expect.stringContaining("повторены расчётные термины")});
 });
+
+
+test("opt-in retries preserve first-pass diagnostics and never replace rejected chapters with fallback", async () => {
+  const item = paidBookBenchmarkCases(1).find(c => c.id.endsWith("/natal/aspects"))!;
+  if (item.product !== "natal") throw new Error("wrong case");
+  const failed = JSON.stringify({aspects:[{id:1,text:"Луна помогает замечать настроение. ".repeat(6)}]});
+  const good = JSON.stringify({aspects:item.input.aspectFacts!.map((_, i) => ({id:i+1, text:`В ситуации ${i+1} может возникнуть желание согласиться сразу, хотя одновременно нужно обдумать условия. Попробуйте назвать одно условие и спросить, подходит ли оно собеседнику.`}))});
+  let count = 0;
+  const rows = await runPaidBookBenchmark({name:"mock", async complete(prompt) {
+    if (++count === 1) return failed;
+    expect(prompt.system).toContain("повторены расчётные термины");
+    expect(JSON.parse(prompt.user).rejectedDraft).toBe(failed);
+    return good;
+  }}, [item], 60_000, 3);
+  expect(count).toBe(2);
+  expect(rows[0]).toMatchObject({accepted:true,firstPassAccepted:false,attempt:2,raw:good,attempts:[{accepted:false,reason:"chart_facts",rejectedRaw:failed},{accepted:true,reason:null}]});
+  const exhausted = await runPaidBookBenchmark({name:"mock", async complete(){return failed;}}, [item], 60_000, 3);
+  expect(exhausted[0]).toMatchObject({accepted:false,firstPassAccepted:false,attempt:3,raw:failed});
+});
+
+test("work selects JSON paragraphs on both first attempt and schema retry", () => {
+  const item = paidBookBenchmarkCases(1).find(c => c.id.endsWith("/natal/work"))!;
+  if (item.product !== "natal") throw new Error("wrong case");
+  expect(benchmarkPrompt(item).system).toContain('{"paragraphs"');
+  expect(buildNatalPrompt(item.input, "schema").system).toContain('{"paragraphs"');
+  expect(benchmarkPrompt(item).system).not.toContain("Ответ — только текст главы");
+});
