@@ -37,6 +37,9 @@ export function natalFactError(input: NatalChapterInput, text: string): string |
     }
     const ruler = new RegExp("(?<![а-я0-9])" + title + "[^.!?;]{0,90}[;,.]?\\s*его\\s+управитель\\s*[-:]?\\s*([а-я]+)", "g");
     for (const m of value.matchAll(ruler)) if (m[1] !== norm(h.ruler)) return `Дом ${n}: управитель — ${h.ruler}`;
+    // Каноническое «управитель второго дома — Луна» тоже проверяем.
+    const direct = new RegExp("(?<![а-я])управитель\\s+(?:" + ORDINALS[n - 1] + "[а-я]*\\s+дома|" + n + "(?:-го)?\\s+дома|дома\\s+" + n + ")\\s*[-:]\\s*([а-я]+)", "g");
+    for (const m of value.matchAll(direct)) if (m[1] !== norm(h.ruler)) return `Дом ${n}: управитель — ${h.ruler}`;
   }
   // В главе аспектов модель обязана перенести каждую рассчитанную строку целиком:
   // это связывает пару, тип, оба положения и орбис, а не проверяет слова по отдельности.
