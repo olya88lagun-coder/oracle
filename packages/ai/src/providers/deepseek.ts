@@ -23,6 +23,8 @@ export function createDeepSeekWriter(p: {
           model: `gpt://${p.folderId}/${DEEPSEEK_MODEL}`,
           messages: [{ role: "system", content: prompt.system }, { role: "user", content: prompt.user }],
           temperature: 0.3,
+          // Рассуждения входят в лимит max_tokens; для структурированной главы оставляем бюджет на текст.
+          reasoning_effort: "low",
           max_tokens: p.maxTokens ?? 5000,
           stream: false,
         }),
