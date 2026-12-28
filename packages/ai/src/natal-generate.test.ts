@@ -59,7 +59,7 @@ describe("buildNatalChapterInputs", () => {
 describe("buildNatalPrompt", () => {
   test("states the rules and sends the input as JSON, with different answer formats for prose and the scenario", () => {
     const core = buildNatalPrompt(inputOf("core"));
-    expect(JSON.parse(core.user)).toEqual({ ...inputOf("core"), intro: expect.stringContaining("Гипотетическое знакомство") });
+    expect(JSON.parse(core.user)).toEqual({ ...inputOf("core"), material: inputOf("core").material.slice(0, -1), intro: expect.stringContaining("Гипотетическое знакомство") });
     expect(JSON.parse(core.user).intro).not.toBe(inputOf("core").intro);
     expect(core.system).toContain("на «вы»");
     expect(core.system).toContain("Нейтральный род");
@@ -465,4 +465,36 @@ test("growth and scenario use the house for a conditional scene rather than copy
     expect(JSON.parse(b.user).intro).toContain("общем плане группы");
     expect(a.system).not.toContain("Каждый вечер в 21:00 за столом");
   }
+});
+
+
+test("natal scenario sends only individual motives, not the stock weekend, quote or exercise", () => {
+  const input = inputOf("scenario");
+  const payload = JSON.parse(buildNatalPrompt(input).user);
+  expect(Object.keys(payload.scenarioDraft).sort()).toEqual(["pattern", "resource", "tension"]);
+  expect(payload.scenarioDraft.pattern).not.toContain("В компании обсуждают выходные");
+  expect(JSON.stringify(payload.scenarioDraft)).not.toContain("21:00");
+  expect(JSON.stringify(payload.scenarioDraft)).not.toContain("с удовольствием приду");
+  expect(input.scenarioDraft?.experiment).toContain("21:00");
+});
+
+test("mind, love, action and depth receive a chart-based scene and omit the fixed fallback exercise", () => {
+  for (const [chapter, planet] of [["mind", "Меркурий"], ["love", "Венера"], ["action", "Марс"], ["depth", "Уран"]] as const) {
+    const input = inputOf(chapter);
+    const a = JSON.parse(buildNatalPrompt({ ...input, facts: [{ name: planet, sign: "Овен", signIn: "Овне", house: 2 }] }).user);
+    const b = JSON.parse(buildNatalPrompt({ ...input, facts: [{ name: planet, sign: "Овен", signIn: "Овне", house: 11 }] }).user);
+    expect(a.intro).toContain("покупку");
+    expect(b.intro).toContain("общем плане группы");
+    expect(a.material).toEqual(input.material.slice(0, -1));
+  }
+});
+
+
+test("a noun's gender is not reader gender, but the actual malformed phrase is still rejected", () => {
+  const input = inputOf("scenario");
+  const value = JSON.parse(SCENARIO);
+  const scenario = { ...value, pattern: "Если в разговоре энтузиазм мог остаться незамеченным, можно уточнить ожидания.", experiment: "Каждый день в 20:00 дома запишите одно пожелание и ответ." };
+  expect(validateNatalChapter(input, JSON.stringify(scenario)).ok).toBe(true);
+  expect(validateNatalChapter(input, JSON.stringify({ ...scenario, pattern: "Вам хочется остаться незамеченным, но можно уточнить ожидания." }))).toMatchObject({ ok: false, reason: "gendered" });
+  expect(validateNatalChapter(input, JSON.stringify({ ...scenario, resource: "Можно включить фоновая музыка." }))).toMatchObject({ ok: false, reason: "punctuation" });
 });
