@@ -3,7 +3,7 @@ import { findStopPhrases } from "@oracle/content";
 import type { NatalChapterInput } from "./natal-input";
 import { natalProseLimits } from "./natal-prompt";
 import type { NatalChapter } from "./natal-fallback";
-import { concreteExperiment, describeAnswer, editorialFailure, extractJson, readProse, readScenario, readerGenderFailure, repeatsSource, type ValidationFailure } from "./validate";
+import { experimentFailure, investmentAdvice, describeAnswer, editorialFailure, extractJson, readProse, readScenario, readerGenderFailure, repeatsSource, type ValidationFailure } from "./validate";
 
 // Модель иногда пишет, что данных о доме нет («информация о положении планет в этом доме отсутствует»): читателю это не нужно
 const MISSING_DATA = /отсутству|нет\s+(данных|информации|сведений)|недостаточно\s+(данных|информации)|(данных|информации|сведений)[^.]{0,40}недостаточно|не\s+(указан|известн)/i;
@@ -93,6 +93,9 @@ function readAspectInterpretations(input: NatalChapterInput, raw: string): Natal
     if (byId.has(id)) return { ok: false, reason: "repeat", detail: `Повтор ID ${id}` };
     if (typeof item.text !== "string" || item.text.trim().length < 100 || item.text.trim().length > 480) return { ok: false, reason: "length", detail: `Интерпретация ID ${id}: нужно 100–480 знаков` };
     const text = item.text.trim();
+    if (investmentAdvice(text)) return { ok: false, reason: "stop_words", detail: `ID ${id}: совет о вложении денег недопустим; только бытовое наблюдение без финансовой рекомендации` };
+    if (/^\s*(?:вы\s+(?:любите|изучаете|умеете|стремитесь|хотите|цените|предпочитаете)|вам\s+(?:важно|хочется))(?=\s|[,.:!?])/iu.test(text)) return { ok: false, reason: "off_topic", detail: `ID ${id}: начни с условной ситуации, не с утверждения о читателе` };
+    if (/[—–]\s*получите\s+(?:благодарность|новые знакомства)|бер[её]те\s+дополнительную\s+нагрузку[^.!?]{0,45}успешно\s+справляетесь|поделившись[^.!?]{0,65}вы\s+почувствуете\s+(?:облегчение|ясность)/iu.test(text)) return { ok: false, reason: "stop_words", detail: `ID ${id}: не обещай результат, предложи сравнить наблюдения` };
     // Запрещаем повторные астрологические утверждения в свободном тексте: только жизненная трактовка.
     if (/(?<![а-яё])(?:солнц[а-яё]*|лун[а-яё]*|меркур[а-яё]*|венер[а-яё]*|марс[а-яё]*|юпитер[а-яё]*|сатурн[а-яё]*|уран[а-яё]*|нептун[а-яё]*|плутон[а-яё]*|асцендент[а-яё]*|орбис[а-яё]*|секстил[а-яё]*|трин[а-яё]*|оппозиц[а-яё]*|квадрат[а-яё]*|соединени[а-яё]*|знак[а-яё]*\s+зодиака|\d+[-–]?[йм]?\s+дом[а-яё]*)(?![а-яё])|\d\s*°/iu.test(text)) return { ok: false, reason: "chart_facts", detail: `ID ${id}: в интерпретации повторены расчётные термины` };
     byId.set(id, text);
@@ -132,8 +135,15 @@ export function validateNatalChapter(input: NatalChapterInput, raw: string): Nat
   if (editorial) return editorial === "off_topic" ? { ok: false, reason: editorial, detail: "Вступление: событие описано как факт биографии, а не условный пример" } : { ok: false, reason: editorial };
   if (findStopPhrases(text).length > 0) return { ok: false, reason: "stop_words" };
   if (input.chapter === "scenario" && OCCUPATION.test(text)) return { ok: false, reason: "occupation" };
-  if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
-  if (MISSING_DATA.test(text)) return { ok: false, reason: "missing_data" };
+  if (input.chapter === "scenario" && chapter.scenario) {
+    const detail = experimentFailure(chapter.scenario.experiment);
+    if (detail) return { ok: false, reason: "vague", detail };
+  }
+  // Это отсутствие пункта в условном плане работы, а не отсутствие данных карты.
+  const dataText = input.chapter === "work"
+    ? text.replace(/(?<![а-яё])не\s+указан[а-яё]*\s+в\s+(?:первоначальн[а-яё]*|исходн[а-яё]*|изначальн[а-яё]*)\s+(?:план[а-яё]*|договор[а-яё]*|списк[а-яё]*|расписан[а-яё]*)(?![а-яё])/giu, "не включено в условия задачи")
+    : text;
+  if (MISSING_DATA.test(dataText)) return { ok: false, reason: "missing_data", detail: "Не ссылайся на отсутствие расчётных данных карты; проверяй facts и houseFacts." };
   if (natalReaderGenderFailure(text)) return { ok: false, reason: "gendered", ...(input.chapter === "mind" ? { detail: "Род читателя или реплики; используйте безличные конструкции" } : {}) };
   if ((text.match(FILLER) ?? []).length > FILLER_LIMIT) return { ok: false, reason: "filler" };
   if (IMPORTANT_FORMULA.test(text) || (text.match(IMPORTANT_OPENERS) ?? []).length > IMPORTANT_LIMIT || (text.match(HOWEVER_OPENERS) ?? []).length > HOWEVER_LIMIT) return { ok: false, reason: "filler" };
