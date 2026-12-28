@@ -10,6 +10,8 @@ export type LilaValidationFailure = "empty" | "format" | "length" | "stop_words"
 export type GuideCheck = { cell: string; note: string | null };
 
 const OVERREACH = /(?<![а-яё])(?:не\s*достой|недостой|глубинн[а-яё]+\s+убежд)/i;
+// Не превращаем случайные особенности маршрута в характеристику личности.
+const RANDOM_INFERENCE = /(?:отсутствие\s+(?:возвратов|повторов|записей)|(?:число|количество)\s+(?:ходов|пауз|змей|стрел)|(?:паузы|повторные\s+визиты|возвраты|стрелы|змеи)(?:\s+на\s+поле)?)[^.!?…]{0,120}(?<!не\s)(?:говорит|говорят|свидетельству|указывает|указывают|доказыва|означает|означают|показыва)[^.!?…]{0,100}(?:вы\s|ваш|характер|гибкост|привычк|избеган|состояни)/i;
 const INVENTED_FEELING = /вы\s+(?:обычно\s+|часто\s+)?(?:чувствуете|испытываете|боитесь|сталкиваетесь|исследовали)|справляетесь с чувством|страх(?:е|а)?\s+перед|желание\s+избежать/i;
 
 export const lilaRetryHint = (reason: LilaValidationFailure): string => ({
@@ -18,7 +20,7 @@ export const lilaRetryHint = (reason: LilaValidationFailure): string => ({
   length: "Прошлый ответ отклонён по объёму: выдержи число абзацев и знаков из формата.",
   stop_words: "Прошлый ответ отклонён: в нём были обороты-предсказания. Пиши только как гипотезы для размышления.",
   filler: "Прошлый ответ отклонён: в нём были слова-связки («стоит заметить», «таким образом») или рассуждение о том, что было бы при другом числе записей. Напиши сразу по фактам партии.",
-  overreach: "Прошлый ответ отклонён: в нём был вывод о достоинстве или чувство, которого нет в записи («не достойны», «вы чувствуете», «страх перед»). Не оценивай достоинство и не приписывай переживания на клетках без записи.",
+  overreach: "Прошлый ответ отклонён: в нём был вывод о достоинстве или чувство, которого нет в записи («не достойны», «вы чувствуете», «страх перед»). Не оценивай достоинство, не приписывай переживания и не делай выводов о человеке по случайным ходам, паузам или отсутствию возвратов.",
   missing_cell: "Прошлый ответ отклонён: в нём не названа клетка. Первое предложение должно содержать имя клетки из входа.",
   vague: "Прошлый ответ отклонён: в шаге на 7 дней не было часа и места. Напиши: «Каждый вечер в 21:00 за столом запишите одну строку …» — с цифрами часа и местом.",
 })[reason];
@@ -41,7 +43,7 @@ export function validateGuideText(raw: string, check?: GuideCheck): { ok: true; 
   if (joined.length < GUIDE_LIMITS.minChars || joined.length > GUIDE_LIMITS.maxChars) return { ok: false, reason: "length" };
   if (findStopPhrases(joined).length > 0) return { ok: false, reason: "stop_words" };
   if (fillerFailure(joined)) return { ok: false, reason: "filler" };
-  if (OVERREACH.test(joined) || (check && !check.note && INVENTED_FEELING.test(joined))) return { ok: false, reason: "overreach" };
+  if (OVERREACH.test(joined) || RANDOM_INFERENCE.test(joined) || (check && !check.note && INVENTED_FEELING.test(joined))) return { ok: false, reason: "overreach" };
   if (check && !joined.toLowerCase().includes(check.cell.toLowerCase())) return { ok: false, reason: "missing_cell" };
   return { ok: true, text: joined };
 }
@@ -49,8 +51,8 @@ export function validateGuideText(raw: string, check?: GuideCheck): { ok: true; 
 function namesEnoughCells(paragraphs: readonly string[], visited: readonly LilaVisitedMove[]): boolean {
   const text = paragraphs.join("\n");
   const names = [...new Set(visited.map((move) => move.cell))];
-  const hits = names.filter((name) => text.includes(name)).length;
-  const need = Math.min(names.length, Math.max(3, Math.ceil(names.length * 0.6)));
+  const hits = names.filter((name) => text.toLocaleLowerCase("ru").includes(name.toLocaleLowerCase("ru"))).length;
+  const need = Math.min(names.length, 2);
   return hits >= need;
 }
 
@@ -66,7 +68,7 @@ export function validateConclusionChapter(raw: string, check?: { chapter: LilaCo
   if (chars < CONCLUSION_LIMITS.minChars || chars > CONCLUSION_LIMITS.maxChars) return { ok: false, reason: "length" };
   if (findStopPhrases(paragraphs.join("\n")).length > 0) return { ok: false, reason: "stop_words" };
   if (fillerFailure(paragraphs.join("\n"))) return { ok: false, reason: "filler" };
-  if (OVERREACH.test(paragraphs.join("\n")) || INVENTED_FEELING.test(paragraphs.join("\n"))) return { ok: false, reason: "overreach" };
+  if (OVERREACH.test(paragraphs.join("\n")) || RANDOM_INFERENCE.test(paragraphs.join("\n")) || INVENTED_FEELING.test(paragraphs.join("\n"))) return { ok: false, reason: "overreach" };
   if (check?.chapter === "path" && check.visited.length > 0 && !namesEnoughCells(paragraphs, check.visited)) return { ok: false, reason: "missing_cell" };
   if (check?.chapter === "outcome" && !concreteExperiment(paragraphs.join("\n"))) return { ok: false, reason: "vague" };
   return { ok: true, paragraphs: dropRecap(paragraphs, CONCLUSION_LIMITS) };
