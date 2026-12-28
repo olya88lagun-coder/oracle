@@ -8,7 +8,10 @@ type PaymentBody = {
   id?: unknown;
   status?: unknown;
   paid?: unknown;
-  amount?: { value?: unknown };
+  amount?: { value?: unknown; currency?: unknown };
+  test?: unknown;
+  recipient?: { account_id?: unknown };
+  refunded_amount?: { value?: unknown; currency?: unknown };
   metadata?: { purchase_id?: unknown };
   confirmation?: { confirmation_url?: unknown };
 };
@@ -50,10 +53,22 @@ export function createYooKassaGateway(p: { shopId: string; secretKey: string; fe
       return parsePayment((await response.json()) as PaymentBody);
     },
     async getPayment(paymentId) {
-      const response = await p.fetchFn(`${base}/payments/${encodeURIComponent(paymentId)}`, { headers: { authorization } });
+      const response = await p.fetchFn(`${base}/payments/${encodeURIComponent(paymentId)}`, {
+        headers: { authorization }, cache: "no-store", signal: AbortSignal.timeout(8_000),
+      });
       if (response.status === NOT_FOUND) return null;
       if (!response.ok) throw new Error(`YooKassa get payment responded ${response.status}`);
-      return parsePayment((await response.json()) as PaymentBody);
+      const body = (await response.json()) as PaymentBody;
+      const payment = parsePayment(body);
+      if (payment.id !== paymentId || body.recipient?.account_id !== p.shopId ||
+          body.test !== p.secretKey.startsWith("test_") || body.amount?.currency !== "RUB") {
+        throw new Error("YooKassa payment identity or currency mismatch");
+      }
+      const refund = body.refunded_amount;
+      if (refund !== undefined && (refund?.currency !== "RUB" || valueToKopecks(refund.value) !== 0)) {
+        throw new Error("YooKassa payment refund requires review");
+      }
+      return payment;
     },
   };
 }
