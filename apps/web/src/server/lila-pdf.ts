@@ -118,7 +118,8 @@ function drawOverview(ctx: Ctx, visits: ReadonlyMap<number, number>) {
   ];
   stats.forEach(([value, label], index) => drawStat(doc, MARGIN.left + index * (statWidth + gap), statsTop, statWidth, value, label));
 
-  const cardWidth = (CONTENT_WIDTH - (GRID_COLUMNS - 1) * GRID_GAP) / GRID_COLUMNS;
+  const columns = visits.size > 12 ? 5 : GRID_COLUMNS;
+  const cardWidth = (CONTENT_WIDTH - (columns - 1) * GRID_GAP) / columns;
   const cardHeight = cardWidth + 38;
   let y = statsTop + 58 + 28;
   let column = 0;
@@ -134,10 +135,12 @@ function drawOverview(ctx: Ctx, visits: ReadonlyMap<number, number>) {
       doc.roundedRect(x + cardWidth - 34, y + 6, 28, 18, 9).fill(COLORS.coverBg);
       doc.font("bodyBold").fontSize(9).fillColor(COLORS.gold).text(`×${count}`, x + cardWidth - 34, y + 11, { width: 28, align: "center", lineBreak: false });
     }
-    doc.font("bodyBold").fontSize(9).fillColor(COLORS.ink).text(cellName(cell), x, y + cardWidth + 7, { width: cardWidth, lineBreak: false, ellipsis: true });
+    const name = cellName(cell);
+    const nameWidth = doc.font("bodyBold").fontSize(9).widthOfString(name);
+    doc.fontSize(Math.max(7, Math.min(9, 9 * cardWidth / nameWidth))).fillColor(COLORS.ink).text(name, x, y + cardWidth + 7, { width: cardWidth, lineBreak: false, ellipsis: true });
     doc.font("body").fontSize(8).fillColor(COLORS.muted).text(`клетка ${cell}`, x, y + cardWidth + 21, { width: cardWidth, lineBreak: false });
     column += 1;
-    if (column === GRID_COLUMNS) {
+    if (column === columns) {
       column = 0;
       y += cardHeight + 6;
     }
@@ -206,20 +209,23 @@ function drawMoves(ctx: Ctx) {
   doc.font("bodyBold").fontSize(8.5).fillColor(COLORS.accent).text("ПАРТИЯ ЦЕЛИКОМ", MARGIN.left, MARGIN.top, { width: CONTENT_WIDTH, characterSpacing: 1.6 });
   doc.font("display").fontSize(30).fillColor(COLORS.ink).text("Ход за ходом", MARGIN.left, doc.y + 6, { width: CONTENT_WIDTH });
   doc.y += 14;
-  const textX = MARGIN.left + THUMB + 16;
-  const textWidth = CONTENT_WIDTH - THUMB - 16;
+  const compact = moves.length > 10 && moves.length <= 14;
+  const thumb = compact ? 36 : THUMB;
+  const rowGap = compact ? 5 : 10;
+  const textX = MARGIN.left + thumb + 16;
+  const textWidth = CONTENT_WIDTH - thumb - 16;
   moves.forEach((move, index) => {
     doc.font("body").fontSize(10);
     const noteHeight = move.note ? doc.heightOfString(move.note, { width: textWidth - 20, lineGap: 2.5 }) + 14 : 0;
-    const rowHeight = (move.note ? 34 + noteHeight : THUMB) + 10;
+    const rowHeight = Math.max(thumb, move.note ? 34 + noteHeight : 0) + rowGap;
     ensureSpace(doc, rowHeight);
     const top = doc.y;
     // Нить между миниатюрами — путь от хода к ходу
-    if (index < moves.length - 1) doc.lineWidth(1).strokeColor(COLORS.gold).opacity(0.6).moveTo(MARGIN.left + THUMB / 2, top + THUMB + 2).lineTo(MARGIN.left + THUMB / 2, top + rowHeight - 2).stroke().opacity(1);
+    if (index < moves.length - 1) doc.lineWidth(1).strokeColor(COLORS.gold).opacity(0.6).moveTo(MARGIN.left + thumb / 2, top + thumb + 2).lineTo(MARGIN.left + thumb / 2, top + rowHeight - 2).stroke().opacity(1);
     const pause = move.landed === move.from;
-    if (pause) doc.font("bodyBold").fontSize(15).fillColor(COLORS.accent).text("II", MARGIN.left, top + 14, { width: THUMB, align: "center" });
-    else drawCellImage(ctx, move.to, MARGIN.left, top, THUMB, THUMB, 6);
-    doc.lineWidth(0.6).strokeColor(COLORS.gold).roundedRect(MARGIN.left, top, THUMB, THUMB, 6).stroke();
+    if (pause) doc.font("bodyBold").fontSize(15).fillColor(COLORS.accent).text("II", MARGIN.left, top + 14, { width: thumb, align: "center" });
+    else drawCellImage(ctx, move.to, MARGIN.left, top, thumb, thumb, 6);
+    doc.lineWidth(0.6).strokeColor(COLORS.gold).roundedRect(MARGIN.left, top, thumb, thumb, 6).stroke();
     doc.font("bodyBold").fontSize(8).fillColor(COLORS.accent).text(`ХОД ${move.n}`, textX, top + 2, { width: textWidth, characterSpacing: 1.2, lineBreak: false });
     const route = pause ? "Пауза" : move.landed === move.to ? cellName(move.to) : `${move.landed} · ${cellName(move.landed)} — ${move.to} · ${cellName(move.to)}`;
     const routeWidth = doc.font("display").fontSize(14).widthOfString(route);
