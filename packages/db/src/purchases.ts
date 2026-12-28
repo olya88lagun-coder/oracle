@@ -159,3 +159,16 @@ export async function markReceiptSent(db: Database, purchaseId: string, sentAt: 
     .returning({ id: purchases.id });
   return updated.length > 0;
 }
+
+// Курсор по уникальному id платежа, чтобы зависшие заказы не блокировали следующие страницы.
+export async function pendingPaymentPage(db: Database, since: Date, after: string, limit: number) {
+  return db.select({ paymentId: purchases.yookassaPaymentId, createdAt: purchases.createdAt })
+    .from(purchases)
+    .where(and(
+      eq(purchases.status, "pending"), isNull(purchases.paidAt), gt(purchases.amountKopecks, 0),
+      gte(purchases.createdAt, since), gt(purchases.yookassaPaymentId, after),
+      sql`${purchases.yookassaPaymentId} NOT LIKE 'fake-%'`,
+    ))
+    .orderBy(asc(purchases.yookassaPaymentId))
+    .limit(limit);
+}

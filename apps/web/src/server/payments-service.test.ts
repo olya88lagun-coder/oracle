@@ -1,3 +1,6 @@
+import { attachPayment, createPurchase } from "@oracle/db";
+import { createPaymentWatch } from "./payment-watch";
+import { createYooKassaGateway } from "./payments/yookassa";
 import type { GenerateNatalReportJob, GenerateReportJob, GenerateThreadReportJob } from "@oracle/core";
 import { createLilaGame, createTestDb, getBirthDate, finishLilaGame, getActiveLilaGame, getLilaGameByPurchase, getPurchase, listReceiptsToSend, saveBirthDate, saveReport, seedUser, type Database } from "@oracle/db/testing";
 import { afterEach, beforeEach, describe, expect, test, vi, type Mock } from "vitest";
@@ -647,4 +650,50 @@ test("owner repeat preserves the natal snapshot and starts a new job without a c
   expect(enqueueNatal).toHaveBeenCalledWith({ purchaseId: id });
   expect(store.size).toBe(0);
   expect(await getBirthDate(db, userId)).toBe(DATE);
+});
+
+describe("payment reconciliation without a browser", () => {
+  async function pending(paymentId: string, amountKopecks = 39000) {
+    const purchase = await createPurchase(db, { userId, product: "matrix_report", birthDate: DATE, receiptEmail: "test@example.org", amountKopecks });
+    await attachPayment(db, purchase.id, { paymentId, confirmationUrl: "https://example.org/pay" });
+    return purchase.id;
+  }
+
+  test("recovers after a timeout and handles a concurrent return exactly once", async () => {
+    const purchaseId = await pending("pay-1");
+    const fetchFn = vi.fn().mockRejectedValueOnce(new Error("timeout")).mockImplementation(async () => Response.json({
+      id: "pay-1", status: "succeeded", paid: true, recipient: { account_id: "123" }, test: false,
+      metadata: { purchase_id: purchaseId }, amount: { value: "390.00", currency: "RUB" },
+    }));
+    deps.gateway = createYooKassaGateway({ shopId: "123", secretKey: "live_mock", fetchFn });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const check = createPaymentWatch();
+    await check(deps);
+    expect((await getPurchase(db, purchaseId))?.status).toBe("pending");
+    expect(enqueue).not.toHaveBeenCalled();
+    await Promise.all([check(deps), syncPayment(deps, "pay-1")]);
+    expect((await getPurchase(db, purchaseId))?.status).toBe("succeeded");
+    await check(deps);
+    expect(enqueue.mock.calls).toEqual([[{ purchaseId }]]);
+  });
+
+  test("skips fake, free and stale orders and rotates past a full page of pending orders", async () => {
+    await pending("fake-1");
+    await pending("free", 0);
+    for (let i = 0; i < 20; i++) await pending("a-" + i);
+    const purchaseId = await pending("z-paid");
+    store.set("z-paid", { id: "z-paid", purchaseId, status: "succeeded", paid: true, amountKopecks: 39000, confirmationUrl: null });
+    const read = vi.spyOn(gateway, "getPayment");
+    const check = createPaymentWatch();
+    now = new Date(Date.now() + 20 * 60_000);
+    await check(deps);
+    expect(read).toHaveBeenCalledTimes(20);
+    await check(deps);
+    expect(enqueue.mock.calls).toEqual([[{ purchaseId }]]);
+    await check(deps);
+    expect(read).toHaveBeenCalledTimes(21);
+    now = new Date(Date.now() + 25 * 60 * 60_000);
+    await createPaymentWatch()(deps);
+    expect(read).toHaveBeenCalledTimes(21);
+  });
 });

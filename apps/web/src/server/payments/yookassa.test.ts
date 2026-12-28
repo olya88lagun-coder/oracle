@@ -6,6 +6,8 @@ const PAYMENT = {
   id: "2c5a-pay",
   status: "pending",
   paid: false,
+  recipient: { account_id: "1" },
+  test: false,
   amount: { value: "290.00", currency: "RUB" },
   metadata: { purchase_id: "purchase-1" },
   confirmation: { type: "redirect", confirmation_url: "https://yoomoney.ru/checkout/payments/v2/contract?orderId=2c5a-pay" },
@@ -39,6 +41,18 @@ describe("createYooKassaGateway", () => {
     expect(fetchFn.mock.calls[0]![0]).toBe(`${YOOKASSA_API_URL}/payments/2c5a-pay`);
     expect(await gateway.getPayment("missing")).toBeNull();
     await expect(gateway.getPayment("broken")).rejects.toThrow(/500/);
+  });
+
+  test.each([
+    { id: "other" }, { test: true }, { test: undefined }, { recipient: { account_id: "2" } },
+    { amount: { value: "290.00", currency: "USD" } },
+    { refunded_amount: { value: "0.01", currency: "RUB" } },
+    { refunded_amount: { value: "290.00", currency: "RUB" } },
+    { refunded_amount: {} },
+  ])("does not accept an unverified live payment %o", async (changes) => {
+    const fetchFn = vi.fn().mockResolvedValue(json({ ...PAYMENT, status: "succeeded", paid: true, ...changes }));
+    const gateway = createYooKassaGateway({ shopId: "1", secretKey: "live_secret", fetchFn });
+    await expect(gateway.getPayment(PAYMENT.id)).rejects.toThrow(/YooKassa/);
   });
 
   test("rejects a malformed payment body", async () => {
