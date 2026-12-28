@@ -1,0 +1,45 @@
+import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, type ReportWriter } from "@oracle/ai";
+import { writeFile } from "node:fs/promises";
+
+// Явный ручной запуск: только синтетические карты, без БД и без клиентских заказов.
+const env = process.env;
+const fixtureCount = env.BENCHMARK_FIXTURES ?? "1";
+if (!["1", "3"].includes(fixtureCount)) throw new Error("BENCHMARK_FIXTURES must be 1 or 3");
+const credentials = ["GIGACHAT_AUTH_KEY", "YANDEX_AI_API_KEY", "YANDEX_AI_FOLDER_ID"] as const;
+for (const name of credentials) if (!env[name]) throw new Error(`Missing ${name}`);
+if (!/^[a-z0-9]+$/.test(env.YANDEX_AI_FOLDER_ID!)) throw new Error("Invalid YANDEX_AI_FOLDER_ID");
+const cases = paidBookBenchmarkCases().filter(c => fixtureCount === "3" || c.id.startsWith("fixture-1/"));
+type Usage = { promptTokens: number; completionTokens: number; requestsWithUsage: number };
+function tracker() {
+  const totals: Usage = { promptTokens: 0, completionTokens: 0, requestsWithUsage: 0 };
+  const onUsage = (value: unknown) => {
+    if (!value || typeof value !== "object") return;
+    const usage = value as { prompt_tokens?: unknown; completion_tokens?: unknown };
+    if (typeof usage.prompt_tokens !== "number" || typeof usage.completion_tokens !== "number") return;
+    totals.promptTokens += usage.prompt_tokens;
+    totals.completionTokens += usage.completion_tokens;
+    totals.requestsWithUsage++;
+  };
+  return { totals, onUsage };
+}
+const giga = tracker(), deep = tracker();
+const writers: [ReportWriter, Usage][] = [
+  [createGigaChatWriter({ authKey: env.GIGACHAT_AUTH_KEY!, scope: env.GIGACHAT_SCOPE ?? "GIGACHAT_API_PERS", model: "GigaChat-2-Max", maxTokens: 5000, fetchFn: fetch, onUsage: giga.onUsage }), giga.totals],
+  [createDeepSeekWriter({ apiKey: env.YANDEX_AI_API_KEY!, folderId: env.YANDEX_AI_FOLDER_ID!, maxTokens: 5000, fetchFn: fetch, onUsage: deep.onUsage }), deep.totals],
+];
+const reports = [];
+for (const [writer, usage] of writers) {
+  // Один и тот же запрос, без повторов и подмены модели.
+  const rows = await runPaidBookBenchmark(writer, cases);
+  const products = ["matrix", "natal"].map(product => {
+    const selected = rows.filter(r => r.id.includes(`/${product}/`));
+    return { product, accepted: selected.filter(r => r.accepted).length, total: selected.length };
+  });
+  const reasons: Record<string, number> = {};
+  for (const row of rows) if (row.reason) reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
+  const durations = rows.map(row => row.elapsedMs).sort((a,b) => a-b);
+  const p95Ms = durations[Math.ceil(durations.length * 0.95) - 1];
+  reports.push({ model: writer.model, products, reasons, usage, p95Ms, rows });
+  console.log(JSON.stringify({ model: writer.model, products, reasons, usage, p95Ms }));
+}
+await writeFile(env.BENCHMARK_OUTPUT ?? "paid-books-benchmark-results.json", JSON.stringify({ date: new Date().toISOString(), fixtureCount, reports }, null, 2), { mode: 0o600, flag: "wx" });
