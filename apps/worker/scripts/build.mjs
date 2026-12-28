@@ -25,3 +25,8 @@ await build({
   outfile: "dist/benchmark-paid-books.mjs",
   logLevel: "info",
 });
+
+// Изолированный ручной тест Лилы, доступный в контейнере.
+await build({
+  entryPoints: ["src/benchmark-lila.ts"], bundle: true, platform: "node", format: "esm", target: "node24", outfile: "dist/benchmark-lila.mjs", logLevel: "info",
+});
