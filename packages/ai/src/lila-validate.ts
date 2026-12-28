@@ -64,13 +64,13 @@ export function validateConclusionChapter(raw: string, check?: { chapter: LilaCo
   if (!text) return { ok: false, reason: "empty" };
   const paragraphs = splitParagraphs(text);
   if (looksFormatted(paragraphs, text)) return { ok: false, reason: "format" };
-  if (paragraphs.length < CONCLUSION_LIMITS.minParagraphs || paragraphs.length > CONCLUSION_LIMITS.maxParagraphs) {
+  if (paragraphs.length < CONCLUSION_LIMITS.minParagraphs || paragraphs.length > (check?.chapter === "path" ? 3 : CONCLUSION_LIMITS.maxParagraphs)) {
     return { ok: false, reason: paragraphs.length < CONCLUSION_LIMITS.minParagraphs ? "format" : "length" };
   }
   const chars = paragraphs.join("").length;
   // Для скудного исходного материала не требуем искусственно раздувать главу.
-  const sparse = check?.chapter === "noticed" && check.notes !== undefined && check.notes.length <= 2 || check?.chapter === "path" && check.notes !== undefined && check.notes.length === 0;
-  if (chars < (sparse ? 420 : CONCLUSION_LIMITS.minChars) || chars > CONCLUSION_LIMITS.maxChars) return { ok: false, reason: "length" };
+  const sparse = check?.chapter === "path" || check?.chapter === "noticed" && check.notes !== undefined && check.notes.length <= 2;
+  if (chars < (sparse ? 420 : CONCLUSION_LIMITS.minChars) || chars > (check?.chapter === "path" ? 1200 : CONCLUSION_LIMITS.maxChars)) return { ok: false, reason: "length" };
   if (findStopPhrases(paragraphs.join("\n")).length > 0) return { ok: false, reason: "stop_words" };
   if (fillerFailure(paragraphs.join("\n"))) return { ok: false, reason: "filler" };
   if (OVERREACH.test(paragraphs.join("\n")) || (RANDOM_INFERENCE.test(paragraphs.join("\n")) || RANDOM_CAUSE.test(paragraphs.join("\n"))) || INVENTED_FEELING.test(paragraphs.join("\n"))) return { ok: false, reason: "overreach" };
@@ -83,7 +83,8 @@ export function validateConclusionChapter(raw: string, check?: { chapter: LilaCo
       const name = norm(match[1]!);
       if (known.has(name) && !allowed.has(name)) return { ok: false, reason: "route_fact" };
     }
-    if (check.chapter === "path" && check.facts.reachedGoal && !norm(joined).includes("космическое сознание")) return { ok: false, reason: "route_fact" };
+    // The route is rendered by the application; model prose must not retell it.
+    if (check.chapter === "path" && /(?:после\s+клетки|\b\d+\s*(?:-й\s+)?ход|(?<![а-яё])зме[яёйиьюе](?![а-яё])|(?<![а-яё])стрел[ауыойе]?(?![а-яё])|(?:вы|фишка|путь|маршрут|партия)\s+(?:сначала\s+|затем\s+|неоднократно\s+)?(?:начал[асиь]*|попал[аи]*|оказал[асиь]*|переш[её]л[аи]*|вернул[асиь]*|прив[её]л[аи]*|остановил[асиь]*|дош[её]л[аи]*|посетил[аи]*|завершил[асиь]*))/iu.test(joined)) return { ok: false, reason: "route_fact" };
     if (!check.visited.length && /(?:вы\s+(?:посетили|прошли|изучали)|партия\s+приводила|на\s+клетке\s+«|посетили\s+разные\s+клетки|внимательн[а-яё]*\s+изучени[а-яё]*\s+игрового)/i.test(joined)) return { ok: false, reason: "route_fact" };
     if (check.notes?.length === 0 && /(?:вы\s+(?:записали|заметили|отметили|осознали|обнаружили)|в\s+ваших\s+записях\s+(?:звучит|появил[а-яё]*))/i.test(joined)) return { ok: false, reason: "route_fact" };
   }
