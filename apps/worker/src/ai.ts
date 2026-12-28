@@ -1,8 +1,9 @@
-import { createGigaChatWriter, type ReportWriter } from "@oracle/ai";
+import { createDeepSeekWriter, createGigaChatWriter, type ReportWriter } from "@oracle/ai";
 import type { AiConfig } from "./env";
 
 // Без провайдера разборы собираются из блоков — так работают локальная разработка и сквозные тесты
 export function createWriter(config: AiConfig, fetchFn: typeof fetch, paid = false): ReportWriter | null {
+  if (paid && config.paidDeepSeek) return createDeepSeekWriter({ ...config.paidDeepSeek, fetchFn });
   if (config.provider === "gigachat") return createGigaChatWriter({ authKey: config.authKey, scope: config.scope, model: paid ? config.paidModel ?? "GigaChat-2-Max" : config.model, maxTokens: paid ? 5000 : undefined, fetchFn });
   return null;
 }

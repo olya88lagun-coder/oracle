@@ -15,3 +15,5 @@ export { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
 export { buildNatalPrompt, NATAL_PROSE_LIMITS } from "./natal-prompt";
 export { validateNatalChapter } from "./natal-validate";
 export { fallbackNatalChapter, generateNatalChapter, generateNatalReport } from "./natal-generate";
+export { createDeepSeekWriter, DEEPSEEK_MODEL, YANDEX_CHAT_URL } from "./providers/deepseek";
+export { paidBookBenchmarkCases, runPaidBookBenchmark } from "./paid-books-benchmark";

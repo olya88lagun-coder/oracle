@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { ReportWriter } from "../writer";
 
 export const GIGACHAT_OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth";
-export const GIGACHAT_CHAT_URL = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions";
+export const GIGACHAT_CHAT_URL = "https://api.giga.chat/v1/chat/completions";
 const DEFAULT_MODEL = "GigaChat";
 const REFRESH_MARGIN_MS = 60_000;
 const UNAUTHORIZED = 401;
 
 type Token = { value: string; expiresAt: number };
-type ChatBody = { choices?: { finish_reason?: string; message?: { content?: unknown } }[] };
+type ChatBody = { usage?: unknown; choices?: { finish_reason?: string; message?: { content?: unknown } }[] };
 
 export function createGigaChatWriter(p: {
   authKey: string;
@@ -19,6 +19,7 @@ export function createGigaChatWriter(p: {
   // Модель задаётся переменной окружения воркера
   model?: string;
   maxTokens?: number;
+  onUsage?: (usage: unknown) => void;
 }): ReportWriter {
   const now = p.now ?? Date.now;
   let token: Token | null = null;
@@ -65,6 +66,7 @@ export function createGigaChatWriter(p: {
       if (response.status === UNAUTHORIZED) token = null;
       if (!response.ok) throw new Error(`GigaChat responded ${response.status}`);
       const body = (await response.json()) as ChatBody;
+      p.onUsage?.(body.usage);
       if (body.choices?.[0]?.finish_reason === "length") throw new Error("GigaChat output truncated");
       if (body.choices?.[0]?.finish_reason === "content_filter") throw new Error("GigaChat content filtered");
       const content = body.choices?.[0]?.message?.content;
