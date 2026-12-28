@@ -26,13 +26,15 @@ describe("public product examples", () => {
     expect(replay.results.map((move) => move.to)).toEqual(DEMO_MOVES.map((move) => move.to));
     expect(DEMO_MOVES).toHaveLength(10);
     expect(DEMO_CONCLUSION.map((chapter) => chapter.id)).toEqual(LILA_CONCLUSION_CHAPTERS);
-    expect(DEMO_CONCLUSION[0]?.paragraphs.join(" ")).toContain(DEMO_INTENTION.replace(/^К/, "к").replace(/\?$/, ""));
+    expect(DEMO_CONCLUSION[0]?.paragraphs.join(" ")).toContain("рабочую неделю");
+    expect(DEMO_CONCLUSION[0]?.paragraphs[0]).toContain("с клетки «Зависть» на клетку «Алчность» (змея), ходы 3, 4, 5, 6");
+    expect(DEMO_CONCLUSION[0]?.paragraphs[0]).toContain("последняя клетка — «Хорошая компания»");
     expect(DEMO_CONCLUSION.every((chapter) => chapter.source === "ai")).toBe(true);
   });
   test("the normal PDF builders accept both complete examples", async () => {
     const assetsDir = pdfAssetsDir();
     const report = await buildReportPdf({ matrix: DEMO_MATRIX, birthDate: "1990-01-15", chapters: DEMO_REPORT, assetsDir, demo: true });
-    const lila = await buildLilaPdf({ intention: DEMO_INTENTION, movesCount: DEMO_MOVES.length, finishedAt: new Date("2026-11-23T10:00:00Z"), chapters: DEMO_CONCLUSION, moves: DEMO_MOVES, assetsDir, demo: true });
+    const lila = await buildLilaPdf({ intention: DEMO_INTENTION, movesCount: DEMO_MOVES.length, finishedAt: new Date("2026-12-28T10:00:00Z"), chapters: DEMO_CONCLUSION, moves: DEMO_MOVES, assetsDir, demo: true });
     const thread = await buildThreadReportPdf({ chapters: buildThreadReport(calculateLifeThread(DEMO_THREAD_BIRTH, DEMO_TODAY)!, numerologyText), birthDate: DEMO_THREAD_BIRTH, today: DEMO_TODAY, assetsDir, demo: true });
     expect(report.subarray(0, 5).toString()).toBe("%PDF-");
     expect(thread.subarray(0, 5).toString()).toBe("%PDF-");

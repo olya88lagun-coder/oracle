@@ -114,6 +114,6 @@ test("route facts are written by the engine, not by the model", async () => {
  const fake = writer(async () => safe);
  const result = await generateConclusion(fake,base,{attempts:1});
  expect(result[0]?.source).toBe("ai");
- expect(result[0]?.paragraphs[0]).toContain("«Зависть» → «Алчность» (змея), ход 2");
+ expect(result[0]?.paragraphs[0]).toContain("с клетки «Зависть» на клетку «Алчность» (змея), ход 2");
  expect(result[0]?.paragraphs[0]).toContain("последняя клетка — «Алчность»");
 });

@@ -42,7 +42,7 @@ function routeLead(input: ConclusionInput): string {
   const transitions = new Map<string, { label: string; moves: number[] }>();
   for (const move of input.visited) {
     if (!move.passage || !move.from) continue;
-    const label = `«${move.from}» → «${move.cell}» (${move.passage})`;
+    const label = `с клетки «${move.from}» на клетку «${move.cell}» (${move.passage})`;
     const item = transitions.get(label) ?? { label, moves: [] };
     item.moves.push(move.n);
     transitions.set(label, item);
