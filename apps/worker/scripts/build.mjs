@@ -13,3 +13,15 @@ await build({
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   logLevel: "info",
 });
+
+// Тот же автономный бенчмарк, что и benchmark:paid-books, доступен в образе.
+// Он только собирается здесь; запускается вручную отдельным контейнером.
+await build({
+  entryPoints: ["src/benchmark-paid-books.ts"],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node24",
+  outfile: "dist/benchmark-paid-books.mjs",
+  logLevel: "info",
+});
