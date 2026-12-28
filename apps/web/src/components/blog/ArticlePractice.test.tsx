@@ -23,6 +23,16 @@ test("worked examples match the numbers in the articles", () => {
   expect(example("matritsa-sovmestimosti-rasshifrovka")).toContain("11 + 10 = 21");
   expect(example("prednaznachenie-v-matritse-sudby")).toContain("17, социальное — 16, духовное — 6");
   expect(example("liniya-deneg-v-matritse-sudby")).toContain("одно число — 8");
-  expect(example("lila-s-ii-provodnikom")).toContain("планировать рабочую неделю");
   expect(renderToStaticMarkup(<CycleExample />)).toContain("2027 — личный год 9, 2028 — личный год 1");
+});
+
+
+test("the Lila example interprets the player note, not the route summary", () => {
+  const html = renderToStaticMarkup(<>{articlePractice("lila-s-ii-provodnikom")?.example}</>);
+  expect(html).toContain("Запись игрока, ход 2");
+  expect(html).toContain("Сравниваю свой темп с чужим.");
+  expect(html).toContain("на втором ходу");
+  expect(html).toContain("Заблуждение");
+  expect(html).toContain("планирования рабочей недели");
+  expect(html).not.toContain("Первая клетка");
 });
