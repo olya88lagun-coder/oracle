@@ -49,3 +49,13 @@ describe("buildConclusionInputs", () => {
     expect(base.noticed.notes.at(-1)!.text).toBe("Запись 30");
   });
 });
+
+test("carries bounded cell context and preserves a note before entry without asking for cell zero", () => {
+  const cellOfStrict: GuideCells = n => { if (n === 0) throw new Error("not on the board"); return cellOf(n); };
+  const many = Array.from({ length: 20 }, (_, i) => move(i + 2, i + 1, i + 2, i + 2, 1));
+  const base = buildConclusionInputs({ intention: "Что мне важно?", moves: [move(1, 0, 0, 0, 1, "none", "Моя запись до входа"), ...many], cellOf: cellOfStrict });
+  expect(base.path.visited).toHaveLength(20);
+  expect(base.path.visited.filter(x => x.about)).toHaveLength(5);
+  expect(base.path.visited[0]).toMatchObject({ about: "О клетке 2.", question: "Вопрос 1 клетки 2?" });
+  expect(base.noticed.notes[0]).toMatchObject({ cell: "До входа на поле", text: "Моя запись до входа" });
+});
