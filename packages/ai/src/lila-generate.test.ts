@@ -94,3 +94,14 @@ describe("generateConclusion", () => {
     expect((await generateConclusion(null, base)).map((c) => c.source)).toEqual(["fallback", "fallback", "fallback", "fallback"]);
   });
 });
+
+
+test("an unopened board has deterministic factual chapters, not fabricated AI visits", async () => {
+  const zero = buildConclusionInputs({intention:"Как выделить время для чтения?",moves:[{n:1,roll:1,from:0,landed:0,to:0,transition:"none",note:null}],cellOf: n=>({name:"Клетка "+n,about:"",questions:["","",""],transition:null})});
+  const fake = writer(async () => CHAPTER);
+  const chapters = await generateConclusion(fake,zero);
+  expect(chapters.slice(0,3).map(c=>c.source)).toEqual(["fallback","fallback","fallback"]);
+  expect(chapters[0]?.paragraphs.join(" ")).toContain("вход на поле не состоялся");
+  expect(chapters[1]?.paragraphs.join(" ")).toContain("не было посещённых клеток");
+  expect(fake.calls.every(call=>JSON.parse(call.user).chapter==="outcome")).toBe(true);
+});
