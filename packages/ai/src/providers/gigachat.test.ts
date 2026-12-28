@@ -22,6 +22,7 @@ describe("createGigaChatWriter", () => {
     expect(await writer.complete(PROMPT, signal())).toBe('{"ok":1}');
     await writer.complete(PROMPT, signal());
 
+    expect(GIGACHAT_CHAT_URL).toBe("https://api.giga.chat/v1/chat/completions");
     const urls = fetchFn.mock.calls.map((call) => call[0]);
     expect(urls).toEqual([GIGACHAT_OAUTH_URL, GIGACHAT_CHAT_URL, GIGACHAT_CHAT_URL]);
     const [, oauth] = fetchFn.mock.calls[0]! as unknown as [string, RequestInit];
