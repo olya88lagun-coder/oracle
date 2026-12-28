@@ -48,3 +48,17 @@ test("paid model can be overridden independently", () => {
   const env = readWorkerEnv({ ...BASE, AI_PROVIDER: "gigachat", GIGACHAT_AUTH_KEY: "auth", GIGACHAT_PAID_MODEL: "GigaChat-2-Pro" });
   expect(env.ai).toMatchObject({ model: "GigaChat", paidModel: "GigaChat-2-Pro" });
 });
+
+test("DeepSeek is opt-in for paid books only; normal queues keep GigaChat", () => {
+  const config = { ...BASE, AI_PROVIDER: "gigachat", GIGACHAT_AUTH_KEY: "auth", YANDEX_AI_API_KEY: "test", YANDEX_AI_FOLDER_ID: "folder123" };
+  expect(createWriter(readWorkerEnv(config).ai, fetch, true)?.model).toBe("GigaChat-2-Max");
+  const env = readWorkerEnv({ ...config, PAID_AI_PROVIDER: "deepseek" });
+  expect(createWriter(env.ai, fetch)?.model).toBe("GigaChat");
+  expect(createWriter(env.ai, fetch, true)?.model).toBe("deepseek-v4.1-flash");
+  expect(createWriter(readWorkerEnv({ ...config, AI_PROVIDER: "none", PAID_AI_PROVIDER: "deepseek" }).ai, fetch)).toBeNull();
+});
+test("DeepSeek configuration requires credentials without leaking values", () => {
+  expect(() => readWorkerEnv({ ...BASE, PAID_AI_PROVIDER: "deepseek" })).toThrow(/YANDEX_AI_API_KEY/);
+  expect(() => readWorkerEnv({ ...BASE, PAID_AI_PROVIDER: "deepseek", YANDEX_AI_API_KEY: "secret" })).toThrow(/YANDEX_AI_FOLDER_ID/);
+  expect(() => readWorkerEnv({ ...BASE, PAID_AI_PROVIDER: "gigachat" })).toThrow(/AI_PROVIDER/);
+});
