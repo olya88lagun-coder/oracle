@@ -257,11 +257,12 @@ const FILLER = /(?<![а-яё])(стоит|следует|важно|интере
 const IMPORTANT_FORMULA = /(?<![а-яё])важно\s+(?:помнить|осознавать|отметить|понимать|замечать)(?![а-яё])/i;
 const WEEKLY_ONLY = /(?:каждую\s+неделю|раз\s+в\s+неделю|еженедельно)/i;
 const EXPERIMENT_TIME = /(?<!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)/;
-const EXPERIMENT_PLACE = /стол|кроват|кухн|дорог|душ|прогул|окн|блокнот|тетрад|телефон|кресл|комнат|дневник|бумаг|ноутбук|записн/;
+const EXPERIMENT_PLACE = /стол|кроват|кухн|дорог|душ|прогул|окн|блокнот|тетрад|телефон|кресл|комнат|дневник|бумаг|ноутбук|записн|компьютер|(?<![а-яё])дома(?![а-яё])/iu;
+const EXPERIMENT_RECORD = /запис[а-яё]*|запиш[а-яё]*|пиш[а-яё]*|отмеч[а-яё]*|отмет[а-яё]*|фиксир[а-яё]*|зафиксир[а-яё]*|сравн[а-яё]*|свер[а-яё]*|занос[а-яё]*|внос[а-яё]*/iu;
 const VAGUE_EXPERIMENT = /одно\s+(?:простое|небольшое)\s+действие|выполняйте\s+одно|семь\s+дней\s+подряд\s+—\s+одно/i;
 
 export function concreteExperiment(text: string): boolean {
-  return /каждый|каждое|каждую|ежедневно|семь\s+дней\s+подряд|7\s+дней\s+подряд/i.test(text) && EXPERIMENT_TIME.test(text) && EXPERIMENT_PLACE.test(text) && !VAGUE_EXPERIMENT.test(text) && !WEEKLY_ONLY.test(text);
+  return /(?<![а-яё])(?:каждый\s+(?:день|вечер)|каждое\s+утро|каждую\s+ночь|ежедневно|(?:семь|7)\s+дней\s+подряд)(?![а-яё])/iu.test(text) && EXPERIMENT_TIME.test(text) && EXPERIMENT_PLACE.test(text) && EXPERIMENT_RECORD.test(text) && !VAGUE_EXPERIMENT.test(text) && !WEEKLY_ONLY.test(text);
 }
 
 function normWords(text: string): string[] {

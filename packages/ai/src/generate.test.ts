@@ -135,7 +135,10 @@ test("retries the affected chapter and passes the accepted opening to the final 
   const chapters = await generateReport(fake, EXAMPLE_MATRIX, { attempts: 2 });
   expect(chapters.filter(c => c.source === "fallback").map(c => c.id)).toEqual(["love"]);
   expect(fake.calls.filter(p => p.system.includes("Добавь только отсутствующие подписи"))).toHaveLength(1);
-  expect(JSON.parse(fake.calls.at(-1)!.user).previous[2]).toBe(chapters[2]!.paragraphs![0]);
+  const opening = JSON.parse(fake.calls.at(-1)!.user).previous[2];
+  expect(opening).toContain("После ссоры вам хочется сразу всё выяснить.");
+  expect(opening).not.toContain("Колесница (7)");
+  expect(chapters[2]!.paragraphs![0]).toContain("Колесница (7)");
 });
 
 test("does not consume the request deadline while waiting for the shared provider slot", async () => {
