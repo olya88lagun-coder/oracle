@@ -35,7 +35,8 @@ export async function generateGuideText(writer: ReportWriter | null, input: Guid
 }
 
 async function generateChapter(writer: ReportWriter | null, input: ConclusionInput, options: GenerateOptions): Promise<GeneratedConclusionChapter> {
-  if (!writer) return fallbackConclusionChapter(input);
+  // Без входа на поле фактические главы пишутся кодом: модель не должна выдумывать посещения.
+  if (!writer || (!input.visited.length && (input.chapter === "path" || input.chapter === "repeats" || (input.chapter === "noticed" && !input.notes.length)))) return fallbackConclusionChapter(input);
   const attempts = options.attempts ?? CONCLUSION_ATTEMPTS;
   let failure: LilaValidationFailure | undefined;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -44,7 +45,7 @@ async function generateChapter(writer: ReportWriter | null, input: ConclusionInp
     let reason: string;
     try {
       const raw = await completeWithTimeout(writer, prompt, options.timeoutMs ?? CONCLUSION_TIMEOUT_MS);
-      const checked = validateConclusionChapter(raw, { chapter: input.chapter, visited: input.visited });
+      const checked = validateConclusionChapter(raw, { chapter: input.chapter, visited: input.visited, facts: input.facts, notes: input.notes, repeated: input.repeated });
       if (checked.ok) return { id: input.chapter, source: "ai", paragraphs: checked.paragraphs };
       reason = checked.reason;
       failure = checked.reason;
