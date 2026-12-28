@@ -18,11 +18,11 @@ export class TimeoutError extends Error {}
 export function providerFailure(error: unknown): string {
   if (error instanceof TimeoutError) return "timeout";
   const message = error instanceof Error ? error.message : "";
-  const http = /^GigaChat (OAuth )?responded (\d{3})$/.exec(message);
+  const http = /^(?:GigaChat|DeepSeek) (OAuth )?responded (\d{3})$/.exec(message);
   if (http) return (http[1] ? "oauth_http_" : "http_") + http[2];
-  if (message === "GigaChat output truncated") return "output_truncated";
-  if (message === "GigaChat content filtered") return "content_filtered";
-  if (message === "GigaChat answer has no content") return "empty_answer";
+  if (/^(?:GigaChat|DeepSeek) output truncated$/.test(message)) return "output_truncated";
+  if (/^(?:GigaChat|DeepSeek) content filtered$/.test(message)) return "content_filtered";
+  if (/^(?:GigaChat|DeepSeek) answer has no content$/.test(message)) return "empty_answer";
   if (message === "GigaChat OAuth answer has no token") return "oauth_invalid";
   return "provider_error";
 }
