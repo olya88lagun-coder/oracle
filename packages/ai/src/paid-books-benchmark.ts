@@ -6,7 +6,7 @@ import { buildChapterInputs, buildScenarioInput, type ChapterInput } from "./inp
 import { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
 import { buildPrompt } from "./prompt";
 import { buildNatalPrompt } from "./natal-prompt";
-import { describeAnswer, validateChapter } from "./validate";
+import { describeAnswer, validateChapter, type ValidationFailure } from "./validate";
 import { validateNatalChapter } from "./natal-validate";
 import type { Prompt, ReportWriter } from "./writer";
 
@@ -38,8 +38,8 @@ export function paidBookBenchmarkCases(fixtureCount: 1 | 3 | 5 = 5): PaidBookCas
   return cases;
 }
 
-export function benchmarkPrompt(item: PaidBookCase): Prompt {
-  return item.product === "matrix" ? buildPrompt(item.input) : buildNatalPrompt(item.input);
+export function benchmarkPrompt(item: PaidBookCase, failure?: ValidationFailure, rejected?: string, detail?: string): Prompt {
+  return item.product === "matrix" ? buildPrompt(item.input, failure, rejected, detail) : buildNatalPrompt(item.input, failure, rejected, detail);
 }
 
 export function evaluateBenchmarkAnswer(item: PaidBookCase, raw: string) {
@@ -47,18 +47,37 @@ export function evaluateBenchmarkAnswer(item: PaidBookCase, raw: string) {
   return result.ok ? { accepted: true as const, reason: null } : { accepted: false as const, reason: result.reason, ...(result.detail ? { detail: result.detail } : result.reason === "length" ? { detail: JSON.stringify(describeAnswer(raw)) } : {}) };
 }
 
-// Одинаковый запрос, одна попытка, без повторов или резервных текстов.
-// Запуск только по явному вызову с предоставленным writer, не в web/worker.
-export async function runPaidBookBenchmark(writer: ReportWriter, cases = paidBookBenchmarkCases(), timeoutMs = 60_000) {
+// По умолчанию только первая попытка для сопоставимости. По явному выбору — до трёх
+// с теми же исправляющими промптами, что в генераторе. Никогда не подставляем fallback.
+type BenchmarkAttempt = { attempt: number; elapsedMs: number; chars: number; accepted: boolean; reason: string | null; detail?: string; raw: string };
+export async function runPaidBookBenchmark(writer: ReportWriter, cases = paidBookBenchmarkCases(), timeoutMs = 60_000, maxAttempts: 1 | 2 | 3 = 1) {
+  if (![1, 2, 3].includes(maxAttempts)) throw new Error("maxAttempts must be 1, 2 or 3");
   const rows = [];
   for (const item of cases) {
     const start = Date.now();
-    try {
-      const raw = await completeWithTimeout(writer, benchmarkPrompt(item), timeoutMs);
-      rows.push({ id: item.id, model: writer.model ?? writer.name, elapsedMs: Date.now() - start, chars: raw.length, ...evaluateBenchmarkAnswer(item, raw), raw });
-    } catch (error) {
-      rows.push({ id: item.id, model: writer.model ?? writer.name, elapsedMs: Date.now() - start, chars: 0, accepted: false as const, reason: providerFailure(error), raw: "" });
+    const history: BenchmarkAttempt[] = [];
+    let failure: ValidationFailure | undefined;
+    let rejected: string | undefined;
+    let detail: string | undefined;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const started = Date.now();
+      try {
+        const raw = await completeWithTimeout(writer, benchmarkPrompt(item, failure, rejected, detail), timeoutMs);
+        const checked = evaluateBenchmarkAnswer(item, raw);
+        history.push({ attempt, elapsedMs: Date.now() - started, chars: raw.length, ...checked, raw });
+        if (checked.accepted) break;
+        failure = checked.reason;
+        rejected = raw;
+        detail = checked.detail;
+      } catch (error) {
+        detail = undefined;
+        history.push({ attempt, elapsedMs: Date.now() - started, chars: 0, accepted: false, reason: providerFailure(error), raw: "" });
+      }
     }
+    const last = history.at(-1)!;
+    rows.push({ id: item.id, model: writer.model ?? writer.name, ...last, elapsedMs: Date.now() - start,
+      firstPassAccepted: history[0]!.accepted,
+      attempts: history.map(({raw, ...metadata}, i) => ({ ...metadata, ...(i < history.length - 1 ? { rejectedRaw: raw } : {}) })) });
   }
   return rows;
 }
