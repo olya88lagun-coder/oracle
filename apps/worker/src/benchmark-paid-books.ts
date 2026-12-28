@@ -1,17 +1,17 @@
-import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, type ReportWriter } from "@oracle/ai";
+import { createDeepSeekWriter, createGigaChatWriter, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, type ReportWriter } from "@oracle/ai";
 import { writeFile } from "node:fs/promises";
 
 // Явный ручной запуск: только синтетические карты, без БД и без клиентских заказов.
 const env = process.env;
 const fixtureCount = env.BENCHMARK_FIXTURES ?? "1";
-if (!["1", "3"].includes(fixtureCount)) throw new Error("BENCHMARK_FIXTURES must be 1 or 3");
+if (!["1", "3", "5"].includes(fixtureCount)) throw new Error("BENCHMARK_FIXTURES must be 1, 3 or 5");
 const provider = env.BENCHMARK_PROVIDER ?? "both";
 if (!["both", "gigachat", "deepseek"].includes(provider)) throw new Error("BENCHMARK_PROVIDER must be both, gigachat or deepseek");
 const useGiga = provider !== "deepseek", useDeep = provider !== "gigachat";
 const credentials = [...(useGiga ? ["GIGACHAT_AUTH_KEY"] : []), ...(useDeep ? ["YANDEX_AI_API_KEY", "YANDEX_AI_FOLDER_ID"] : [])];
 for (const name of credentials) if (!env[name]) throw new Error(`Missing ${name}`);
 if (useDeep && !/^[a-z0-9]+$/.test(env.YANDEX_AI_FOLDER_ID!)) throw new Error("Invalid YANDEX_AI_FOLDER_ID");
-const cases = paidBookBenchmarkCases().filter(c => fixtureCount === "3" || c.id.startsWith("fixture-1/"));
+const cases = paidBookBenchmarkCases(fixtureCount === "5" ? 5 : fixtureCount === "3" ? 3 : 1);
 type Usage = { promptTokens: number; completionTokens: number; requestsWithUsage: number; reasoningTokens: number; requestsWithReasoningUsage: number };
 function tracker() {
   const totals: Usage = { promptTokens: 0, completionTokens: 0, requestsWithUsage: 0, reasoningTokens: 0, requestsWithReasoningUsage: 0 };
@@ -42,12 +42,13 @@ for (const [writer, usage] of writers) {
     const selected = rows.filter(r => r.id.includes(`/${product}/`));
     return { product, accepted: selected.filter(r => r.accepted).length, total: selected.length };
   });
+  const profiles = summarizePaidBookProfiles(rows);
   const reasons: Record<string, number> = {};
   for (const row of rows) if (row.reason) reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
   const durations = rows.map(row => row.elapsedMs).sort((a,b) => a-b);
   const p95Ms = durations[Math.ceil(durations.length * 0.95) - 1];
   const settings = { maxTokens: 5000, ...(writer.name === "yandex-ai-studio" ? { reasoningEffort: "low" } : {}) };
-  reports.push({ model: writer.model, settings, products, reasons, usage, p95Ms, rows });
-  console.log(JSON.stringify({ model: writer.model, settings, products, reasons, usage, p95Ms }));
+  reports.push({ model: writer.model, settings, products, profiles, reasons, usage, p95Ms, rows });
+  console.log(JSON.stringify({ model: writer.model, settings, products, profiles, reasons, usage, p95Ms }));
 }
 await writeFile(env.BENCHMARK_OUTPUT ?? "paid-books-benchmark-results.json", JSON.stringify({ date: new Date().toISOString(), fixtureCount, provider, reports }, null, 2), { mode: 0o600, flag: "wx" });
