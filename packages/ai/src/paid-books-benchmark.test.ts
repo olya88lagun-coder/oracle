@@ -64,7 +64,32 @@ test("every paid chapter requires hypotheses, grounded motives and observable pr
   for (const item of paidBookBenchmarkCases()) {
     const system = benchmarkPrompt(item).system;
     expect(system).toContain("два возможных мотива");
-    expect(system).toContain("карта не удостоверяет черты, профессию, отношения и историю");
-    expect(system).toContain("как бы ты поступил");
+    if (item.product === "natal" && item.input.chapter === "aspects") {
+      expect(system).toContain("без любых астрологических подписей");
+      expect(system).not.toContain("затем точная расчётная позиция");
+    } else {
+      expect(system).toContain("карта не удостоверяет черты, профессию, отношения и историю");
+      expect(system).toContain("как бы ты поступил");
+    }
   }
+});
+
+
+test("regression: work uses a conditional scene brief, not the autobiographical template", () => {
+  for (const item of paidBookBenchmarkCases(5).filter(c => c.id.endsWith("/natal/work"))) {
+    const prompt = benchmarkPrompt(item);
+    expect(JSON.parse(prompt.user).intro).toContain("Гипотетическое предложение");
+    expect(prompt.system).toContain("Если вам предложат");
+    expect(evaluateBenchmarkAnswer(item, "Вы получили интересное предложение.\n\n" + "Обсудите цену и объём работы. ".repeat(20) + "\n\n" + "Назовите срок и условия оплаты. ".repeat(15))).toMatchObject({accepted:false,reason:"off_topic",detail:expect.stringContaining("биографии")});
+  }
+});
+
+test("regression: aspect retry has no conflicting instruction to reproduce labels", () => {
+  const item = paidBookBenchmarkCases().find(c => c.id === "fixture-1/natal/aspects")!;
+  if (item.product !== "natal") throw new Error("wrong case");
+  const prompt = buildNatalPrompt(item.input, "chart_facts");
+  expect(prompt.system).toContain("никаких названий небесных тел");
+  expect(prompt.system).not.toContain("точная расчётная позиция");
+  const raw = JSON.stringify({aspects:[{id:1,text:"Луна помогает замечать настроение. ".repeat(6)}]});
+  expect(evaluateBenchmarkAnswer(item, raw)).toMatchObject({accepted:false,reason:"chart_facts",detail:expect.stringContaining("повторены расчётные термины")});
 });

@@ -6,7 +6,7 @@ import { buildChapterInputs, buildScenarioInput, type ChapterInput } from "./inp
 import { buildNatalChapterInputs, type NatalChapterInput } from "./natal-input";
 import { buildPrompt } from "./prompt";
 import { buildNatalPrompt } from "./natal-prompt";
-import { validateChapter } from "./validate";
+import { describeAnswer, validateChapter } from "./validate";
 import { validateNatalChapter } from "./natal-validate";
 import type { Prompt, ReportWriter } from "./writer";
 
@@ -44,7 +44,7 @@ export function benchmarkPrompt(item: PaidBookCase): Prompt {
 
 export function evaluateBenchmarkAnswer(item: PaidBookCase, raw: string) {
   const result = item.product === "matrix" ? validateChapter(item.input, raw) : validateNatalChapter(item.input, raw);
-  return result.ok ? { accepted: true as const, reason: null } : { accepted: false as const, reason: result.reason };
+  return result.ok ? { accepted: true as const, reason: null } : { accepted: false as const, reason: result.reason, ...(result.detail ? { detail: result.detail } : result.reason === "length" ? { detail: JSON.stringify(describeAnswer(raw)) } : {}) };
 }
 
 // Одинаковый запрос, одна попытка, без повторов или резервных текстов.
