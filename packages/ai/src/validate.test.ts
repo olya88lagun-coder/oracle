@@ -268,3 +268,9 @@ test("a comma-delimited parenthesized pair is checked as strictly as the canonic
 test("JSON prose rejects Markdown just like plain-text prose", () => {
   expect(validateChapter(core, JSON.stringify({paragraphs:["**Заголовок** " + labels + "а".repeat(330), "б".repeat(330), "в".repeat(330)]}))).toMatchObject({reason:"schema"});
 });
+
+test("rejects parenthesized reader gender in dialogue", () => {
+  expect(readerGenderFailure("Я заметил(-а), что условия изменились.")).toBe(true);
+  expect(readerGenderFailure("Я заметил(а), что условия изменились.")).toBe(true);
+  expect(readerGenderFailure("Я замечаю, что условия изменились.")).toBe(false);
+});
