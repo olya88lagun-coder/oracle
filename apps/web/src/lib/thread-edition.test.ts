@@ -3,6 +3,7 @@ import { buildThreadReport } from "@oracle/content/thread-report";
 import { numerologyText } from "@oracle/content/numerology";
 import { describe, expect, test } from "vitest";
 import { prepareReading } from "./thread-edition";
+import { themes } from "./thread-themes";
 
 const date = (iso: string) => iso.split("-").reverse().join(".");
 function sample(birth: string, year: number) {
@@ -55,6 +56,37 @@ describe("paid thread edition", () => {
       const { reading, text } = sample(birth, 2026);
       expect(reading.updated).toBe(true);
       expect(text).not.toMatch(/undefined|NaN/);
+    }
+  });
+});
+
+describe("editorial quality", () => {
+  test("all nine years have five substantial areas, with distinct practical advice", () => {
+    for (const theme of Object.values(themes)) {
+      expect(theme.areas).toHaveLength(5);
+      for (const area of theme.areas) {
+        expect(area.paragraphs.length).toBeGreaterThanOrEqual(3);
+        expect(area.paragraphs.join(" ").split(/\s+/).length).toBeGreaterThanOrEqual(70);
+        expect(new Set(area.paragraphs).size).toBe(area.paragraphs.length);
+      }
+      expect(theme.steps).toHaveLength(3);
+    }
+  });
+
+  test("the published edition has no duplicated paragraphs across eighteen profiles", () => {
+    const births = [
+      "1990-07-15", "1988-02-29", "1992-12-31", "1990-12-27",
+      "1991-12-28", "1950-01-31", "1900-01-01", "2005-12-27",
+      "2026-12-27", ...Array.from({ length: 9 }, (_, i) => `1990-01-0${i + 1}`),
+    ];
+    for (const birth of births) {
+      const { chapters, reading } = sample(birth, 2026);
+      expect(reading.updated).toBe(true);
+      const entries = chapters.flatMap(ch => reading.entries(ch));
+      const paragraphs = entries.flatMap(b => b.paragraphs);
+      expect(new Set(paragraphs).size, birth).toBe(paragraphs.length);
+      expect(paragraphs.every(p => p.trim().length > 0), birth).toBe(true);
+      expect(reading.entries(chapters[0]!).length - reading.monthStart, birth).toBe(12);
     }
   });
 });
