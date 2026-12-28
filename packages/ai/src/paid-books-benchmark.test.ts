@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { buildNatalPrompt } from "./natal-prompt";
 import { buildPrompt } from "./prompt";
-import { benchmarkPrompt, evaluateBenchmarkAnswer, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles } from "./paid-books-benchmark";
+import { benchmarkPrompt, evaluateBenchmarkAnswer, paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, summarizePaidBookEditorial } from "./paid-books-benchmark";
 
 test("benchmark uses the five independent synthetic profiles for all 16 chapters and excludes birth identifiers", () => {
   const cases = paidBookBenchmarkCases();
@@ -119,4 +119,20 @@ test("work selects JSON paragraphs on both first attempt and schema retry", () =
   expect(benchmarkPrompt(item).system).toContain('{"paragraphs"');
   expect(buildNatalPrompt(item.input, "schema").system).toContain('{"paragraphs"');
   expect(benchmarkPrompt(item).system).not.toContain("Ответ — только текст главы");
+});
+
+
+test("editorial diagnostics count short aspects and flag cross-profile reuse without scoring prose", () => {
+  const repeated = "Каждый вечер за столом запишите одну строку о результате.";
+  const summary = summarizePaidBookEditorial([
+    { id: "fixture-1/natal/scenario", accepted: true, raw: JSON.stringify({ experiment: repeated + " В 21:00." }) },
+    { id: "fixture-2/natal/scenario", accepted: true, raw: JSON.stringify({ experiment: repeated + " В 18:30." }) },
+    { id: "fixture-3/natal/scenario", accepted: false, raw: JSON.stringify({ experiment: repeated }) },
+    { id: "fixture-1/natal/aspects", accepted: true, raw: JSON.stringify({ aspects: [{ text: "а".repeat(150) }, { text: "б".repeat(180) }, { text: "в".repeat(210) }] }) },
+  ]);
+  expect(summary.acceptedChapters).toBe(3);
+  expect(summary.aspects).toEqual({ interpretations: 3, belowPromptMinimum: 2, below160: 1, unparsedChapters: 0 });
+  expect(summary.scenarioTimes.map(row => row.time)).toEqual(["21:00", "18:30"]);
+  expect(summary.repetition[0]).toMatchObject({ chapter: "natal/scenario", acceptedProfiles: 2, repeatedSevenWordPhrases: 4 });
+  expect(summary.repetition[0]?.examples[0]?.profiles).toEqual(["fixture-1/natal/scenario", "fixture-2/natal/scenario"]);
 });

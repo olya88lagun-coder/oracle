@@ -16,4 +16,4 @@ export { buildNatalPrompt, NATAL_PROSE_LIMITS } from "./natal-prompt";
 export { validateNatalChapter } from "./natal-validate";
 export { fallbackNatalChapter, generateNatalChapter, generateNatalReport } from "./natal-generate";
 export { createDeepSeekWriter, DEEPSEEK_MODEL, YANDEX_CHAT_URL } from "./providers/deepseek";
-export { paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles } from "./paid-books-benchmark";
+export { paidBookBenchmarkCases, runPaidBookBenchmark, summarizePaidBookProfiles, summarizePaidBookEditorial } from "./paid-books-benchmark";

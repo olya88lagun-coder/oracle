@@ -434,3 +434,35 @@ test("mind retries stay focused on Mercury and identify unsupported biography wi
   expect(buildNatalPrompt(input, "gendered").system).toContain("я могу выслушать");
   expect(validateNatalChapter(input, "На первой встрече вы слушали коллег. " + prose())).toMatchObject({ ok: false, reason: "off_topic", detail: expect.stringContaining("биографии") });
 });
+
+
+test("depth joins only a separate generational note to the opening and retains all its text", () => {
+  const intro = prose(1, 2);
+  const note = "Планеты Уран, Нептун и Плутон находятся в знаках, общих для целого поколения. Дом задаёт личное звучание.";
+  const rest = prose(6, 2).split("\n\n").slice(1);
+  const raw = [intro, note, ...rest].join("\n\n");
+  const result = validateNatalChapter(inputOf("depth"), raw);
+  expect(result.ok && result.chapter.paragraphs).toEqual([intro + " " + note, ...rest]);
+  expect(validateNatalChapter(inputOf("depth"), [intro, "Это отдельное наблюдение.", ...rest].join("\n\n"))).toMatchObject({ ok: false, reason: "length" });
+  expect(validateNatalChapter(inputOf("love"), raw)).toMatchObject({ ok: false, reason: "length" });
+});
+
+test("neutral questions about unspoken words and impersonal observations are not reader gender", () => {
+  const neutral = "Что могло остаться невысказанным? Может казаться естественным, что разговор продолжится.";
+  const raw = prose(3) + "\n\n" + neutral;
+  const result = validateNatalChapter(inputOf("love"), raw);
+  expect(result.ok && result.chapter.paragraphs?.at(-1)).toBe(neutral);
+  expect(validateNatalChapter(inputOf("love"), raw + " Вам хочется остаться невысказанным?")).toMatchObject({ ok: false, reason: "gendered" });
+  expect(validateNatalChapter(inputOf("love"), raw + " Вы можете казаться естественным, если согласны.")).toMatchObject({ ok: false, reason: "gendered" });
+});
+
+test("growth and scenario use the house for a conditional scene rather than copying sample exercises", () => {
+  for (const [chapter, planet] of [["growth", "Юпитер"], ["scenario", "Луна"]] as const) {
+    const input = inputOf(chapter);
+    const a = buildNatalPrompt({ ...input, facts: [{ name: planet, sign: "Овен", signIn: "Овне", house: 2 }] });
+    const b = buildNatalPrompt({ ...input, facts: [{ name: planet, sign: "Овен", signIn: "Овне", house: 11 }] });
+    expect(JSON.parse(a.user).intro).toContain("покупку");
+    expect(JSON.parse(b.user).intro).toContain("общем плане группы");
+    expect(a.system).not.toContain("Каждый вечер в 21:00 за столом");
+  }
+});
