@@ -162,10 +162,29 @@ function drawChapters(ctx: Ctx, chapterCells: Record<LilaConclusionChapterId, nu
     doc.rect(0, BANNER_HEIGHT, PAGE.width, 2.5).fill(COLORS.gold);
 
     doc.y = BANNER_HEIGHT + 34;
-    chapter.paragraphs.forEach((paragraph, paragraphIndex) => {
-      // Первый абзац — вступление крупнее и шрифтом с засечками, как в журнале
-      if (paragraphIndex === 0) doc.font("display").fontSize(15).fillColor(COLORS.ink).text(paragraph, MARGIN.left, doc.y, { width: CONTENT_WIDTH, lineGap: 5, paragraphGap: 14 });
-      else doc.font("body").fontSize(11).fillColor(COLORS.ink).text(paragraph, MARGIN.left, doc.y, { width: CONTENT_WIDTH, lineGap: 4, paragraphGap: 10 });
+    // Сначала измеряем главу целиком, включая поле дневника. Умеренно уменьшаем
+    // только вступление и интервалы, чтобы одна-две строки не ушли на отдельный лист.
+    const available = PAGE.height - MARGIN.bottom - doc.y - (chapter.id === "outcome" ? 125 : 0);
+    const layout = (compact: boolean, i: number) => ({
+      font: i === 0 ? "display" : "body",
+      size: i === 0 ? (compact ? 13 : 15) : 11,
+      lineGap: compact ? 3 : (i === 0 ? 5 : 4),
+      paragraphGap: compact ? 7 : (i === 0 ? 14 : 10),
+    });
+    const measure = (paragraph: string, i: number, compact: boolean) => {
+      const style = layout(compact, i);
+      doc.font(style.font).fontSize(style.size);
+      return doc.heightOfString(paragraph, { width: CONTENT_WIDTH, lineGap: style.lineGap }) + style.paragraphGap;
+    };
+    const compact = chapter.paragraphs.reduce((sum, paragraph, i) => sum + measure(paragraph, i, false), 0) > available;
+    chapter.paragraphs.forEach((paragraph, i) => {
+      const style = layout(compact, i);
+      const height = measure(paragraph, i, compact);
+      const remaining = PAGE.height - MARGIN.bottom - doc.y;
+      // Если всё равно нужна следующая страница, переносим короткий абзац
+      // целиком, а не оставляем одинокую заключительную строку.
+      if (height > remaining && height <= PAGE.height - MARGIN.top - MARGIN.bottom && i > 0) newPage(doc);
+      doc.font(style.font).fontSize(style.size).fillColor(COLORS.ink).text(paragraph, MARGIN.left, doc.y, { width: CONTENT_WIDTH, lineGap: style.lineGap, paragraphGap: style.paragraphGap });
     });
     if (chapter.id === "outcome") {
       ensureSpace(doc, 125);
