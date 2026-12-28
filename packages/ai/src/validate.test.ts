@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { buildChapterInputs, buildScenarioInput } from "./input";
 import { buildPrompt } from "./prompt";
 import { EXAMPLE_MATRIX, proseAnswer, SCENARIO_ANSWER } from "./testing";
-import { checkArcana, concreteExperiment, describeAnswer, readerGenderFailure, validateChapter } from "./validate";
+import { checkArcana, concreteExperiment, experimentFailure, investmentAdvice, describeAnswer, readerGenderFailure, validateChapter } from "./validate";
 
 const labels = "Луна (18), Сила (11). ";
 const core = buildChapterInputs(EXAMPLE_MATRIX)[0]!;
@@ -91,7 +91,7 @@ describe("validateChapter", () => {
 
   test("rejects a scenario experiment without a time and a place, and a chapter that copies the source", () => {
     const vague = { ...JSON.parse(SCENARIO_ANSWER), experiment: "Семь дней подряд записывать одно чувство за день." };
-    expect(validateChapter(scenario, JSON.stringify(vague))).toEqual({ ok: false, reason: "vague" });
+    expect(validateChapter(scenario, JSON.stringify(vague))).toMatchObject({ ok: false, reason: "vague", detail: expect.any(String) });
     const source = core.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat()).find((line) => line.split(" ").length > 12);
     expect(source).toBeTruthy();
     const copied = [source!, "б".repeat(400), "в".repeat(400)].join("\n\n");
@@ -308,4 +308,26 @@ test("money retry starts afresh with price and a neutral agreement rather than c
     expect(prompt.system).toContain("В заключении явно обсуди цену, оплату, объём");
     expect(prompt.system).toContain("нейтральной реплики");
   }
+});
+
+
+test("scenario retry identifies only the missing place or daily cadence", () => {
+  const missingPlace = "Каждый день в 19:00 в течение недели записывайте, какую идею хотели предложить.";
+  const missingDaily = "19:00 дома: записывайте случаи, когда объясняете правило.";
+  expect(experimentFailure(missingPlace)).toBe("experiment: уточни явное место записи (дома, в дневнике и т. п.)");
+  expect(experimentFailure(missingDaily)).toBe("experiment: уточни ежедневность (каждый день семь дней подряд)");
+  expect(experimentFailure("Каждый день семь дней подряд в 19:00 дома: записывайте случаи, когда объясняете правило.")).toBeNull();
+  const result = validateChapter(scenario, JSON.stringify({ ...JSON.parse(SCENARIO_ANSWER), experiment: missingDaily }));
+  expect(result).toMatchObject({ ok: false, reason: "vague", detail: expect.stringContaining("ежедневность") });
+  const retry = buildPrompt(scenario, "vague", JSON.stringify({ ...JSON.parse(SCENARIO_ANSWER), experiment: missingDaily }), "experiment: уточни ежедневность");
+  expect(retry.system).toContain("исправь только experiment");
+  expect(retry.system).toContain("Каждый день семь дней подряд в");
+});
+
+test("rejects investment instructions while allowing ordinary price negotiations", () => {
+  expect(investmentAdvice("Рассмотрите нестандартное вложение средств, запишите результаты эксперимента.")).toBe(true);
+  expect(investmentAdvice("Купите акции.")).toBe(true);
+  expect(investmentAdvice("Обсудите цену услуги и срок выполнения.")).toBe(false);
+  expect(investmentAdvice("Запишите расходы и сравните с ценой заказа.")).toBe(false);
+  expect(validateChapter(core, labels + " " + proseAnswer() + " Рассмотрите нестандартное вложение средств.")).toMatchObject({ ok: false, reason: "stop_words" });
 });
