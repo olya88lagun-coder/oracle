@@ -45,7 +45,7 @@ export function buildGuideInput(p: { intention: string; moves: readonly GuideMov
   };
 }
 
-export type LilaVisitedMove = { n: number; cell: string; from: string | null; passage: "змея" | "стрела" | null; note: string | null };
+export type LilaVisitedMove = { n: number; cell: string; from: string | null; passage: "змея" | "стрела" | null; note: string | null; about?: string; question?: string };
 
 export type ConclusionInput = {
   chapter: LilaConclusionChapterId;
@@ -60,6 +60,9 @@ export type ConclusionInput = {
 
 export function buildConclusionInputs(p: { intention: string; moves: readonly GuideMoveData[]; cellOf: GuideCells }): Record<LilaConclusionChapterId, Omit<ConclusionInput, "earlier">> {
   const facts = lilaFacts(p.moves);
+  const visits = p.moves.filter((move) => !wasted(move));
+  // Ограничиваем справочные тексты: длинный маршрут не должен раздувать запрос.
+  const keyMoves = new Set([...visits.slice(0, 3), ...visits.filter((move) => move.transition !== "none").slice(0, 3), ...visits.slice(-2)].map(move => move.n));
   const shared = {
     intention: p.intention,
     facts: {
@@ -75,17 +78,18 @@ export function buildConclusionInputs(p: { intention: string; moves: readonly Gu
       const cell = p.cellOf(item.cell);
       return { cell: cell.name, visits: item.visits, about: cell.about, question: cell.questions[0] };
     }),
-    visited: p.moves.filter((move) => !wasted(move)).map((move) => ({
+    visited: visits.map((move) => ({
       n: move.n,
       cell: p.cellOf(move.to).name,
       from: move.transition === "none" ? null : p.cellOf(move.landed).name,
       passage: passage(move.transition),
       note: clip(move.note),
+      ...(keyMoves.has(move.n) ? { about: p.cellOf(move.to).about.slice(0, 500), question: p.cellOf(move.to).questions[0] } : {}),
     })),
     notes: p.moves
       .filter((move) => move.note)
       .slice(-RECENT_NOTES)
-      .map((move) => ({ n: move.n, cell: p.cellOf(move.to).name, text: clip(move.note)! })),
+      .map((move) => ({ n: move.n, cell: move.to === 0 ? "До входа на поле" : p.cellOf(move.to).name, text: clip(move.note)! })),
   };
   return Object.fromEntries(LILA_CONCLUSION_CHAPTERS.map((chapter) => [chapter, { chapter, ...shared }])) as Record<LilaConclusionChapterId, Omit<ConclusionInput, "earlier">>;
 }
