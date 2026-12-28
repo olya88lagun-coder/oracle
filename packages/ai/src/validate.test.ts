@@ -238,3 +238,9 @@ test("catches gender in first-person dialogue and unsupported ancestral claims",
   const names = family.arcana.map(a => `${a.name} (${a.number})`).join(", ");
   expect(validateChapter(family, names + ". В вашем роду ценились порядок и стабильность. " + proseAnswer())).toMatchObject({ ok: false, reason: "off_topic" });
 });
+
+
+test("rejects the gendered phrases missed in the successful editorial pilot", () => {
+  for (const phrase of ["Оставаться открытым изменениям.", "Оставаться открытой к диалогу.", "А как бы ты поступил?", "Как бы ты ответила?"]) expect(readerGenderFailure(phrase), phrase).toBe(true);
+  for (const phrase of ["Оставаться открытыми к диалогу.", "Допускать изменения.", "Как бы вы поступили?", "Вопрос может оставаться открытым."]) expect(readerGenderFailure(phrase), phrase).toBe(false);
+});

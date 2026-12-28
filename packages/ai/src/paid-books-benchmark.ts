@@ -14,14 +14,17 @@ export type PaidBookCase = { id: string; product: "matrix"; input: ChapterInput 
 
 // Вымышленные карты, не связанные с аккаунтами и заказами. Для сценариев
 // предыдущие главы фиксированы из резервного материала, а не из ответов конкурентов.
-export function paidBookBenchmarkCases(): PaidBookCase[] {
+export function paidBookBenchmarkCases(fixtureCount: 1 | 3 | 5 = 5): PaidBookCase[] {
   const cases: PaidBookCase[] = [];
   const samples = [
     { year: 1991, month: 2, day: 3, utc: "1991-02-03T10:15:00Z", lat: 59.93, lon: 30.31 },
     { year: 1994, month: 7, day: 12, utc: "1994-07-12T05:40:00Z", lat: 43.25, lon: 76.95 },
     { year: 2000, month: 11, day: 21, utc: "2000-11-21T15:05:00Z", lat: 51.51, lon: -0.12 },
+    // Високосный день, южное полушарие; другой возраст и почти экваториальная широта.
+    { year: 1988, month: 2, day: 29, utc: "1988-02-29T18:20:00Z", lat: -33.87, lon: 151.21 },
+    { year: 1970, month: 1, day: 1, utc: "1970-01-01T01:10:00Z", lat: 1.35, lon: 103.82 },
   ];
-  for (const [i, sample] of samples.entries()) {
+  for (const [i, sample] of samples.slice(0, fixtureCount).entries()) {
     const matrix = calculateMatrix({ year: sample.year, month: sample.month, day: sample.day });
     const inputs = buildChapterInputs(matrix);
     const fixed = inputs.map(fallbackChapter);
@@ -58,4 +61,13 @@ export async function runPaidBookBenchmark(writer: ReportWriter, cases = paidBoo
     }
   }
   return rows;
+}
+
+// Разрез по карте и продукту не позволяет усреднению скрыть слабый профиль.
+export function summarizePaidBookProfiles(rows: readonly { id: string; accepted: boolean }[]) {
+  const profiles = [...new Set(rows.map(row => row.id.split("/")[0]!))];
+  return profiles.map(id => ({ id, products: (["matrix", "natal"] as const).map(product => {
+    const selected = rows.filter(row => row.id.startsWith(`${id}/${product}/`));
+    return { product, total: selected.length, accepted: selected.filter(row => row.accepted).length };
+  }) }));
 }
