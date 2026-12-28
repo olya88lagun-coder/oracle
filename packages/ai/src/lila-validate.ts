@@ -83,8 +83,9 @@ export function validateConclusionChapter(raw: string, check?: { chapter: LilaCo
       const name = norm(match[1]!);
       if (known.has(name) && !allowed.has(name)) return { ok: false, reason: "route_fact" };
     }
+    if (check.chapter === "path" && check.facts.reachedGoal && !norm(joined).includes("космическое сознание")) return { ok: false, reason: "route_fact" };
     if (!check.visited.length && /(?:вы\s+(?:посетили|прошли|изучали)|партия\s+приводила|на\s+клетке\s+«|посетили\s+разные\s+клетки|внимательн[а-яё]*\s+изучени[а-яё]*\s+игрового)/i.test(joined)) return { ok: false, reason: "route_fact" };
-    if (check.notes?.length === 0 && /(?:вы\s+(?:записали|отметили\s+в\s+дневнике)|в\s+ваших\s+записях\s+(?:звучит|появил[а-яё]*))/i.test(joined)) return { ok: false, reason: "route_fact" };
+    if (check.notes?.length === 0 && /(?:вы\s+(?:записали|заметили|отметили|осознали|обнаружили)|в\s+ваших\s+записях\s+(?:звучит|появил[а-яё]*))/i.test(joined)) return { ok: false, reason: "route_fact" };
   }
   if (check?.chapter === "path" && check.visited.length > 0 && !namesEnoughCells(paragraphs, check.visited)) return { ok: false, reason: "missing_cell" };
   if (check?.chapter === "outcome" && !concreteExperiment(paragraphs.join("\n"))) return { ok: false, reason: "vague" };
