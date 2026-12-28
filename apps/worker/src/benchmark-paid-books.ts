@@ -5,6 +5,9 @@ import { writeFile } from "node:fs/promises";
 const env = process.env;
 const fixtureCount = env.BENCHMARK_FIXTURES ?? "1";
 if (!["1", "3", "5"].includes(fixtureCount)) throw new Error("BENCHMARK_FIXTURES must be 1, 3 or 5");
+const attemptCount = env.BENCHMARK_ATTEMPTS ?? "1";
+if (!["1", "2", "3"].includes(attemptCount)) throw new Error("BENCHMARK_ATTEMPTS must be 1, 2 or 3");
+const maxAttempts = attemptCount === "3" ? 3 : attemptCount === "2" ? 2 : 1;
 const provider = env.BENCHMARK_PROVIDER ?? "both";
 if (!["both", "gigachat", "deepseek"].includes(provider)) throw new Error("BENCHMARK_PROVIDER must be both, gigachat or deepseek");
 const useGiga = provider !== "deepseek", useDeep = provider !== "gigachat";
@@ -36,19 +39,22 @@ if (useGiga) writers.push([createGigaChatWriter({ authKey: env.GIGACHAT_AUTH_KEY
 if (useDeep) writers.push([createDeepSeekWriter({ apiKey: env.YANDEX_AI_API_KEY!, folderId: env.YANDEX_AI_FOLDER_ID!, maxTokens: 5000, fetchFn: fetch, onUsage: deep.onUsage }), deep.totals]);
 const reports = [];
 for (const [writer, usage] of writers) {
-  // Один и тот же запрос, без повторов и подмены модели.
-  const rows = await runPaidBookBenchmark(writer, cases);
+  // Одна попытка по умолчанию; повторы включаются только явным параметром.
+  const rows = await runPaidBookBenchmark(writer, cases, 60_000, maxAttempts);
   const products = ["matrix", "natal"].map(product => {
     const selected = rows.filter(r => r.id.includes(`/${product}/`));
     return { product, accepted: selected.filter(r => r.accepted).length, total: selected.length };
   });
   const profiles = summarizePaidBookProfiles(rows);
+  const firstPassRows = rows.map(row => ({id: row.id, accepted: row.firstPassAccepted}));
+  const firstPass = { accepted: firstPassRows.filter(r => r.accepted).length, total: rows.length, profiles: summarizePaidBookProfiles(firstPassRows) };
+  const requestCount = rows.reduce((sum, row) => sum + row.attempts.length, 0);
   const reasons: Record<string, number> = {};
   for (const row of rows) if (row.reason) reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
   const durations = rows.map(row => row.elapsedMs).sort((a,b) => a-b);
   const p95Ms = durations[Math.ceil(durations.length * 0.95) - 1];
-  const settings = { maxTokens: 5000, ...(writer.name === "yandex-ai-studio" ? { reasoningEffort: "low" } : {}) };
-  reports.push({ model: writer.model, settings, products, profiles, reasons, usage, p95Ms, rows });
-  console.log(JSON.stringify({ model: writer.model, settings, products, profiles, reasons, usage, p95Ms }));
+  const settings = { maxTokens: 5000, maxAttempts, ...(writer.name === "yandex-ai-studio" ? { reasoningEffort: "low" } : {}) };
+  reports.push({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms, rows });
+  console.log(JSON.stringify({ model: writer.model, settings, products, profiles, firstPass, requestCount, reasons, usage, p95Ms }));
 }
 await writeFile(env.BENCHMARK_OUTPUT ?? "paid-books-benchmark-results.json", JSON.stringify({ date: new Date().toISOString(), fixtureCount, provider, reports }, null, 2), { mode: 0o600, flag: "wx" });

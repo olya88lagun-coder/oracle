@@ -254,3 +254,17 @@ test("five-profile regression: rejects claims about relatives even with speculat
   }
   expect(validateChapter(family, names + ". Если в вашей семье была традиция обсуждать решения, можно сравнить два подхода. " + proseAnswer()).ok).toBe(true);
 });
+
+
+test("a comma-delimited parenthesized pair is checked as strictly as the canonical label", () => {
+  expect(checkArcana(core, "(Луна, 18) и (Сила, 11).")).toBeNull();
+  expect(checkArcana(core, "(Луна, 11) и (Сила, 18).")).toMatchObject({reason:"unexpected_arcana"});
+  expect(checkArcana(core, "Луна и Сила.")).toMatchObject({reason:"missing_data"});
+  expect(checkArcana(core, "(Луна, 18) и (Сила, 11). (Маг, 1).")).toMatchObject({reason:"unexpected_arcana"});
+  const money = buildChapterInputs(EXAMPLE_MATRIX).find(i => i.chapter === "money")!;
+  expect(checkArcana(money, "Точка денег — (Император, 4). Сердце матрицы — (Иерофант, 5).")).toMatchObject({reason:"unexpected_arcana"});
+});
+
+test("JSON prose rejects Markdown just like plain-text prose", () => {
+  expect(validateChapter(core, JSON.stringify({paragraphs:["**Заголовок** " + labels + "а".repeat(330), "б".repeat(330), "в".repeat(330)]}))).toMatchObject({reason:"schema"});
+});
