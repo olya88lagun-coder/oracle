@@ -151,7 +151,7 @@ describe("validateNatalChapter", () => {
     expect(validateNatalChapter(inputOf("scenario"), withWork)).toEqual({ ok: false, reason: "occupation" });
     expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), tension: "Это заметно в вашей работе." }))).toEqual({ ok: false, reason: "occupation" });
     expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), pattern: "Вас привлекает работа, связанная с анализом и управлением финансами." }))).toEqual({ ok: false, reason: "occupation" });
-    expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Семь дней подряд выполняйте одно простое действие." }))).toEqual({ ok: false, reason: "vague" });
+    expect(validateNatalChapter(inputOf("scenario"), JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Семь дней подряд выполняйте одно простое действие." }))).toMatchObject({ ok: false, reason: "vague", detail: expect.any(String) });
     expect(validateNatalChapter(inputOf("work"), `${prose(3)}
 
 Карьера и профессиональный путь связаны с десятым домом. Обсудите цену и условия оплаты.`).ok).toBe(true);
@@ -296,7 +296,7 @@ describe("проверка рассчитанных данных", () => {
   });
   test("семидневный дневник не может предлагать запись раз в неделю", () => {
     const raw = JSON.stringify({ ...JSON.parse(SCENARIO), experiment: "Каждую неделю в 21:00 за столом записывайте пример." });
-    expect(validateNatalChapter(inputOf("scenario"), raw)).toEqual({ ok: false, reason: "vague" });
+    expect(validateNatalChapter(inputOf("scenario"), raw)).toMatchObject({ ok: false, reason: "vague", detail: expect.any(String) });
   });
 });
 
@@ -497,4 +497,29 @@ test("a noun's gender is not reader gender, but the actual malformed phrase is s
   expect(validateNatalChapter(input, JSON.stringify(scenario)).ok).toBe(true);
   expect(validateNatalChapter(input, JSON.stringify({ ...scenario, pattern: "Вам хочется остаться незамеченным, но можно уточнить ожидания." }))).toMatchObject({ ok: false, reason: "gendered" });
   expect(validateNatalChapter(input, JSON.stringify({ ...scenario, resource: "Можно включить фоновая музыка." }))).toMatchObject({ ok: false, reason: "punctuation" });
+});
+
+
+test("work does not confuse missing contract tasks with missing chart facts, and retries malformed JSON as prose", () => {
+  const input = inputOf("work");
+  const valid = prose(3) + "\n\nОбсудите цену и оплату задач, которые не указаны в первоначальном плане.";
+  expect(validateNatalChapter(input, valid).ok).toBe(true);
+  expect(validateNatalChapter(input, valid + " Положение планеты не указано.")).toMatchObject({ok:false, reason:"missing_data"});
+  const broken = '{"paragraphs":["Это незаконченное значение]}';
+  expect(validateNatalChapter(input, broken)).toMatchObject({ok:false,reason:"not_json"});
+  const retry = buildNatalPrompt(input, "not_json", broken);
+  expect(retry.system).toContain("Ответ — только текст главы");
+  expect(retry.system).not.toContain('Ответ — только JSON-объект {"paragraphs"');
+  expect(JSON.parse(retry.user).rejectedDraft).toBeUndefined();
+  expect(validateNatalChapter(input, valid).ok).toBe(true);
+});
+
+test("aspect guard rejects actual categorical claims, investment advice and promised outcome, permits conditional observation", () => {
+  const input = inputOf("aspects");
+  const answer = JSON.parse(goodAnswer(input));
+  const altered = (text: string) => JSON.stringify({aspects: answer.aspects.map((item: {id:number;text:string}, index: number) => index === 0 ? {...item,text} : item)});
+  expect(validateNatalChapter(input, altered("Вы любите праздники и внимание публики, цените радость общения и вдохновение. Предложите организовать встречу и сравните реакции."))).toMatchObject({ok:false,reason:"off_topic",detail:expect.stringContaining("ID 1")});
+  expect(validateNatalChapter(input, altered("Если хочется перемен, могут возникнуть сомнения в выборе. Рассмотрите нестандартное вложение средств, запишите результаты эксперимента."))).toMatchObject({ok:false,reason:"stop_words",detail:expect.stringContaining("вложении")});
+  expect(validateNatalChapter(input, altered("Если возникает желание проявить инициативу, попробуйте согласовать условия. Предложить встречу для коллег — получите благодарность и новые знакомства."))).toMatchObject({ok:false,reason:"stop_words",detail:expect.stringContaining("не обещай")});
+  expect(validateNatalChapter(input, altered("Если возникает желание проявить инициативу, может одновременно хотеться сохранить ясность условий. Назовите один вариант встречи и спросите о реакции. Запишите, какое предложение выбрали.")).ok).toBe(true);
 });

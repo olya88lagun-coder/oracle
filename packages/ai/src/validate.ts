@@ -129,7 +129,10 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
   if (/^вы\s+стоите\s+перед\s+выбором|учит\s+нас/iu.test(text)) return { ok: false, reason: "filler" };
   if (input.chapter === "family" && /(?:(?:^|[.!?]\s+|\n)(?:возможно,\s+)?в\s+(?:вашем\s+роду|вашей\s+семье)\s+была\s+традиция|по\s+(?:линии\s+(?:отца|матери)|отцовской\s+линии|материнской\s+линии)\s+могли\s+передавать|(?:отец|мать|бабушка|дед)\s+мог(?:ла)?\s+(?:напоминать|показывать|говорить|учить|советовать)|(?:которому|которой)\s+вас\s+учили\s+родители|вас\s+с\s+детства\s+учили|(?:эта|такая)\s+установка\s+пришла\s+от|вы\s+унаследовали|в\s+вашем\s+роду\s+(?:ценились|было\s+принято)|ваши\s+предки\s+(?:придерживались|были|считали)|вам\s+передал(?:а|и)?\s+(?:отец|мать|родители))/iu.test(text)) return { ok: false, reason: "off_topic" };
   if ((text.match(FILLER) ?? []).length > 0 || IMPORTANT_FORMULA.test(text)) return { ok: false, reason: "filler" };
-  if (input.chapter === "scenario" && chapter.scenario && !concreteExperiment(chapter.scenario.experiment)) return { ok: false, reason: "vague" };
+  if (input.chapter === "scenario" && chapter.scenario) {
+    const detail = experimentFailure(chapter.scenario.experiment);
+    if (detail) return { ok: false, reason: "vague", detail };
+  }
   const sources = input.arcana.flatMap((arcanum) => Object.values(arcanum.blocks).flat());
   if (input.chapter !== "scenario" && repeatsSource(sources, text)) return { ok: false, reason: "repeat" };
   const parts = chapter.paragraphs ?? Object.values(chapter.scenario ?? {});
@@ -157,14 +160,20 @@ export function validateChapter(input: ChapterInput, raw: string): Validation {
 }
 
 // Проверяем только однозначные ошибки, не пытаемся автоматически переписывать смысл.
+// Недопустимы советы о вложении денег, основанные на символической практике.
+export function investmentAdvice(text: string): boolean {
+  return /(?<![а-яё])(?:инвестируйте(?![а-яё])|(?:вложите|вкладывайте)\s+(?:деньги|средства|капитал))|(?<![а-яё])(?:рассмотрите|попробуйте|выберите|советуем|рекомендуем|стоит)\s+[^.!?]{0,45}(?:вложени[а-яё]*\s+(?:денег|средств)|инвестиц[а-яё]*|инвестировать|вложить\s+(?:деньги|средства)|купить\s+(?:акци[а-яё]*|облигаци[а-яё]*|криптовалют[а-яё]*))|(?<![а-яё])купите\s+(?:акци[а-яё]*|облигаци[а-яё]*|криптовалют[а-яё]*)(?![а-яё])/iu.test(text);
+}
+
 export function editorialFailure(text: string): ValidationFailure | null {
+  if (investmentAdvice(text)) return "stop_words";
   let quotes = 0;
   for (const c of text) {
     if (c === "«") quotes++;
     if (c === "»" && --quotes < 0) return "punctuation";
   }
   if (quotes !== 0 || /прихожду|времени\s+[хx](?![а-яё])/iu.test(text)) return "punctuation";
-  if (/вам предстоит|(?:уверенность|л[её]гкость)[^.!?]{0,45}(?:говорят|свидетельствуют) о правильн[а-яё]+ решени|за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т/iu.test(text)) return "stop_words";
+  if (/вам предстоит|(?:уверенность|л[её]гкость)[^.!?]{0,45}(?:говорят|свидетельствуют) о правильн[а-яё]+ решени|за каждым спадом обязательно последует подъ[её]м|неизбежно привед[её]т|гарантированно принес[её]т|[—–]\s*получите\s+(?:благодарность|новые знакомства|прибыль)|бер[её]те\s+дополнительную\s+нагрузку[^.!?]{0,45}успешно\s+справляетесь/iu.test(text)) return "stop_words";
   if (/(?:асцендент|аркан|планета|луна|солнце)(?:\s+в(?:о)?\s+[а-яё]+)?\s+(?:заставляет|гарантирует|предопределяет)(?![а-яё])|(?<![а-яё])(?:вы всегда|вы никогда)(?![а-яё])/iu.test(text)) return "stop_words";
   if (/^\s*(?:[А-ЯЁа-яё]+\s+){0,5}вы\s+(?:пришли|вернулись|провели|получили|встретили|познакомились|слушали|решили)\s/iu.test(text) && !/^\s*(?:допустим|например|если|бывает|возможно|предположим|когда)(?=[\s,])/iu.test(text)) return "off_topic";
   return null;
@@ -261,8 +270,18 @@ const EXPERIMENT_PLACE = /стол|кроват|кухн|дорог|душ|пр�
 const EXPERIMENT_RECORD = /запис[а-яё]*|запиш[а-яё]*|пиш[а-яё]*|отмеч[а-яё]*|отмет[а-яё]*|фиксир[а-яё]*|зафиксир[а-яё]*|сравн[а-яё]*|свер[а-яё]*|занос[а-яё]*|внос[а-яё]*/iu;
 const VAGUE_EXPERIMENT = /одно\s+(?:простое|небольшое)\s+действие|выполняйте\s+одно|семь\s+дней\s+подряд\s+—\s+одно/i;
 
+// Возвращаем ровно недостающие условия, чтобы модель не переписывала уже удачные поля.
+export function experimentFailure(text: string): string | null {
+  const missing: string[] = [];
+  if (!/(?<![а-яё])(?:каждый\s+(?:день|вечер)|каждое\s+утро|каждую\s+ночь|ежедневно|(?:семь|7)\s+дней\s+подряд)(?![а-яё])/iu.test(text) || WEEKLY_ONLY.test(text)) missing.push("ежедневность (каждый день семь дней подряд)");
+  if (!EXPERIMENT_TIME.test(text)) missing.push("время в формате ЧЧ:ММ");
+  if (!EXPERIMENT_PLACE.test(text)) missing.push("явное место записи (дома, в дневнике и т. п.)");
+  if (!EXPERIMENT_RECORD.test(text) || VAGUE_EXPERIMENT.test(text)) missing.push("конкретное наблюдение для записи");
+  return missing.length ? "experiment: уточни " + missing.join("; ") : null;
+}
+
 export function concreteExperiment(text: string): boolean {
-  return /(?<![а-яё])(?:каждый\s+(?:день|вечер)|каждое\s+утро|каждую\s+ночь|ежедневно|(?:семь|7)\s+дней\s+подряд)(?![а-яё])/iu.test(text) && EXPERIMENT_TIME.test(text) && EXPERIMENT_PLACE.test(text) && EXPERIMENT_RECORD.test(text) && !VAGUE_EXPERIMENT.test(text) && !WEEKLY_ONLY.test(text);
+  return experimentFailure(text) === null;
 }
 
 function normWords(text: string): string[] {
