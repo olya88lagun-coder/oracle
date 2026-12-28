@@ -5,6 +5,7 @@ import type { StoredThreadChapter } from "@oracle/db";
 import { formatIsoDate as date } from "@/lib/report-offer";
 import { threadBook, readingBlocks, type Book } from "./thread-book";
 import { themes } from "./thread-themes";
+import { pluralRu } from "./plural";
 
 const theme = (value: number) => themes[value]!;
 const range = (y: Pick<ThreadYear, "start" | "end">) => `${date(y.start)} — ${date(y.end)}`;
@@ -79,7 +80,7 @@ function edition(thread: LifeThread, book: Book) {
       paragraphs.push(`В этот же день начинается новый большой период с числом ${p.value}. Его тема — ${theme(p.value).aim}.`);
       if (p.value === 1 && y.value === 9) paragraphs.push("Оба решения можно совместить. Например, пока вы передаёте обязанности коллеге, можно попробовать первый самостоятельный заказ. На завершение прежних дел и выбор нового направления понадобится разное время.");
     } else if (p.value === y.value) {
-      paragraphs.push(`Число года совпадает с числом периода, начавшегося в ${p.fromYear} году. Как теперь вы ответите на вопрос «${theme(y.value).question}»?`);
+      paragraphs.push(`Число года совпадает с числом периода, начавшегося в ${p.fromYear} году. Вернитесь к вопросу: ${theme(y.value).question}`);
     }
     if (previous) paragraphs.push(`${range(previous)} · ${memories[y.value - 1]}`);
     return block(yearHeader(y), ...paragraphs);
@@ -113,13 +114,14 @@ function edition(thread: LifeThread, book: Book) {
     return parts.join(" → ");
   };
   const first = months[0]!;
+  const firstPeriodYears = 36 - thread.lifePath;
   const d = foldToNine(day), m = foldToNine(month), y = foldToNine(birthYear);
   const periodTerms = [[m,d], [d,y], thread.periods.slice(0,2).map(p=>p.value), [m,y]];
   const rhythm = [
     block("Как получились ваши числа",
       `Личный год отсчитываем от дня рождения. ${day === 29 && month === 2 ? "В невисокосные годы для 29 февраля берём 1 марта. " : ""}Складываем цифры дня и месяца рождения с цифрами года, в котором начался этот отрезок. Для вас получается ${formula([...digits(day), ...digits(month), ...digits(year.year)])}.`,
       `Для личного месяца берём число года и номер месяца, в котором начался отрезок. Например, с ${date(first.start)} расчёт такой — ${formula([year.value, Number(first.start.slice(5,7))])}.`,
-      `Число жизненного пути получаем из полной даты рождения. ${formula([...digits(day), ...digits(month), ...digits(birthYear)])}. Первый период длится 36 − ${thread.lifePath} = ${36-thread.lifePath} лет. Ещё два длятся по девять лет, у четвёртого нет даты окончания.`,
+      `Число жизненного пути получаем из полной даты рождения. ${formula([...digits(day), ...digits(month), ...digits(birthYear)])}. Первый период длится 36 − ${thread.lifePath} = ${firstPeriodYears} ${pluralRu(firstPeriodYears, ["год", "года", "лет"])}. Ещё два длятся по девять лет, у четвёртого нет даты окончания.`,
       `Для текущего периода складываем ${["числа месяца и дня рождения","числа дня и года рождения","числа первых двух периодов","числа месяца и года рождения"][current.index-1]}. Получаем ${formula(periodTerms[current.index-1]!)}.`),
   ];
   if (last) {
