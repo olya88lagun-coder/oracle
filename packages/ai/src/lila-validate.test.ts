@@ -83,3 +83,12 @@ test("rejects a character inference from random dice or missing returns", () => 
   expect(validateGuideText(`Рождение. ${old} ${SENTENCE.repeat(2)}`, { cell: "Рождение", note: null })).toEqual({ ok: false, reason: "overreach" });
   expect(validateConclusionChapter(`${body} Возвратов не было. Это результат бросков, а не характеристика человека.\n\n${body}`).ok).toBe(true);
 });
+
+
+test("rejects the actual before-entry errors and invented causal links from the live benchmark", () => {
+  const body = SENTENCE.repeat(4).trim();
+  const check = { chapter: "path" as const, visited: [], facts: { moves: 10, waits: 10, snakes: 0, arrows: 0, openedCells: 0, reachedGoal: false, stoppedAt: null }, notes: [], repeated: [] };
+  expect(validateConclusionChapter(`За десять ходов вы посетили разные клетки. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"route_fact"});
+  expect(validateConclusionChapter(`Отсутствие повторных посещений говорит о готовности пробовать новое. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"overreach"});
+  expect(validateConclusionChapter(`На клетке «Гнев» вы изучали вопрос. ${body}\n\n${body}`, check)).toMatchObject({ok:false, reason:"route_fact"});
+});
