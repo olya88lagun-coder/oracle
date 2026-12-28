@@ -75,7 +75,7 @@ function proseParagraphs(raw: string): { ok: true; items: unknown[] } | { ok: fa
     const value = extractJson(trimmed);
     if (typeof value !== "object" || value === null) return { ok: false, reason: "not_json" };
     const paragraphs = (value as { paragraphs?: unknown }).paragraphs;
-    return Array.isArray(paragraphs) ? { ok: true, items: paragraphs } : { ok: false, reason: "schema" };
+    return Array.isArray(paragraphs) && !paragraphs.some(item => typeof item === "string" && (MARKDOWN_START.test(item.trim()) || item.includes("**"))) ? { ok: true, items: paragraphs } : { ok: false, reason: "schema" };
   }
   const items = splitParagraphs(trimmed);
   if (items.some((item) => MARKDOWN_START.test(item) || item.includes("**"))) return { ok: false, reason: "schema" };
@@ -220,6 +220,9 @@ export function checkArcana(input: ChapterInput, text: string): ArcanaFailure | 
   // Обе формы: «Отшельником (9)», «9 Отшельник», включая регистр и ё.
   for (const match of normalized.matchAll(new RegExp(String.raw`(?<![а-я0-9])(${names})\s*(?:\(\s*(\d+)\s*\)|(?:\s+|\s*[—–-]\s*)(\d+))(?![а-я0-9])`, "gu"))) pair(match[1]!, (match[2] ?? match[3])!);
   for (const match of normalized.matchAll(new RegExp(String.raw`(?<![а-я0-9(])(\d+)(?:-?(?:й|ый|го|му|ым)\s+аркан(?:а|ом|е)?)?\s*(?:\(\s*(${names})\s*\)|(?:\s+|\s*[—–-]\s*)(${names}))(?![а-я0-9])`, "gu"))) pair((match[2] ?? match[3])!, match[1]!);
+  // Эквивалентная запись «(Название, 13)» — та же точная пара.
+  // Неправильный номер или чужой аркан отклоняются, как в канонической записи.
+  for (const match of normalized.matchAll(new RegExp(String.raw`\(\s*(${names})\s*,\s*(\d+)\s*\)`, "gu"))) pair(match[1]!, match[2]!);
   for (const match of text.matchAll(/(?:аркан(?:а|ом|е)?\s*№?\s*(\d+)|(\d+)(?:-?(?:й|ый|го|му|ым))?\s+аркан)/giu)) {
     const n = Number(match[1] ?? match[2]);
     if (!expected.has(n)) problems.add(`Посторонний аркан: ${label(n)}`);
@@ -233,9 +236,9 @@ export function checkArcana(input: ChapterInput, text: string): ArcanaFailure | 
   ];
   for (const role of roles) {
     if (role.number === undefined) continue;
-    const before = String.raw`(?<![а-я])(?:${role.pattern})\s*(?:[—–:,-]\s*|\s+(?:это|—|аркан)\s+)(?:(${names})\s*\(\s*(\d+)\s*\)|(\d+)\s+(${names}))`;
+    const before = String.raw`(?<![а-я])(?:${role.pattern})\s*(?:[—–:,-]\s*|\s+(?:это|—|аркан)\s+)(?:(${names})\s*\(\s*(\d+)\s*\)|(\d+)\s+(${names})|\(\s*(${names})\s*,\s*(\d+)\s*\))`;
     for (const match of normalized.matchAll(new RegExp(before, "gu"))) {
-      const actual = Number(match[2] ?? match[3]);
+      const actual = Number(match[2] ?? match[3] ?? match[6]);
       if (actual !== role.number) problems.add(`${role.label}: ожидается ${label(role.number)}, указан ${label(actual)}`);
     }
   }
