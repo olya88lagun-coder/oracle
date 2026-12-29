@@ -1,0 +1,19 @@
+.matrix-book-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 86px) minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: center;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 0 0, var(--lavender-glow), transparent 70%), var(--surface);
+}
+.matrix-book-entry__art { width: 100%; height: auto; object-fit: contain; }
+.matrix-book-entry__copy { display: grid; min-width: 0; gap: 6px; }
+.matrix-book-entry__copy h3 { margin: 0; font: 400 clamp(20px, 2vw, 26px)/1.15 var(--font-display); text-wrap: balance; }
+.matrix-book-entry__copy p { margin: 0; font-size: 14px; line-height: 1.5; }
+.matrix-book-entry__price { color: var(--accent-hover); font-weight: 600; }
+.matrix-book-entry .matrix-book-entry__link { grid-column: 1 / -1; width: 100%; min-height: 44px; white-space: normal; text-align: center; }
+@media (max-width: 410px) {
+  .matrix-book-entry { grid-template-columns: minmax(0, 68px) minmax(0, 1fr); gap: 10px; }
+}

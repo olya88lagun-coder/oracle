@@ -41,6 +41,7 @@ import { MatrixHeroLive } from "./MatrixHeroLive";
 import { MATRIX_DATE_ID, MATRIX_FORM_ID, MATRIX_REPORT_TITLE_ID } from "./matrix-ids";
 import { revealMatrixResult, scheduleMatrixHandoffReveal } from "./matrix-reveal";
 import { MatrixResult } from "./MatrixResult";
+import { MatrixBookEntry } from "./MatrixBookEntry";
 import { ReportOffer } from "./ReportOffer";
 import { SaveBlock } from "./SaveBlock";
 import { ShareButton } from "./ShareButton";
@@ -88,6 +89,8 @@ export function MatrixCalculator({
     () => (parsed ? calculateMatrix(parsed) : null),
     [parsed],
   );
+
+  const currentOffer = offerState({ enabled: paidReports, signedIn, date, profileDate, paid });
 
   // true — дата в портрете; покупка разбора ждёт этого ответа
   const save = useCallback(async (iso: string): Promise<boolean> => {
@@ -270,16 +273,11 @@ export function MatrixCalculator({
             dateLabel={formatBirthDateRu(parsed)}
             headingRef={headingRef}
             showOfferLink={paidReports}
+            bookEntry={<MatrixBookEntry kind={currentOffer.kind} free={ownerFree} />}
             offer={
               <OfferSlot
                 orderDate={date}
-                state={offerState({
-                  enabled: paidReports,
-                  signedIn,
-                  date,
-                  profileDate,
-                  paid,
-                })}
+                state={currentOffer}
                 matrix={matrix}
                 free={ownerFree}
                 dateChange={profileDate && profileDate !== date ? { profileDate, date, status } : undefined}

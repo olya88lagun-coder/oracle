@@ -234,8 +234,9 @@ export function ReportOffer({ orderDate, state, matrix, onSaveDate, compat, date
       <OfferAction key={orderDate} orderDate={orderDate} dateChange={dateChange} state={state} onSaveDate={onSaveDate} goals={goals} compat={compat} free={free} />
       {/* Тот же пример, что и ниже, но у кнопки: сомневающийся видит его до решения. Текст другой, чтобы имена ссылок не совпадали */}
       <p>
-        <Link className="text-link" href="/matrica-sudby/primer">Сначала посмотреть пример разбора</Link>
+        <Link className="text-link" href="/matrica-sudby/primer" {...(!compat ? { target: "_blank", rel: "noopener noreferrer" } : {})}>Сначала посмотреть пример разбора{!compat && <span className="visually-hidden"> (откроется в новой вкладке)</span>}</Link>
       </p>
+      {!compat && state.kind === "guest" && <p className="muted">Вход через VK сам по себе ничего не списывает. После входа вы сможете проверить дату и указать e-mail для чека.</p>}
       {compat && purchaseNotes}
     </div>
   );
@@ -247,7 +248,7 @@ export function ReportOffer({ orderDate, state, matrix, onSaveDate, compat, date
             Разбор всей матрицы — <span className="nowrap">{PRICE}</span>
           </h2>
           <div className="report-offer__purchase-entry">
-            <p className="lead report-offer__purchase-lead">Семь глав по вашей дате рождения. Узнайте, как связаны ваши арканы в отношениях, работе и семье. В конце — вопрос для себя и эксперимент на неделю.</p>
+            <p className="lead report-offer__purchase-lead">Семь глав по вашей дате рождения: не отдельные описания, а связи между арканами личности, отношений, денег и рода. В конце — вопрос для себя и эксперимент на неделю.</p>
             {purchase}
             <div className="report-offer__purchase-notes stack">{purchaseNotes}</div>
           </div>

@@ -19,9 +19,9 @@ const POSITION_SECTIONS: Partial<Record<MatrixPoint, string>> = {
   A: "personality", D: "task", E: "center", love: "love", money: "money",
 };
 
-type Props = { matrix: Matrix; dateLabel: string; headingRef?: Ref<HTMLHeadingElement>; actions?: ReactNode; offer?: ReactNode; showOfferLink?: boolean };
+type Props = { matrix: Matrix; dateLabel: string; headingRef?: Ref<HTMLHeadingElement>; actions?: ReactNode; offer?: ReactNode; bookEntry?: ReactNode; showOfferLink?: boolean };
 
-export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer, showOfferLink = false }: Props) {
+export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer, bookEntry, showOfferLink = false }: Props) {
   const center = arcanumByNumber(matrix.E);
   const [selected, setSelected] = useState(FIRST_KEY_POINT);
   return (
@@ -40,6 +40,7 @@ export function MatrixResult({ matrix, dateLabel, headingRef, actions, offer, sh
         </div>
         <div className="matrix-result__side stack">
           <MatrixFocus matrix={matrix} selected={selected} onSelect={setSelected} />
+          {bookEntry}
           {/* Ruling 1: a visible compact list of positions next to the diagram (A–E plus the love/money line) */}
           <div className="matrix-positions card stack">
             <h3>Позиции</h3>
