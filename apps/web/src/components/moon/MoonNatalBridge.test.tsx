@@ -1,7 +1,7 @@
 import { FORBIDDEN_MOON_WORDS } from "@oracle/content/moon";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { NATAL_PATH } from "@/lib/natal-paths";
+import { NATAL_FORM_PATH } from "@/lib/natal-paths";
 import { MOON_SIGN_PATH } from "@/lib/moon-natal-bridge";
 import { MoonNatalBridge } from "./MoonNatalBridge";
 
@@ -14,6 +14,8 @@ describe("MoonNatalBridge", () => {
     expect(html).toContain("/luna/signs/aries-160.webp");
     expect(html).toContain(`href="${MOON_SIGN_PATH}"`);
     expect(html).toContain("Узнать свою Луну");
+    expect(html).toContain(`href="${NATAL_FORM_PATH}"`);
+    expect(html).toContain("Рассчитать полную натальную карту");
   });
 
   test("month: no engraving, leads to the moon-sign page", () => {
@@ -31,12 +33,12 @@ describe("MoonNatalBridge", () => {
 
   test("weekday: leads to the natal calculator", () => {
     const html = renderToStaticMarkup(<MoonNatalBridge from="weekday" />);
-    expect(html).toContain(`href="${NATAL_PATH}"`);
+    expect(html).toContain(`href="${NATAL_FORM_PATH}"`);
     expect(html).toContain("Рассчитать карту");
   });
 
   test("one heading, no prices, no forecasts, and the data stays in the browser", () => {
-    for (const from of ["today", "month", "weekday", "day"] as const) {
+    for (const from of ["today", "month", "weekday", "day", "phases", "lunar_day", "retro"] as const) {
       const html = renderToStaticMarkup(<MoonNatalBridge from={from} signName="в Овне" />);
       expect(html.match(/<h2/g), from).toHaveLength(1);
       expect(html, from).not.toContain("₽");

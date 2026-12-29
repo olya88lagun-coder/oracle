@@ -40,6 +40,7 @@ import { NatalCalculatorLink } from "./NatalCalculatorLink";
 import { bodyGlyphId, NatalGlyph } from "./NatalGlyph";
 import { NatalNodeAxis } from "./NatalNodeAxis";
 import { NatalSprite } from "./NatalSprite";
+import "./NatalEntry.css";
 
 // Страница значения («Солнце в Овне», «Асцендент в Раке»). Разметка и классы — по макету natal-page.html; оформление добавляет дизайн.
 // Один <h1>; оглавление, пять разделов, приглашение рассчитать карту, ссылки на тот же объект в других знаках и на соседние знаки.
@@ -157,7 +158,11 @@ export function NatalPageView({ page, text, cover = natalCoverPath(page.slug), s
           <h1 id="meaning-title"><MeaningTitle name={text.name} /></h1>
           <p className="natal-meaning-hero__intro">{text.keywords.join(" · ").replace(/^./, (letter) => letter.toUpperCase())}</p>
           {summary && <p className="natal-meaning-summary">{summary}</p>}
-          <NatalCalculatorLink className="natal-meaning-hero__link" label={MEANING_HERO_LINK} />
+          <div className="natal-meaning-entry">
+            <p>{house ? "Чтобы узнать, в каком доме эта планета у вас, понадобятся дата, время и город рождения." : page.body === "ascendant" ? "Узнайте свой асцендент и остальные положения по дате, точному времени и городу рождения." : "Проверьте это положение в своей карте и посмотрите, как оно связано с другими планетами."}</p>
+            <NatalCalculatorLink className="natal-meaning-hero__link" label={MEANING_HERO_LINK} />
+            <p className="natal-meaning-entry__note">Бесплатно · без регистрации</p>
+          </div>
         </div>
         {cover ? (
           <figure className="natal-cover">
@@ -194,7 +199,7 @@ export function NatalPageView({ page, text, cover = natalCoverPath(page.slug), s
         <section className="natal-page-cta" aria-labelledby={id("calculate")}>
           <div>
             <h2 id={id("calculate")}>{MEANING_CTA_TITLE}</h2>
-            <p>{MEANING_CTA_TEXT}</p>
+            <p>{MEANING_CTA_TEXT} Получите колесо карты, положения Солнца и Луны, планет и основные расшифровки бесплатно.</p>
             <p>
               {meaningGlossaryLead(MEANING_GLOSSARY_TERM[page.kind].term)}
               <Link href={`${GLOSSARY_PATH}#${MEANING_GLOSSARY_TERM[page.kind].anchor}`} prefetch={false}>

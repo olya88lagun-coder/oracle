@@ -47,6 +47,8 @@ export function MoonDatePage({ page, now }: { page: DatePage; now: Date }) {
         <li className="moon-tile" data-kind="rise"><span className="moon-tile__label">Восход и заход</span><span className="moon-tile__value">{page.rise ?? "—"} / {page.set ?? "—"}</span><span className="moon-tile__note">по Москве</span></li>
       </ul>
 
+      <MoonNatalBridge from="day" signName={page.signLine.replace(/^Луна /, "")} />
+
       <section className="moon-date__section" aria-labelledby="moon-date-events-title">
         <h2 id="moon-date-events-title">{page.events.length === 1 ? "Событие дня" : "События дня"}</h2>
         {quiet && <p className="moon-date__quiet">Главных фаз и входа Луны в новый знак в этот день нет.</p>}
@@ -111,7 +113,6 @@ export function MoonDatePage({ page, now }: { page: DatePage; now: Date }) {
         </section>
       )}
 
-      <MoonNatalBridge from="day" signName={page.signLine.replace(/^Луна /, "")} />
       <MoonFaq id="moon-date-faq-title" title={`Вопросы о Луне ${page.dateLabel}`} items={dateFaq(page)} />
       <MoonHub now={now} current={page.monthHref} id="moon-date-links-title" />
       <p className="moon-disclaimer">{DISCLAIMER}</p>

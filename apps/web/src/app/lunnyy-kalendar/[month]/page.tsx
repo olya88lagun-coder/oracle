@@ -126,8 +126,8 @@ export default async function LunarMonthPage({ params }: Params) {
           </ul>
         </nav>
         <MoonMonthPlace year={year} month={month} initial={stageData} initialIndex={initialIndex} />
-        <MoonCollection items={collectionItems()} days={page.cells.map(({ date, sign, phase }) => ({ date, sign, phase }))} />
         <MoonNatalBridge from="month" />
+        <MoonCollection items={collectionItems()} days={page.cells.map(({ date, sign, phase }) => ({ date, sign, phase }))} />
         {(intro || page.summary) && (
           <details className="moon-fold" id="moon-about">
             <summary>О календаре на {MONTH_NAMES[month - 1]} {year}</summary>

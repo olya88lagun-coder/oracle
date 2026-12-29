@@ -43,7 +43,7 @@ describe("NatalPageView: Sun in Aries", () => {
 
   test("invites to the calculator with a link, and lists the Sun in all twelve signs with the current one marked", () => {
     expect(markup).toContain('<h2 id="sun-calculate">Рассчитайте свою карту</h2>');
-    expect(markup).toContain('<a class="natal-button natal-button--calculate" href="/natalnaya-karta">Рассчитать карту</a>');
+    expect(markup).toContain('<a class="natal-button natal-button--calculate" href="/natalnaya-karta#natal-form">Рассчитать карту</a>');
     expect(count(markup, /class="natal-signs-grid__item"/g)).toBe(12 + NATAL_HOUSE_PAGES.filter((page) => page.body === "sun").length); // двенадцать знаков и блок «Солнце в домах»
     expect(count(markup, /aria-current="page"/g)).toBe(2); // хлебная крошка и текущий знак
     expect(markup).toContain('href="/natalnaya-karta/solntse-v-rybah"');
@@ -138,6 +138,9 @@ describe("NatalPageView: hero with the cover", () => {
     expect(sun).toContain('<p class="natal-meaning-hero__eyebrow">Планета в знаке</p>');
     expect(sun).toContain('class="natal-meaning-hero__link"');
     expect(sun).toContain("Рассчитать свою карту");
+    expect(sun).toContain("Бесплатно · без регистрации");
+    expect(sun).toContain('class="natal-meaning-hero__link" href="/natalnaya-karta#natal-form"');
+    expect(render("ascendent-v-rake")).toContain("Узнайте свой асцендент");
     expect(sun).toContain('<h1 id="meaning-title">Солнце <span class="natal-meaning-title__position">в Овне</span></h1>');
     expect(render("ascendent-v-rake")).toContain(">Асцендент в знаке</p>");
     const page = natalPageBySlug("severnyy-uzel-v-ovne");

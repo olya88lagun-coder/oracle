@@ -59,8 +59,8 @@ export default function MoonTodayPage() {
         <MoonRibbon current="today" now={now} initial={moonRibbonData(now)} />
         <nav aria-label="Хлебные крошки" className="moon-breadcrumb"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span>Луна сегодня</span></nav>
         <MoonTodayLive initial={today} headingDate={today.dateLabel} />
-        <MoonAlbum thread={buildThreadDays(now)} days={today.strip.map(({ date, snapshot: day }) => ({ date, sign: day.sign, phase: day.phase }))} items={collectionItems()} todayUnlock={openedBy(snapshot.sign, snapshot.phase)} />
         <MoonNatalBridge from="today" signName={today.signName} art={signImage(snapshot.sign, 160)} />
+        <MoonAlbum thread={buildThreadDays(now)} days={today.strip.map(({ date, snapshot: day }) => ({ date, sign: day.sign, phase: day.phase }))} items={collectionItems()} todayUnlock={openedBy(snapshot.sign, snapshot.phase)} />
         <div className="weekday-today">
           <WeekdayStrip planet={weekdayPlanet(new Date())} />
         </div>

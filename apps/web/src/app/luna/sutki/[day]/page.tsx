@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MoonRibbon } from "@/components/moon/MoonRibbon";
 import { notFound } from "next/navigation";
+import { MoonNatalBridge } from "@/components/moon/MoonNatalBridge";
 import { MoonHub } from "@/components/moon/MoonHub";
 import { moonJsonLd } from "@/components/moon/MoonPageParts";
 import { DISCLAIMER } from "@/lib/legal";
@@ -103,6 +104,7 @@ export default async function LunarDayPage({ params }: Params) {
             <li><Link href={DAYS_PATH}>Все лунные сутки</Link></li>
           </ul>
         </nav>
+        <MoonNatalBridge from="lunar_day" />
         <MoonHub now={now} current={path} id="moon-day-links-title" />
         <p className="moon-disclaimer">{DISCLAIMER}</p>
       </main>
