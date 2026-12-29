@@ -1,0 +1,32 @@
+.taro-product-details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 6px;
+  max-width: 640px;
+}
+.taro-product-details p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.taro-product-example {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+.taro-product-example:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.taro-bridge--conversion .button, .taro-spread-next .button { min-height: 44px; }
+@media (max-width: 600px) {
+  .taro-bridge--conversion .button, .taro-spread-next .button {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* The day bridge must follow the reading and precede the collection; the shared card bridge uses order: 6. */
+.taro-day > .taro-bridge--conversion { order: 0; margin-top: 0; }
