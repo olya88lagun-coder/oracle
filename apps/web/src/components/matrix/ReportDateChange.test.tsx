@@ -23,3 +23,13 @@ test.each(["guest", "buy"] as const)("shows the selected date before checkout fo
   expect(html).toContain("Разбор на дату <strong>14.03.1992</strong>");
   expect(html).not.toContain(orderDate);
 });
+
+
+test("guest can inspect the example without leaving the calculation and sees that login is not payment", () => {
+  const orderDate = "1992-03-14";
+  const matrix = calculateMatrix(parseBirthDate(orderDate, new Date("2026-12-25"))!);
+  const html = renderToStaticMarkup(<ReportOffer orderDate={orderDate} state={{ kind: "guest" }} matrix={matrix} onSaveDate={async () => true} />);
+  expect(html).toContain("Вход через VK сам по себе ничего не списывает");
+  expect(html).toMatch(/href="\/matrica-sudby\/primer"[^>]*target="_blank"|target="_blank"[^>]*href="\/matrica-sudby\/primer"/);
+  expect(html).toContain("Войти и купить разбор");
+});
