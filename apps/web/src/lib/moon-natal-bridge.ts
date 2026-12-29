@@ -1,8 +1,8 @@
-import { NATAL_PATH } from "./natal-paths";
+import { NATAL_PATH, NATAL_FORM_PATH } from "./natal-paths";
 
 // Мост с лунных страниц к натальной карте: человек видит чужую (общую для всех) Луну и идёт узнать свою.
 // Ведём на быстрый расчёт лунного знака: он короткий, бесплатный, а под результатом стоит блок платного разбора карты
-export type BridgeFrom = "today" | "month" | "weekday" | "day";
+export type BridgeFrom = "today" | "month" | "weekday" | "day" | "phases" | "lunar_day" | "retro";
 
 export const MOON_SIGN_PATH = `${NATAL_PATH}/lunnyy-znak`;
 
@@ -40,11 +40,25 @@ export function bridgeCopy(from: BridgeFrom, signName?: string): BridgeCopy {
       href: MOON_SIGN_PATH,
     };
   }
+  if (from === "phases" || from === "lunar_day") return {
+    eyebrow: "Ваша Луна",
+    title: "Какой была Луна в момент вашего рождения?",
+    text: "Фазы и лунные сутки описывают общее небо. В вашей карте можно отдельно посмотреть знак Луны, Солнца и другие положения по данным рождения.",
+    cta: "Узнать свою Луну",
+    href: MOON_SIGN_PATH,
+  };
+  if (from === "retro") return {
+    eyebrow: "Ваша карта",
+    title: "Планеты в вашей карте рождения",
+    text: "Таблица показывает движение планеты в течение года. Посмотрите, где она находилась в момент вашего рождения, вместе с остальными положениями карты.",
+    cta: "Рассчитать карту",
+    href: NATAL_FORM_PATH,
+  };
   return {
     eyebrow: "Ваша карта",
     title: "У дня одна планета, у вас — вся карта",
     text: "Планета дня — общий образ для всех. В натальной карте у каждого свои положения Солнца, Луны и планет: они зависят от даты, времени и места рождения.",
     cta: "Рассчитать карту",
-    href: NATAL_PATH,
+    href: NATAL_FORM_PATH,
   };
 }

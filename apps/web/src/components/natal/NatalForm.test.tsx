@@ -29,7 +29,7 @@ describe("NatalForm: empty (state 1)", () => {
   const markup = form();
 
   test("has labelled date, time and city fields with the texts of the mockup", () => {
-    expect(markup).toMatch(/<form class="natal-form" aria-label="Данные рождения" novalidate="">/i);
+    expect(markup).toMatch(/<form class="natal-form" id="natal-form" aria-label="Данные рождения" novalidate="">/i);
     const fields = inputs(markup);
     expect(fields.date).toMatchObject({ type: "date", min: "1900-01-01", value: "" });
     expect(fields.time).toMatchObject({ type: "time", value: "" });

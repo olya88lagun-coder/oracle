@@ -328,8 +328,10 @@ test("a meaning page with a cover shows the loaded picture, the caption and the 
   }).toPass();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("link", { name: "Рассчитать свою карту" })).toHaveAttribute("href", "/natalnaya-karta#natal-form");
   await page.getByRole("link", { name: "Рассчитать свою карту" }).click();
-  await expect(page).toHaveURL(/\/natalnaya-karta$/);
+  await expect(page).toHaveURL(/\/natalnaya-karta#natal-form$/);
+  await expect(page.locator("#natal-form")).toBeVisible();
 
   // Обложка есть и у страницы северного узла; эмблема без обложки проверена юнит-тестами (cover={null})
   await page.goto("/natalnaya-karta/severnyy-uzel-v-ovne");

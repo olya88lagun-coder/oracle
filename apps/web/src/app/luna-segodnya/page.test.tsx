@@ -149,13 +149,13 @@ test("the cards carry the same small labels as the tiles", () => {
   expect(card(markup, "sign")).toContain(">Знак Луны<");
 });
 
-test("has the Moon album after the cards and before the natal bridge", () => {
+test("has the natal bridge after the cards and before the Moon album", () => {
   const markup = html();
   expect(markup).toMatch(/<h2[^>]*>Лунный альбом<\/h2>/);
   expect(markup.match(/class="moon-album__bead[ "]/g)).toHaveLength(14);
   expect(markup.match(/class="moon-album__slot[ "]/g)).toHaveLength(20);
-  expect(markup.indexOf("moon-text-title")).toBeLessThan(markup.indexOf('id="moon-album"'));
-  expect(markup.indexOf('id="moon-album"')).toBeLessThan(markup.indexOf("moon-bridge"));
+  expect(markup.indexOf("moon-text-title")).toBeLessThan(markup.indexOf("moon-bridge"));
+  expect(markup.indexOf("moon-bridge")).toBeLessThan(markup.indexOf('id="moon-album"'));
 });
 
 test("has the Moon ribbon with the today tab current", async () => {

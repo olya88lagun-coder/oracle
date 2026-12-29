@@ -1,0 +1,7 @@
+.moon-bridge__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.moon-bridge__actions a { min-height: 44px; text-align: center; }
+.moon-bridge__full { display: inline-flex; align-items: center; justify-content: center; color: var(--accent-hover); font-size: 14px; text-underline-offset: 4px; }
+@media (max-width: 540px) {
+  .moon-bridge__actions { flex-direction: column; align-items: stretch; }
+  .moon-bridge__actions .moon-bridge__cta { width: 100%; }
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { NATAL_FORM_ID } from "@/lib/natal-paths";
+import "./NatalFormAnchor.css";
 import type { City } from "@oracle/geo";
 import { useEffect, useId, useState, type Ref } from "react";
 import { browserStorage, readStoredBirthDate } from "@/lib/birth-date-storage";
@@ -75,6 +77,7 @@ export function NatalForm({ values, errors, busy, failed, note = "", onChange, o
   return (
     <form
       className="natal-form"
+      id={NATAL_FORM_ID}
       aria-label={FORM_LABEL}
       noValidate
       onSubmit={(event) => {

@@ -1,0 +1,37 @@
+.natal-meaning-entry {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 16px;
+}
+.natal-meaning-entry p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 54ch;
+}
+.natal-meaning .natal-meaning-hero .natal-meaning-hero__link {
+  justify-content: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+.natal-meaning .natal-meaning-hero .natal-meaning-hero__link:hover {
+  background: var(--accent-hover);
+  color: var(--accent-ink);
+}
+.natal-meaning .natal-meaning-hero__link:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 4px;
+}
+@media (max-width: 540px) {
+  .natal-meaning-entry { justify-items: stretch; }
+  .natal-meaning-entry__note { text-align: center; }
+}

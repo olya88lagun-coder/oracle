@@ -5,6 +5,7 @@ import { MoonRibbon } from "@/components/moon/MoonRibbon";
 import { notFound } from "next/navigation";
 import { MoonDisc } from "@/components/moon/MoonDisc";
 import { MoonHead, MoonFaq, moonJsonLd } from "@/components/moon/MoonPageParts";
+import { MoonNatalBridge } from "@/components/moon/MoonNatalBridge";
 import { MoonHub } from "@/components/moon/MoonHub";
 import { DISCLAIMER } from "@/lib/legal";
 import { lunarDayPathOfDate } from "@/lib/lunar-calendar-paths";
@@ -233,6 +234,7 @@ export default async function MoonYearPage({ params }: Params) {
         {built.type === "year" && <YearView page={built.page} />}
         {built.type === "eclipse" && <EclipseView page={built.page} />}
         {built.type === "retro" && <RetroView page={built.page} />}
+        <MoonNatalBridge from={built.type === "retro" ? "retro" : "phases"} />
         <MoonHub now={now} current={path} id="moon-year-links-title" />
         <p className="moon-disclaimer">{DISCLAIMER}</p>
       </main>
