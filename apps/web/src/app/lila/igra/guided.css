@@ -44,3 +44,9 @@
 .lila-play .game-heading .text-link { white-space: nowrap; }
 .guided-offer > .privacy:last-child { margin-top: .75rem; }
 .lila-choice-buttons button:focus-visible { outline: 2px solid #e6c590; outline-offset: 2px; }
+
+.lila-mode-summary { display: grid; gap: .55rem; font-size: .95rem; line-height: 1.55; }
+.lila-mode-summary p { margin: 0; }
+.lila-mode-summary strong { color: #e6c590; }
+.lila-mode-summary .lila-mode-example { display: flex; flex-wrap: wrap; align-items: center; column-gap: .35rem; min-height: 44px; width: fit-content; max-width: 100%; }
+.lila-mode-example .hint { font-size: .875rem; }
