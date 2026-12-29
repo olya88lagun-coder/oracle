@@ -40,8 +40,22 @@ export function YearTopicLink({ topic, iso }: { topic: YearTopic; iso: string })
   </div>;
 }
 
-export function YearMatrixBridge({ iso, annualCard }: { iso: string; annualCard: Arcanum }) {
+// The main entry is visible before the card and topics; count its impression once.
+export function YearMatrixEntry({ iso }: { iso: string }) {
   const button = useYearView<HTMLAnchorElement>("year_arcana_bridge_view");
+  return (
+    <div className="year-matrix-entry">
+      <p>Ваша Матрица уже рассчитана. В ней — три личные расшифровки: Личность, Центр и Задача.</p>
+      <Link ref={button} className="button button--lavender" href={MATRIX_PATH} prefetch={false}
+        id="year-link-year" onClick={event => followMatrix(event, iso, "year")}>
+        Моя Матрица — бесплатно
+      </Link>
+      <p className="muted">Без регистрации и повторного ввода даты.</p>
+    </div>
+  );
+}
+
+export function YearMatrixBridge({ iso, annualCard }: { iso: string; annualCard: Arcanum }) {
   const matrix = useMemo(() => {
     const date = parseBirthDate(iso, new Date());
     return date ? calculateMatrix(date) : null;
@@ -66,11 +80,9 @@ export function YearMatrixBridge({ iso, annualCard }: { iso: string; annualCard:
       </ul>
       <p className="year-bridge__action">
         <Link
-          ref={button}
-          className="button button--lavender"
+          className="button button--ghost"
           href={MATRIX_PATH}
           prefetch={false}
-          id="year-link-year"
           onClick={event => followMatrix(event, iso, "year")}
         >
           Открыть Матрицу бесплатно
