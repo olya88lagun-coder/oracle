@@ -6,12 +6,14 @@ import { TaroCardView } from "./TaroCardView";
 import { TaroMatrixBridge } from "./TaroMatrixBridge";
 
 describe("TaroMatrixBridge", () => {
-  test("is a labelled aside with a heading, the text for its context and one link to the free matrix calculation", () => {
+  test("is a labelled aside with a heading, the text for its context and distinct links to free calculation and paid-book example", () => {
     const markup = renderToStaticMarkup(<TaroMatrixBridge context="card" id="bridge" />);
     expect(markup).toContain('aria-labelledby="bridge"');
     expect(markup).toContain(`<h2 id="bridge">${TARO_BRIDGE.title}</h2>`);
     expect(markup).toContain(TARO_BRIDGE.text.card);
-    expect(markup.match(/<a /g)).toHaveLength(1);
+    expect(markup.match(/<a /g)).toHaveLength(2);
+    expect(markup).toContain('href="/matrica-sudby/primer"');
+    expect(markup).toContain("платная персональная книга");
     expect(markup).toContain('href="/matrica-sudby"');
     expect(markup).toContain(`>${TARO_BRIDGE.cta}</a>`);
   });

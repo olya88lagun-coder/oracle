@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { reachGoal } from "@/lib/analytics";
 import { takeHomeHandoff } from "@/components/observatory-handoff";
 import { pickDistinctIndexes, SUMMARY_FIELDS, spreadSummaryText, type SpreadNext, type SpreadPosition, type SpreadVariant, type SummaryValues } from "@/lib/taro-spreads";
+import { taroPracticeHref } from "@/lib/taro-product";
+import { TaroProductDetails } from "./TaroProductDetails";
 import { TaroBack } from "./TaroBack";
 import type { SpreadCardData } from "./spread-cards";
 
@@ -18,7 +20,7 @@ const NO_SUMMARY: SummaryValues = { noticed: "", open: "", step: "" };
 
 // Выбор карт расклада: по рубашке на позицию. Карты выбираются случайно без повторов при первом открытии.
 // Вопрос и карты живут только в состоянии страницы: ни в хранилище браузера, ни на сервер они не попадают
-export function SpreadPlay({ name, positions, cards, next }: { name: string; positions: readonly SpreadPosition[]; cards: readonly SpreadCardData[]; next: SpreadNext }) {
+export function SpreadPlay({ name, slug, positions, cards, next }: { name: string; slug: string; positions: readonly SpreadPosition[]; cards: readonly SpreadCardData[]; next: SpreadNext }) {
   const [picked, setPicked] = useState<readonly number[] | null>(null);
   const [opened, setOpened] = useState<readonly boolean[]>(() => positions.map(() => false));
   const [question, setQuestion] = useState("");
@@ -247,9 +249,10 @@ export function SpreadPlay({ name, positions, cards, next }: { name: string; pos
               <p>
                 <strong>{next.title}.</strong> {next.text}
               </p>
-              <Link className="button button--lavender" href={next.href} onClick={() => reachGoal("taro_to_practice")}>
+              <Link className="button button--lavender" href={taroPracticeHref(next.href)} onClick={() => reachGoal("taro_to_practice", { from: `taro_spread_${slug}`, destination: next.href })}>
                 {next.label}
               </Link>
+              <TaroProductDetails href={next.href} from={`taro_spread_${slug}`} />
             </aside>
           )}
         </section>

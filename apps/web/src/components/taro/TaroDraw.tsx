@@ -10,6 +10,7 @@ import { WeekdayStrip } from "@/components/weekday/WeekdayStrip";
 import { weekdayPlanet } from "@/lib/weekday-planets";
 import { DayNote } from "./DayNote";
 import { TaroBack } from "./TaroBack";
+import { TaroMatrixBridge } from "./TaroMatrixBridge";
 import { TaroShare } from "./TaroShare";
 
 export type DrawCard = { slug: string; name: string; suitLabel: string; image: string; thumb: string; large: string; path: string; day: string; action: string; question: string };
@@ -199,6 +200,7 @@ export function TaroDraw({ cards, children }: { cards: readonly DrawCard[]; chil
           <WeekdayStrip planet={weekdayPlanet(new Date())} />
         </section>
       )}
+      <TaroMatrixBridge context="day" id="taro-day-bridge" />
       {shown.length > 0 && (
         <section className="taro-deck" aria-labelledby="taro-deck-title">
           <h2 id="taro-deck-title">Ваша колода</h2>

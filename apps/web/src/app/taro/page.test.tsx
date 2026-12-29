@@ -77,6 +77,12 @@ describe("/taro", () => {
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
+  test("offers the matrix book example after free spreads and before the catalog", () => {
+    expect(markup).toContain('href="/matrica-sudby/primer"');
+    expect(markup.indexOf('id="taro-home-bridge"')).toBeGreaterThan(markup.indexOf("taro-spreads-promo"));
+    expect(markup.indexOf('id="taro-home-bridge"')).toBeLessThan(markup.indexOf('id="znacheniya"'));
+  });
+
   test("offers a read-only daily ritual and keeps all 78 catalog links with keyword captions", () => {
     const day = /<section[^>]*aria-labelledby="taro-home-day-title"[\s\S]*?<\/section>/.exec(markup)?.[0] ?? "";
     expect(day).toContain("Ваш ежедневный ритуал");

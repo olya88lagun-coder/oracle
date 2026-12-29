@@ -1,6 +1,5 @@
 import { TAROT_CARDS } from "@oracle/content/tarot";
 import Link from "next/link";
-import { TaroMatrixBridge } from "@/components/taro/TaroMatrixBridge";
 import { YearPromo } from "@/components/year-arcana/YearPromo";
 import { SITE_URL } from "@/lib/site";
 import { rankLabel } from "@/lib/taro-catalog";
@@ -116,7 +115,6 @@ export function TaroDayGuide() {
         </p>
       </section>
 
-      <TaroMatrixBridge context="day" id="taro-day-bridge" />
       <YearPromo context="taro" id="taro-day-year" />
 
       <section aria-labelledby="taro-day-arcana">

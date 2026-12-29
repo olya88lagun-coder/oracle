@@ -4,6 +4,7 @@ import { catalogCards } from "@/components/taro/catalog-cards";
 import { TaroDayEntry } from "@/components/taro/TaroDayEntry";
 import { TaroCatalog } from "@/components/taro/TaroCatalog";
 import { TaroGuide, taroFaqJsonLd } from "@/components/taro/TaroGuide";
+import { TaroMatrixBridge } from "@/components/taro/TaroMatrixBridge";
 import { TaroSpreadsPromo } from "@/components/taro/TaroSpreadsPromo";
 import { YearPromo } from "@/components/year-arcana/YearPromo";
 import { jsonLdScript, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
@@ -56,6 +57,10 @@ export default function TaroPage() {
       <TaroDayEntry cards={cards} />
 
       <TaroSpreadsPromo />
+
+      <div className="matrix-wrap">
+        <TaroMatrixBridge context="home" id="taro-home-bridge" />
+      </div>
 
       <TaroCatalog cards={cards} />
 
