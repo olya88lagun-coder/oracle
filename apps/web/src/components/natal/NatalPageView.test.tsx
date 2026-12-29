@@ -58,7 +58,8 @@ describe("NatalPageView: Sun in Aries", () => {
   test("puts the sprite once, ends with the disclaimer and carries no calculator data", () => {
     expect(count(markup, /class="natal-sprite"/g)).toBe(1);
     expect(markup.endsWith('<p class="natal-disclaimer">Практики — инструмент самопознания, а не предсказание и не консультация.</p></main>')).toBe(true);
-    expect(markup).not.toContain("natal-form");
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain('id="natal-form"');
   });
 
   test("every id on the page is unique", () => {
