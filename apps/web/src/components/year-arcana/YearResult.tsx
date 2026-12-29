@@ -15,7 +15,7 @@ import { prepareMatrixHandoff, yearArcanumPath } from "@/lib/year-arcana";
 import { yearAdvice } from "@/lib/year-arcana-advice";
 import { MATRIX_REPORT_TITLE_ID } from "../matrix/matrix-ids";
 import { YearCardActions } from "./YearCardActions";
-import { YearMatrixBridge, YearTopicLink } from "./YearMatrixBridge";
+import { YearMatrixBridge, YearMatrixEntry, YearTopicLink } from "./YearMatrixBridge";
 import { MatrixBook } from "../matrix/MatrixBook";
 
 function YearOffer({ iso }: { iso: string }) {
@@ -79,6 +79,7 @@ export function YearResult({ result, arcanum, iso, day, month, returnTo }: { res
         <h2 id="year-result-title" ref={heading} tabIndex={-1}>Аркан {arcanum.number} — {arcanum.name}</h2>
         <p className="year-keywords">{arcanum.keywords.join(" · ")}</p>
         <p className="year-prompt" ref={reading}>{yearPrompts[arcanum.number]?.[0]}</p>
+        <YearMatrixEntry iso={iso} />
       </div>
       <div className="year-share-card">
         <Image src={arcanumImage(arcanum)} width={960} height={960} alt="" unoptimized />
