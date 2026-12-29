@@ -2,6 +2,7 @@ import { acceptedNumerologyPages, numerologyText } from "@oracle/content/numerol
 import { SQUARE_LINES } from "@oracle/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { NumerologyMatrixContinuation } from "@/components/numerology/NumerologyContinuation";
 import { NumerologyPageView } from "@/components/numerology/NumerologyPageView";
 import { SquarePairLink } from "@/components/numerology/SquarePairLink";
 import { NUMEROLOGY_PATH } from "@/lib/numerology";
@@ -57,6 +58,6 @@ export default async function SquareCellPage({ params }: Params) {
   const siblings = acceptedNumerologyPages("square").filter((page) => page.key !== cell).map((page) => ({ name: labelOf(page.key), href: pathOf(page.key) }));
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-    <NumerologyPageView text={text} emblem={cell === "linii" ? "3×3" : cell} anchors={anchorsOf(cell)} crumbs={[{ name: "Нумерология", href: NUMEROLOGY_PATH }, { name: "Квадрат Пифагора", href: PYTHAGORAS_PATH }]} siblings={siblings} footer={{ name: "Построить свой квадрат", href: PYTHAGORAS_PATH }}><SquarePairLink /></NumerologyPageView>
+    <NumerologyPageView continuation={<NumerologyMatrixContinuation from="square_meaning" />} text={text} emblem={cell === "linii" ? "3×3" : cell} anchors={anchorsOf(cell)} crumbs={[{ name: "Нумерология", href: NUMEROLOGY_PATH }, { name: "Квадрат Пифагора", href: PYTHAGORAS_PATH }]} siblings={siblings} footer={{ name: "Построить свой квадрат", href: PYTHAGORAS_PATH }}><SquarePairLink /></NumerologyPageView>
   </>;
 }

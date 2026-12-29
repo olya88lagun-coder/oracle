@@ -7,6 +7,7 @@ import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
 import { localToday, threadOutcome, type ThreadOutcome, type ThreadTexts } from "@/lib/life-thread";
 import { takeThreadExample, takeThreadIntent } from "@/lib/thread-offer";
+import { NumerologyBookNote } from "./NumerologyBookNote";
 import { ThreadResult, type ThreadOffer } from "./ThreadResult";
 
 export function ThreadCalculator({ texts, offer }: { texts: ThreadTexts; offer?: ThreadOffer }) {
@@ -68,6 +69,7 @@ export function ThreadCalculator({ texts, offer }: { texts: ThreadTexts; offer?:
           {error && <p id="thread-date-error" className="error" role="alert">{error}</p>}
           <p className="muted" id="thread-privacy">Бесплатно, без регистрации. Дата остаётся в браузере.</p>
         </form>
+        {offer && !outcome?.ok && <NumerologyBookNote product="thread" />}
       </div>
     </section>
     {outcome?.ok && <ThreadResult initialYear={restoredYear} key={outcome.iso} thread={outcome.thread} texts={texts} iso={outcome.iso} offer={offer} />}

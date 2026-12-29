@@ -15,3 +15,14 @@ test("without a published text: digit only, no link to the year page", () => {
   expect(html).toContain("Описание появится позже");
   expect(html).not.toContain("/numerologiya/lichnyy-god-2027/");
 });
+
+
+test("links to the thread by the same date only when the practice is open", () => {
+  const result = { year: 2027, value: 1, sum: 19 } as const;
+  const closed = renderToStaticMarkup(<PersonalYearResult iso="1992-03-14" result={result} />);
+  expect(closed).not.toContain('href="/numerologiya/grafik-sudby"');
+  const open = renderToStaticMarkup(<PersonalYearResult iso="1992-03-14" result={result} threadAvailable threadExample />);
+  expect(open).toContain('href="/numerologiya/grafik-sudby"');
+  expect(open).toContain('href="/numerologiya/grafik-sudby/primer"');
+  expect(open).not.toContain("1992-03-14");
+});

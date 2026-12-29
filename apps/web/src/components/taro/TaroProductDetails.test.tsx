@@ -11,7 +11,7 @@ describe("Taro product continuation", () => {
       const detail = TARO_PRODUCT_DETAILS[spread.next.href];
       expect(detail).toBeDefined();
       expect(detail?.description).toMatch(/платн/);
-      const markup = renderToStaticMarkup(<TaroProductDetails href={spread.next.href} from={spread.slug} />);
+      const markup = renderToStaticMarkup(<TaroProductDetails href={spread.next.href} />);
       expect(markup).toContain(detail?.description);
       if (detail?.example) expect(markup).toContain(`href="${detail.example.href}"`);
       else expect(markup).not.toContain("<a ");
@@ -24,6 +24,6 @@ describe("Taro product continuation", () => {
     }
   });
   test("unknown destinations do not show a misleading offer", () => {
-    expect(renderToStaticMarkup(<TaroProductDetails href="/unknown" from="test" />)).toBe("");
+    expect(renderToStaticMarkup(<TaroProductDetails href="/unknown" />)).toBe("");
   });
 });

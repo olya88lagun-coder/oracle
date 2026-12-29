@@ -252,7 +252,7 @@ export function SpreadPlay({ name, slug, positions, cards, next }: { name: strin
               <Link className="button button--lavender" href={taroPracticeHref(next.href)} onClick={() => reachGoal("taro_to_practice", { from: `taro_spread_${slug}`, destination: next.href })}>
                 {next.label}
               </Link>
-              <TaroProductDetails href={next.href} from={`taro_spread_${slug}`} />
+              <TaroProductDetails href={next.href} />
             </aside>
           )}
         </section>

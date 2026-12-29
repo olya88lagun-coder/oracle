@@ -1,5 +1,6 @@
 "use client";
 
+import { NumerologyBookNote } from "./NumerologyBookNote";
 import { rememberSquare } from "./square-history";
 import Link from "next/link";
 import { useState } from "react";
@@ -36,6 +37,7 @@ export function SquareNext({ iso, partner, compact = false }: { iso: string; par
       rememberSquare(iso, partner);
       reachNumerologyGoal(partner ? "pythagoras_to_compat" : "pythagoras_to_matrix");
     }}>{manual ? "Перейти и ввести вручную" : partner ? "Узнать общий аркан бесплатно" : "Открыть мою Матрицу бесплатно"}</Link>
+    {!compact && <NumerologyBookNote product={partner ? "compat" : "matrix"} />}
     {manual && <p role="status">Браузер заблокировал перенос. Проверьте и введите {partner ? "обе даты" : "дату"} на следующей странице.</p>}
   </div>;
 }

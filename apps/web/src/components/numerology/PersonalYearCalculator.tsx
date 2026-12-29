@@ -5,9 +5,10 @@ import { takeHomeHandoff } from "../observatory-handoff";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { personalYearOutcome, reachNumerologyGoal, type PersonalYearOutcome } from "@/lib/numerology";
 import type { FateSummary } from "./FateResult";
+import { ThreadContinuation } from "./NumerologyContinuation";
 import { PersonalYearResult } from "./PersonalYearResult";
 
-export function PersonalYearCalculator({ summaries }: { summaries: Readonly<Record<number, FateSummary>> }) {
+export function PersonalYearCalculator({ summaries, threadAvailable = false, threadExample = false }: { summaries: Readonly<Record<number, FateSummary>>; threadAvailable?: boolean; threadExample?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [outcome, setOutcome] = useState<PersonalYearOutcome | null>(null);
   useResultScroll(outcome, "personal-year-result-title");
@@ -46,6 +47,7 @@ export function PersonalYearCalculator({ summaries }: { summaries: Readonly<Reco
       </div>
       <div className="year-hero__art" aria-hidden="true"><span>1–9</span><p>Девять лет —<br />один цикл</p></div>
     </section>
-    {outcome?.ok && <PersonalYearResult key={outcome.iso} iso={outcome.iso} result={outcome.result} summary={summaries[outcome.result.value]} />}
+    {outcome?.ok && <PersonalYearResult key={outcome.iso} iso={outcome.iso} result={outcome.result} summary={summaries[outcome.result.value]} threadAvailable={threadAvailable} threadExample={threadExample} />}
+    {!outcome?.ok && threadAvailable && <ThreadContinuation example={threadExample} from="personal_year_landing" />}
   </>;
 }
