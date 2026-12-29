@@ -10,6 +10,7 @@ import { LILA_THEMES } from "@/lib/lila-themes";
 import { clearLilaDraft, readLilaDraft, writeLilaDraft } from "@/lib/lila-draft";
 import { GuidedOffer } from "./GuidedOffer";
 import { LilaPassport } from "./LilaPassport";
+import { LilaGuideSummary } from "./LilaGuideSummary";
 
 type Props = { withGuide: boolean; onModeChange: (enabled: boolean) => void; busy: boolean; error: string | null; onStart: (intention: string) => void; guided?: { signedIn: boolean; free?: boolean } | null; guest?: boolean };
 
@@ -69,7 +70,8 @@ export function IntentionForm({ withGuide, onModeChange, busy, error, onStart, g
                 <p>«Вы думаете о смене работы. Что вас привлекает в жизни коллеги — его должность или свобода выбирать проекты?»</p>
               </div>
             </div>
-          ) : <p className="hint">Все 72 клетки, вопросы для размышления и история ходов. С проводником вы также получите комментарии ИИ и личный итог в PDF.</p>}
+          ) : <LilaGuideSummary />}
+          {withGuide && <p className="hint">Сначала ваш вопрос, затем {guided.signedIn ? (guided.free ? "начало партии" : "оплата") : "вход через VK и оплата"}. Книга появится после завершения партии.</p>}
         </div>
       )}
       <form
