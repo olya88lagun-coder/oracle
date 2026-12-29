@@ -1,0 +1,34 @@
+.numerology-continuation {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.numerology-continuation h2 { font-size: clamp(21px, 3vw, 30px); line-height: 1.25; }
+.numerology-continuation > .button { justify-self: start; width: fit-content; max-width: 100%; }
+.numerology-book-note {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  max-width: 640px;
+}
+.numerology-book-note p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+.numerology-book-note__link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.numerology-book-note__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .numerology-continuation > .button { width: 100%; white-space: normal; text-align: center; min-height: 44px; }
+}
+
+.square-next > .numerology-book-note { grid-column: 1 / -1; }

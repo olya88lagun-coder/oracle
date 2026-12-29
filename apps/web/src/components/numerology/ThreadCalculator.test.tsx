@@ -14,7 +14,9 @@ test("the first screen has one h1, the labelled date field, the button and the p
   expect(html).not.toContain('role="alert"');
 });
 
-test("the first screen does not show the offer block (it belongs to a result)", () => {
+test("the first screen has only the optional example, not the offer block (it belongs to a result)", () => {
   const html = renderToStaticMarkup(<ThreadCalculator texts={{ years: {}, periods: {} }} offer={{ signedIn: true, owner: false }} />);
-  expect(html).not.toContain("Разбор нити");
+  expect(html).not.toContain('id="thread-offer"');
+  expect(html).toContain('href="/numerologiya/grafik-sudby/primer"');
+  expect(renderToStaticMarkup(<ThreadCalculator texts={{ years: {}, periods: {} }} />)).not.toContain('href="/numerologiya/grafik-sudby/primer"');
 });

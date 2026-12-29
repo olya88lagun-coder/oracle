@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 type Crumb = { name: string; href: string };
 
 // Страница значения: число судьбы, личный год или время на часах. Разделы — по порядку из текста
-export function NumerologyPageView({ text, crumbs, siblings, footer, emblem, anchors, children }: { text: NumerologyText; emblem?: string; anchors?: Readonly<Record<string, string>>; crumbs: readonly Crumb[]; siblings: readonly Crumb[]; footer: Crumb; children?: ReactNode }) {
+export function NumerologyPageView({ text, crumbs, siblings, footer, emblem, anchors, continuation, children }: { text: NumerologyText; emblem?: string; anchors?: Readonly<Record<string, string>>; crumbs: readonly Crumb[]; siblings: readonly Crumb[]; footer: Crumb; continuation?: ReactNode; children?: ReactNode }) {
   return <main className="year-page numerology-page">
     <nav aria-label="Хлебные крошки" className="year-breadcrumb">
       <Link href="/">Главная</Link>
@@ -26,6 +26,7 @@ export function NumerologyPageView({ text, crumbs, siblings, footer, emblem, anc
         {text.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
       </section>}
     </article>
+    {continuation}
     {siblings.length > 0 && <nav aria-label="Другие значения" className="numerology-siblings">
       <p className="eyebrow">Другие значения</p>
       <ul>{siblings.map((sibling) => <li key={sibling.href}><Link href={sibling.href}>{sibling.name}</Link></li>)}</ul>

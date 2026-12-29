@@ -6,6 +6,7 @@ import { MATRIX_PATH } from "@/lib/arcana-paths";
 import { sessionStore } from "@/lib/matrix-save";
 import { reachNumerologyGoal } from "@/lib/numerology";
 import { prepareMatrixHandoff } from "@/lib/year-arcana";
+import { NumerologyBookNote } from "./NumerologyBookNote";
 import { FateCircle } from "./FateCircle";
 
 export type FateSummary = { text: string; href: string };
@@ -35,6 +36,7 @@ export function FateResult({ iso, result, summary }: { iso: string; result: Fate
           prepareMatrixHandoff(sessionStore(), iso);
           reachNumerologyGoal("numerology_to_matrix");
         }}>Посчитать матрицу по этой дате</Link></p>
+        <NumerologyBookNote product="matrix" />
       </div>
     </div>
   </section>;

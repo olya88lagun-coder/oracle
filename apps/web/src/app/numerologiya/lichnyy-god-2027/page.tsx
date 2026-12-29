@@ -2,6 +2,7 @@ import { acceptedNumerologyPages, numerologySummary, numerologyText } from "@ora
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { FateSummary } from "@/components/numerology/FateResult";
+import { acceptedThreadPaths, threadReportReady } from "@/lib/numerology-pages";
 import { PersonalYearCalculator } from "@/components/numerology/PersonalYearCalculator";
 import { NUMEROLOGY_PATH, PERSONAL_YEAR_FAQ, PERSONAL_YEAR_PATH, personalYearPath } from "@/lib/numerology";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
@@ -44,7 +45,7 @@ export default function PersonalYearPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(data) }} />
     <main className="year-page numerology-page numerology-landing">
       <nav aria-label="Хлебные крошки" className="year-breadcrumb"><Link href="/">Главная</Link><span aria-hidden="true">/</span><Link href={NUMEROLOGY_PATH}>Нумерология</Link><span aria-hidden="true">/</span><span>Личный год 2027</span></nav>
-      <PersonalYearCalculator summaries={summaries} />
+      <PersonalYearCalculator summaries={summaries} threadAvailable={acceptedThreadPaths().length > 0} threadExample={threadReportReady()} />
       <section className="year-guide" aria-labelledby="personal-year-guide-title">
         <div className="stack"><p className="eyebrow">Девятилетний цикл</p><h2 id="personal-year-guide-title">Не прогноз.<br />Этап пути.</h2><p>В нумерологии годы идут циклами по девять: начало, терпение, самовыражение, фундамент, перемены, забота, осмысление, результаты, завершение. Личный год подсказывает, какой этап начинается для вас в 2027 году.</p><p>Это символическая тема, а не предсказание событий.</p></div>
         <div className="year-method stack"><h3>Открытая формула</h3><p>Цифры дня и месяца рождения + 2 + 0 + 2 + 7, сумма сворачивается до 1–9.</p><p>Например, 14 марта: 1 + 4 + 0 + 3 + 2 + 0 + 2 + 7 = 19; 1 + 9 = 10; 1 + 0 = <strong>1</strong>.</p><p>По дате рождения можно узнать и <Link href={YEAR_PATH}>аркан 2027 года</Link> — другую практику, которая описывает год через образы арканов.</p></div>

@@ -19,7 +19,7 @@ export function TaroMatrixBridge({ context, id }: { context: "card" | "day" | "h
       <p className="taro-bridge__note muted">
         {TARO_BRIDGE.promise} {TARO_BRIDGE.terms}
       </p>
-      <TaroProductDetails href={TARO_BRIDGE.href} from={`taro_${context}`} />
+      <TaroProductDetails href={TARO_BRIDGE.href} />
     </aside>
   );
 }

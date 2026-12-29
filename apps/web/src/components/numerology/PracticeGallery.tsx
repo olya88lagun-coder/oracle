@@ -12,16 +12,16 @@ import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
 import { prepareMatrixHandoff } from "@/lib/year-arcana";
 import { writeHomeHandoff } from "../observatory-handoff";
 
-type Props = { iso?: string; pairHref?: string; threadHref?: string };
+type Props = { iso?: string; pairHref?: string; threadHref?: string; threadExample?: boolean };
 
-function practices({ pairHref, threadHref }: Props) {
+function practices({ pairHref, threadHref, threadExample }: Props) {
   return [
     { id: "personalYear", href: PERSONAL_YEAR_PATH, title: "Личный год 2027", question: "Какая тема выйдет на первый план в 2027 году?", action: "Узнать свой год" },
     { id: "square", href: PYTHAGORAS_PATH, title: "Квадрат Пифагора", question: "Какие качества у вас выражены сильнее всего?", action: "Построить квадрат" },
     { id: "squarePair", href: pairHref, title: "Квадрат пары", question: "В чём вы похожи, а где у каждого свой подход?", action: "Сравнить" },
-    { id: "thread", href: threadHref, title: "Нить судьбы", question: "Где вы сейчас на графике личных лет?", action: "Построить график" },
+    { id: "thread", href: threadHref, title: "Нить судьбы", question: threadExample ? "Где вы сейчас на графике личных лет? Отдельно — платная персональная книга «Нить»." : "Где вы сейчас на графике личных лет?", action: "Построить график" },
     { id: "clock", href: CLOCK_PATH, title: "Зеркальное время", question: "Что означает сочетание цифр, которое вы заметили на часах?", action: "Выбрать время" },
-    { id: "matrix", href: MATRIX_PATH, title: "Матрица судьбы", question: "Что расскажут о вас три ключевых аркана?", action: "Открыть Матрицу" },
+    { id: "matrix", href: MATRIX_PATH, title: "Матрица судьбы", question: "Что расскажут о вас три ключевых аркана? Отдельно — платная персональная книга.", action: "Открыть Матрицу" },
   ] as const;
 }
 
