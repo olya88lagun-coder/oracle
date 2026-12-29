@@ -124,7 +124,20 @@ describe("NatalReportOffer topic question", () => {
   });
 });
 
-describe("natal invitation under the wheel", () => {
+describe("natal invitation", () => {
+  test("guided result shows one compact book invitation after the free portrait and before the wheel", () => {
+    const html = renderToStaticMarkup(
+      <BelowWheel.Provider value={<NatalInvitation anchor="offer" chart={chart} free={false} />}>
+        <NatalResult guided chart={chart} birth={{ date: input.date, time: input.time, city: input.city.name }} offer={<NatalReportOffer anchor="offer" state={{ kind: "guest" }} chart={chart} input={input} choice={null} />} />
+      </BelowWheel.Provider>,
+    );
+    expect(html.indexOf("sky-portrait")).toBeLessThan(html.indexOf("От карты — к вашей книге"));
+    expect(html.indexOf("От карты — к вашей книге")).toBeLessThan(html.indexOf("natal-wheel-explorer"));
+    expect(html.match(/От карты — к вашей книге/g)).toHaveLength(1);
+    expect(text(html)).toContain("490 ₽ · разовая покупка");
+    expect(html).toContain('href="/natalnaya-karta/primer"');
+    expect(text(html)).toContain("Вход через VK не списывает деньги");
+  });
   test("uses the calculated house and points to checkout on this page", () => {
     const html = renderToStaticMarkup(
       <BelowWheel.Provider value={<NatalInvitation anchor="offer" chart={chart} free={false} />}>

@@ -32,8 +32,9 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
     const offer = document.getElementById(anchor);
     if (!card || !offer) return;
     const mobile = window.matchMedia("(max-width: 760px)");
+    const wheel = card.closest(".natal-result")?.querySelector(".natal-result__details");
     function update() {
-      setFloating(mobile.matches && card!.getBoundingClientRect().bottom < 0 &&
+      setFloating(mobile.matches && (wheel ?? card)!.getBoundingClientRect().bottom < 0 && card!.getBoundingClientRect().bottom < 0 &&
         offer!.getBoundingClientRect().top > window.innerHeight);
     }
     update();
@@ -52,12 +53,19 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
   return (
     <aside ref={invite} className={styles.invite} aria-label="Персональный разбор">
       <a className={styles.edition} href={`#${anchor}`} aria-label={`Открыть описание книги. ${sun}`}>
-        <NatalBookCover chart={chart} />
+        <NatalBookCover chart={chart} compact />
       </a>
-      <p className={styles.label}>{sun}{house ? ` · ${house} дом` : ""}</p>
-      <p className={styles.question}>{questions[(house ?? 0) - 1] ?? "Как вас видят другие и как вы ощущаете себя рядом с ними?"}</p>
-      <p>В главе «Ядро» вы прочтёте, как в вашей карте связаны Солнце, Луна и асцендент. Внутри — 9 глав и дневник на неделю. Книгу можно скачать в PDF.</p>
-      <a className="button" href={`#${anchor}`}>К полному разбору{free ? "" : ` · ${natalPrice}`}</a>
+      <div className={styles.inviteCopy}>
+        <p className={styles.label}>{sun}{house ? ` · ${house} дом` : ""}</p>
+        <h3>От карты — к вашей книге</h3>
+        <p>{questions[(house ?? 0) - 1] ?? "Как вас видят другие и как вы ощущаете себя рядом с ними?"}</p>
+        <p>9 глав о характере, отношениях, работе и других темах вашей карты, дневник на неделю и PDF.</p>
+        <p className={styles.invitePrice}>{free ? "Бесплатно для вас" : `${natalPrice} · разовая покупка`}</p>
+      </div>
+      <div className={styles.inviteActions}>
+        <a className="button" href={`#${anchor}`}>К полному разбору{free ? "" : ` · ${natalPrice}`}</a>
+        <a className={styles.inviteExample} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener">Посмотреть пример книги ↗</a>
+      </div>
       {floating && <a className={`button ${styles.floating}`} href={`#${anchor}`}>Полный разбор{free ? "" : ` · ${natalPrice}`}</a>}
     </aside>
   );

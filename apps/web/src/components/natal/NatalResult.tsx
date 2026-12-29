@@ -72,9 +72,10 @@ export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, sa
           {offer && chart.timeKnown && <a href={`#${sectionId("offer")}`}>Полный разбор</a>}
         </nav>
       )}
+      {guided && chart.timeKnown && <WheelInvitation />}
       <div className="natal-result__details" id={guided ? sectionId("wheel") : undefined}>
         <NatalWheelExplorer chart={chart} birth={birth} keyTexts={keyTexts} />
-        <WheelInvitation />
+        {(!guided || !chart.timeKnown) && <WheelInvitation />}
         {guided ? <details ref={positions} className="sky-positions"><summary>Положения планет и градусы</summary><NatalTable chart={chart} registry={keyTexts} /></details> : <NatalTable chart={chart} registry={keyTexts} />}
       </div>
       {!guided && <NatalFocus chart={chart} reportShown={offer !== undefined && chart.timeKnown} />}

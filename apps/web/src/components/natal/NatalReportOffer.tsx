@@ -137,7 +137,7 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
             <strong className={styles.bookQuestion}>{bookQuestion(chart)}</strong>
             В первой главе сопоставим ваши чувства с тем, как вас видят другие. В конце — практика на семь дней.
           </p>
-          {state.kind === "guest" && <p className={styles.notice}>При входе данные карты временно останутся в этой вкладке. Ваш портрет не изменится.</p>}
+          {state.kind === "guest" && <p className={styles.notice}>Вход через VK не списывает деньги. После входа вы сможете проверить данные и перейти к оплате. Данные карты временно останутся в этой вкладке, а портрет не изменится.</p>}
           {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
         </div>
       )}
