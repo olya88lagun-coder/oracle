@@ -21,8 +21,19 @@ export type StoredNatalReport = { chapters: StoredNatalChapter[]; createdAt: Dat
 export type StoredThreadChapter = { id: ThreadChapterId; source: "fallback"; blocks: { heading?: string; paragraphs: string[] }[] };
 export type StoredThreadReport = { chapters: StoredThreadChapter[]; createdAt: Date };
 
+// Читатель и PDF используют один и тот же снимок.
+export type YearPage = {
+  id: string; source: "fallback"; title: string; kicker: string;
+  paragraphs: string[]; question?: string; card?: number; month?: number;
+};
+
+export async function getYearBook(db: Database, purchaseId: string) {
+  const report = await getReport(db, purchaseId);
+  return report ? report.chapters as unknown as YearPage[] : null;
+}
+
 // Воркер может взять одну задачу дважды: сохранится только первый разбор
-export async function saveReport(db: Database, p: { purchaseId: string; chapters: readonly (StoredChapter | StoredNatalChapter | StoredThreadChapter)[] }): Promise<{ created: boolean }> {
+export async function saveReport(db: Database, p: { purchaseId: string; chapters: readonly (StoredChapter | StoredNatalChapter | StoredThreadChapter | YearPage)[] }): Promise<{ created: boolean }> {
   const inserted = await db
     .insert(reports)
     .values({ purchaseId: p.purchaseId, chapters: p.chapters })

@@ -15,7 +15,7 @@ import { ReportGoals } from "./ReportGoals";
 
 type Status = "pending" | "generating" | "canceled";
 // center — аркан центра матрицы для картинки ожидания; у натального разбора его нет
-type Props = { purchaseId: string; initial: Status; center?: { number: number; image: string }; product?: "matrix_report" | "natal_report" | "thread_report" };
+type Props = { purchaseId: string; initial: Status; center?: { number: number; image: string }; product?: "matrix_report" | "natal_report" | "thread_report" | "year_book_2027" };
 
 const POLL_MS = 3000;
 
@@ -28,7 +28,7 @@ const TEXT: Record<Status, { title: string; body: string }> = {
   canceled: { title: "Оплата не прошла", body: "Деньги не списаны. Можно попробовать ещё раз." },
 };
 
-function RetryButton({ purchaseId, natal = false, thread = false }: { purchaseId: string; natal?: boolean; thread?: boolean }) {
+function RetryButton({ purchaseId, natal = false, thread = false, year = false }: { purchaseId: string; natal?: boolean; thread?: boolean; year?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function retry() {
@@ -56,7 +56,7 @@ function RetryButton({ purchaseId, natal = false, thread = false }: { purchaseId
         </p>
       )}
       <p>
-        <Link href={thread ? THREAD_PATH : natal ? NATAL_PATH : MATRIX_PATH}>{thread ? THREAD_BACK_LABEL : natal ? "Вернуться к карте" : "Вернуться к матрице"}</Link>
+        <Link href={year ? "/arkan-2027" : thread ? THREAD_PATH : natal ? NATAL_PATH : MATRIX_PATH}>{year ? "К аркану года" : thread ? THREAD_BACK_LABEL : natal ? "Вернуться к карте" : "Вернуться к матрице"}</Link>
       </p>
     </>
   );
@@ -64,6 +64,7 @@ function RetryButton({ purchaseId, natal = false, thread = false }: { purchaseId
 
 export function ReportWaiting({ purchaseId, initial, center, product = "matrix_report" }: Props) {
   const natal = product === "natal_report";
+  const year = product === "year_book_2027";
   const thread = product === "thread_report";
   const router = useRouter();
   const [status, setStatus] = useState<Status>(initial);
@@ -84,11 +85,11 @@ export function ReportWaiting({ purchaseId, initial, center, product = "matrix_r
     return () => clearInterval(timer);
   }, [purchaseId, status, router]);
 
-  const text = (natal || thread) && status === "generating" ? { ...TEXT.generating, body: thread ? THREAD_WAITING_BODY : REPORT_WAITING_BODY } : TEXT[status];
+  const text = year && status === "generating" ? { title: "Собираем книгу", body: "«Мой 2027» появится в «Моём портрете». Страницу можно закрыть." } : (natal || thread) && status === "generating" ? { ...TEXT.generating, body: thread ? THREAD_WAITING_BODY : REPORT_WAITING_BODY } : TEXT[status];
   return (
     <section className={natal ? "card stack report-waiting report-waiting--natal" : "card stack report-waiting"}>
       <ReportGoals purchaseId={purchaseId} paid={status === "generating"} product={product} />
-      <p className="eyebrow">{thread ? THREAD_REPORT_TITLE : natal ? PORTRAIT_REPORT_TITLE : "Разбор матрицы судьбы"}</p>
+      <p className="eyebrow">{year ? "Мой 2027" : thread ? THREAD_REPORT_TITLE : natal ? PORTRAIT_REPORT_TITLE : "Разбор матрицы судьбы"}</p>
       <h1 className="report-waiting__title">{text.title}</h1>
       <p role={status === "canceled" ? "alert" : "status"} className={status === "canceled" ? "error" : "lead"}>
         {text.body}
@@ -101,7 +102,7 @@ export function ReportWaiting({ purchaseId, initial, center, product = "matrix_r
         </div>
       )}
       {/* Бегущий блик по главам — «пишется», а не шкала хода: сколько глав готово, страница не знает */}
-      {status === "generating" && !natal && !thread && (
+      {status === "generating" && !natal && !thread && !year && (
         <ol className="report-waiting__chapters" aria-label="Главы разбора">
           {CHAPTER_IDS.map((id, index) => (
             <li key={id} style={{ "--i": index } as CSSProperties}>
@@ -110,7 +111,7 @@ export function ReportWaiting({ purchaseId, initial, center, product = "matrix_r
           ))}
         </ol>
       )}
-      {status === "canceled" && <RetryButton purchaseId={purchaseId} natal={natal} thread={thread} />}
+      {status === "canceled" && <RetryButton purchaseId={purchaseId} natal={natal} thread={thread} year={year} />}
     </section>
   );
 }

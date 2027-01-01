@@ -1,4 +1,4 @@
-import { LILA_SESSION_PRICE_KOPECKS, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRICE_KOPECKS } from "@oracle/core";
+import { LILA_SESSION_PRICE_KOPECKS, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRICE_KOPECKS, YEAR_BOOK_PRICE_KOPECKS } from "@oracle/core";
 import type { CheckoutProduct } from "./analytics";
 
 // Цена каталога в рублях. Совместимость продаёт тот же разбор матрицы.
@@ -7,6 +7,7 @@ const KOPECKS = {
   compat: MATRIX_REPORT_PRICE_KOPECKS,
   lila: LILA_SESSION_PRICE_KOPECKS,
   natal: NATAL_REPORT_PRICE_KOPECKS,
+  year: YEAR_BOOK_PRICE_KOPECKS,
   thread: THREAD_REPORT_PRICE_KOPECKS,
 } as const satisfies Record<CheckoutProduct, number>;
 
@@ -20,6 +21,7 @@ export function paidParams(product: CheckoutProduct): PaidParams {
 export const PURCHASE_FUNNEL_PRODUCT = {
   matrix_report: "matrix",
   natal_report: "natal",
+  year_book_2027: "year",
   thread_report: "thread",
   lila_session: "lila",
 } as const satisfies Record<string, CheckoutProduct>;
@@ -94,6 +96,7 @@ const returnPaths: Record<CheckoutProduct, string> = {
   matrix: "/matrica-sudby",
   compat: "/matrica-sudby",
   natal: "/natalnaya-karta",
+  year: "/arkan-2027",
   thread: "/numerologiya/grafik-sudby",
   lila: "/lila/igra",
 };

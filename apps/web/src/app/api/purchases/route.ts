@@ -1,4 +1,4 @@
-import { LILA_SESSION_PRODUCT, MATRIX_REPORT_PRODUCT, NATAL_REPORT_PRODUCT, THREAD_REPORT_PRODUCT, type Product } from "@oracle/core";
+import { LILA_SESSION_PRODUCT, MATRIX_REPORT_PRODUCT, NATAL_REPORT_PRODUCT, THREAD_REPORT_PRODUCT, YEAR_BOOK_PRODUCT, type Product } from "@oracle/core";
 import { getPurchase } from "@oracle/db";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/server/db";
@@ -6,7 +6,7 @@ import { loginDeps } from "@/server/deps";
 import { isSameOrigin, SESSION_COOKIE } from "@/server/http";
 import { getCurrentUser } from "@/server/login-service";
 import { paymentsDeps, salesEnabled } from "@/server/payments-deps";
-import { retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, type StartPurchaseError } from "@/server/payments-service";
+import { retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, startYearPurchase, type StartPurchaseError } from "@/server/payments-service";
 import { clientKeyFromHeaders, purchaseLimiter } from "@/server/rate-limit";
 
 const STATUS: Record<StartPurchaseError, number> = {
@@ -34,11 +34,11 @@ export async function POST(request: NextRequest) {
   const retried = typeof retry === "string" ? await getPurchase(getDb(), retry) : null;
   const requested = retried?.product ?? product;
   // Старые клиенты Матрицы не передают product, но неизвестный явный продукт нельзя превращать в другой заказ.
-  if (requested !== undefined && requested !== MATRIX_REPORT_PRODUCT && requested !== NATAL_REPORT_PRODUCT && requested !== THREAD_REPORT_PRODUCT && requested !== LILA_SESSION_PRODUCT) {
+  if (requested !== undefined && requested !== MATRIX_REPORT_PRODUCT && requested !== NATAL_REPORT_PRODUCT && requested !== THREAD_REPORT_PRODUCT && requested !== YEAR_BOOK_PRODUCT && requested !== LILA_SESSION_PRODUCT) {
     return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   }
   const lila = requested === LILA_SESSION_PRODUCT;
-  const sold: Product = lila ? LILA_SESSION_PRODUCT : requested === NATAL_REPORT_PRODUCT || requested === THREAD_REPORT_PRODUCT ? requested : MATRIX_REPORT_PRODUCT;
+  const sold: Product = lila ? LILA_SESSION_PRODUCT : requested === NATAL_REPORT_PRODUCT || requested === THREAD_REPORT_PRODUCT || requested === YEAR_BOOK_PRODUCT ? requested : MATRIX_REPORT_PRODUCT;
   const deps = paymentsDeps();
   if (!salesEnabled(sold) || !deps) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   const login = loginDeps();
@@ -56,7 +56,9 @@ export async function POST(request: NextRequest) {
           ? await startNatalPurchase(deps, { userId: user.id, email, birth })
           : sold === THREAD_REPORT_PRODUCT
             ? await startThreadPurchase(deps, { userId: user.id, email, birth })
-            : await startPurchase(deps, { userId: user.id, email, expectedBirthDate });
+            : sold === YEAR_BOOK_PRODUCT
+              ? await startYearPurchase(deps, { userId: user.id, email, birth })
+              : await startPurchase(deps, { userId: user.id, email, expectedBirthDate });
   if (!outcome.ok) return NextResponse.json(outcome, { status: STATUS[outcome.error] });
   return NextResponse.json(outcome);
 }

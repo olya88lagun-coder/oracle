@@ -31,6 +31,6 @@ describe("loginHref", () => {
 
 describe("SAFE_NEXT_PATHS", () => {
   test("is the exact allow-list of internal destinations", () => {
-    expect([...SAFE_NEXT_PATHS]).toEqual(["/portret", "/matrica-sudby", "/lila/igra", "/lila/igra?mode=guided", "/natalnaya-karta", "/numerologiya/grafik-sudby"]);
+    expect([...SAFE_NEXT_PATHS]).toEqual(["/portret", "/matrica-sudby", "/lila/igra", "/lila/igra?mode=guided", "/natalnaya-karta", "/numerologiya/grafik-sudby", "/arkan-2027"]);
   });
 });

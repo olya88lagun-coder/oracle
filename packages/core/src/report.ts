@@ -3,7 +3,9 @@ import type { Matrix, MatrixPoint } from "./matrix";
 export const MATRIX_REPORT_PRODUCT = "matrix_report";
 export const NATAL_REPORT_PRODUCT = "natal_report";
 export const THREAD_REPORT_PRODUCT = "thread_report";
-export type Product = typeof MATRIX_REPORT_PRODUCT | typeof NATAL_REPORT_PRODUCT | typeof THREAD_REPORT_PRODUCT | "lila_session";
+export const YEAR_BOOK_PRODUCT = "year_book_2027";
+export const YEAR_BOOK_PRICE_KOPECKS = 29_900;
+export type Product = typeof YEAR_BOOK_PRODUCT | typeof MATRIX_REPORT_PRODUCT | typeof NATAL_REPORT_PRODUCT | typeof THREAD_REPORT_PRODUCT | "lila_session";
 // Единственное место с ценой: блок продажи, оферта и платёж читают её отсюда
 export const MATRIX_REPORT_PRICE_KOPECKS = 39_000;
 export const NATAL_REPORT_PRICE_KOPECKS = 49_000;

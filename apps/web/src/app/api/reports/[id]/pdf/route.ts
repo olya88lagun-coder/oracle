@@ -1,5 +1,5 @@
 import { calculateMatrix, parseBirthDate } from "@oracle/core";
-import { getNatalReport, getPurchase, getReport, getThreadReport } from "@oracle/db";
+import { getNatalReport, getPurchase, getReport, getThreadReport, getYearBook } from "@oracle/db";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/server/db";
 import { loginDeps } from "@/server/deps";
@@ -14,12 +14,18 @@ import { reportPdfLimiter } from "@/server/rate-limit";
 import { buildReportPdf } from "@/server/report-pdf";
 import { buildThreadReportPdf } from "@/server/thread-report-pdf";
 
-const FILENAMES = { matrix_report: "razbor-matritsy-sudby.pdf", natal_report: "razbor-natalnoj-karty.pdf", thread_report: "razbor-niti.pdf" } as const;
+import { buildYearPdf } from "@/server/year-pdf";
+
+const FILENAMES = { year_book_2027: "moy-2027.pdf", matrix_report: "razbor-matritsy-sudby.pdf", natal_report: "razbor-natalnoj-karty.pdf", thread_report: "razbor-niti.pdf" } as const;
 
 const notFound = () => NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
 async function buildPdf(product: keyof typeof FILENAMES, id: string, birth: string): Promise<Buffer | null> {
   const assetsDir = pdfAssetsDir();
+  if (product === "year_book_2027") {
+    const pages = await getYearBook(getDb(), id);
+    return pages ? buildYearPdf(pages, birth, assetsDir) : null;
+  }
   if (product === "matrix_report") {
     const birthDate = parseBirthDate(birth, new Date());
     const report = birthDate ? await getReport(getDb(), id) : null;
@@ -45,7 +51,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const view = await getPurchaseView(purchaseViewDeps(), { purchaseId: id, userId: user.id });
   if (!view || view.status !== "ready" || view.duplicateOf) return notFound();
   const product = view.product;
-  if (product !== "matrix_report" && product !== "natal_report" && product !== "thread_report") return notFound();
+  if (product !== "matrix_report" && product !== "natal_report" && product !== "thread_report" && product !== "year_book_2027") return notFound();
 
   try {
     const pdf = await buildPdf(product, view.id, view.birthDate);

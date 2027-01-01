@@ -43,7 +43,7 @@ export function PortraitReports({ reports }: { reports: PortraitReport[] }) {
             <ul className="portrait-records">
               {historyWindow(filtered, visible).map((report) => (
                 <li key={report.id} className="portrait-record">
-                  <span className="portrait-record__icon"><Icon name={report.product === "natal_report" ? "sun" : report.product === "thread_report" ? "list" : "grid-3x3"} size={24} /></span>
+                  <span className="portrait-record__icon"><Icon name={report.product === "year_book_2027" ? "sun" : report.product === "natal_report" ? "sun" : report.product === "thread_report" ? "list" : "grid-3x3"} size={24} /></span>
                   <div className="portrait-record__body">
                     <h3>{portraitReportTitle(report.product)}</h3>
                     <p>Дата рождения: {formatIsoDate(report.birthDate)}</p>
