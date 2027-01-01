@@ -1,12 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
-import { HomeSeasonal } from "./HomeSeasonal";
 import styles from "./HomeHighlights.module.css";
 
-export function HomeHighlights({ now }: { now: Date }) {
+export function HomeHighlights({ seasonal }: { seasonal: ReactNode }) {
   return (
     <div className={styles.highlights}>
-      <HomeSeasonal now={now} />
+      {seasonal}
       <section className={`home-solar ${styles.solar}`} aria-labelledby="home-solar-title">
         <div className={styles.copy}>
           <p className="eyebrow">Ко дню рождения</p>

@@ -11,6 +11,7 @@ import { HomeArtwork } from "@/components/HomeArtwork";
 import { MoonTile } from "@/components/moon/MoonTile";
 import { ThreadPromo } from "@/components/numerology/ThreadPromo";
 import { HomeHighlights } from "@/components/HomeHighlights";
+import { HomeSeasonal } from "@/components/HomeSeasonal";
 import { EclipseLink } from "@/components/natal/EclipseLink";
 import { BLOG_PATH, BLOG_POSTS, blogPath } from "@/lib/blog";
 import { formatRubles } from "@/lib/legal";
@@ -76,7 +77,7 @@ export default function HomePage() {
       <HomeObservatory cards={drawCards().map(({slug,name,thumb,question,path}) => ({slug,name,thumb,question,path}))} />
 
       <div className="page page--wide stack home-content">
-        <HomeHighlights now={now} />
+        <HomeHighlights seasonal={<HomeSeasonal now={now} />} />
         <section className="home-intents" aria-labelledby="home-intents">
           <div className="home-intents__intro">
             <h2 id="home-intents">{HOME_INTENTS_TITLE}</h2>
