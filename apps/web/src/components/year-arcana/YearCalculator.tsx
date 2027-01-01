@@ -42,21 +42,21 @@ export function YearCalculator() {
   return <>
     <section className="year-hero" aria-labelledby="year-title">
       <div className="year-hero__copy stack">
-        <p className="eyebrow">Новый год · новая точка внимания</p>
+        <p className="eyebrow">Расчёт по дате рождения</p>
         <h1 className="display" id="year-title">Мой аркан <span>2027 года</span></h1>
-        <p className="lead">С каким вопросом вы войдёте в новый год? Найдите свой символ по дате рождения — и превратите его в один осмысленный шаг.</p>
+        <p className="lead">Узнайте значение своего аркана и прочитайте страницу из книги «Мой 2027». На ней — три идеи на месяц для отношений, работы и свободного времени.</p>
         <form className="year-form" onSubmit={calculate} noValidate>
           <div className="field"><label htmlFor="year-birth-date">Дата рождения</label>
             <input ref={input} id="year-birth-date" className="input" type="date" min="1900-01-01" required aria-invalid={Boolean(error)} aria-describedby={error ? "year-date-error year-privacy" : "year-privacy"} onChange={() => { clearYearLogin(); clearYearReturn(); setCalculated(null); setError(""); }} />
           </div>
           <button className="button button--lavender" type="submit">Узнать мой аркан 2027</button>
           {error && <p id="year-date-error" className="error" role="alert">{error}</p>}
-          <p className="muted" id="year-privacy">Бесплатно, без регистрации. Для бесплатного расчёта дата остаётся в браузере.</p>
+          <p className="muted" id="year-privacy">Бесплатно и без регистрации. Расчёт проходит в вашем браузере.</p>
         </form>
       </div>
-      <div className="year-hero__art" aria-hidden="true"><span>2027</span><p>Один символ.<br />Ваш собственный смысл.</p></div>
+      <div className="year-hero__art" aria-hidden="true"><span>2027</span><p>Ваш аркан<br />и личный календарь</p></div>
     </section>
-    <div className="year-band"><span>22 аркана</span><span>Вопрос и действие</span><span>Карточка на память</span></div>
+    <div className="year-band"><span>22 аркана</span><span>Пример из жизни</span><span>Карточка для друзей</span></div>
     {calculated && date && <YearResult key={calculated.iso} returnTo={calculated.returnTo} result={calculated.result} arcanum={arcanumByNumber(calculated.result.arcanum)} iso={calculated.iso} day={date.day} month={date.month} />}
   </>;
 }

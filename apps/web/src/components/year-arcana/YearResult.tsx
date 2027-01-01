@@ -51,7 +51,7 @@ function YearOffer({ iso }: { iso: string }) {
       <a className="touch-link" href="/examples/matrix.pdf" onClick={() => reachYearGoal("year_arcana_pdf_click")} target="_blank" rel="noopener">
         Посмотреть пример PDF<span className="visually-hidden"> (откроется в новой вкладке)</span>
       </a>
-      <p className="muted">Разовая покупка · Книга в личном кабинете и PDF. Прогноз на 2027 год в книгу не входит.</p>
+      <p className="muted">Разовая покупка · Книга в личном кабинете и PDF. Книга «Мой 2027» продаётся отдельно.</p>
     </div>
   </aside>;
 }
@@ -106,20 +106,21 @@ export function YearResult({ result, arcanum, iso, day, month, returnTo }: { res
     </div>
     <YearMatrixBridge iso={iso} annualCard={arcanum} />
     <div className="year-reading stack">
-        <h3>С какой темой войти в год</h3>
+        <h3>Что означает этот аркан</h3>
         {arcanum.essence.map(text => <p key={text}>{text}</p>)}
-        <p className="muted">Это вопросы для размышления о 2027 годе, а не прогноз событий.</p>
+        <p className="muted">Какая из этих ситуаций вам знакома? Вспомните один случай, прежде чем читать советы.</p>
         <div className="year-reading__pair">
-          <section><h3>На что опереться</h3><ul>{arcanum.resource.map((text) => <li key={text}>{text}</li>)}</ul></section>
-          <section><h3>Что стоит замечать</h3><ul>{arcanum.distortion.map((text) => <li key={text}>{text}</li>)}</ul></section>
+          <section><h3>Что может помочь</h3><ul>{arcanum.resource.map((text) => <li key={text}>{text}</li>)}</ul></section>
+          <section><h3>Что может помешать</h3><ul>{arcanum.distortion.map((text) => <li key={text}>{text}</li>)}</ul></section>
         </div>
-        <section className="year-action stack"><h3>Три практических совета</h3><ol className="year-advice">{yearAdvice(arcanum).map((tip) => <li key={tip.title}><strong>{tip.title}</strong><p>{tip.text}</p></li>)}</ol><p><strong>Вопрос для себя:</strong> {arcanum.question}</p></section>
+        <section className="year-action stack"><h3>Три практических совета</h3><ol className="year-advice">{yearAdvice(arcanum).map((tip) => <li key={tip.title}><strong>{tip.title}</strong><p>{tip.text}</p></li>)}</ol><p><strong>Вопрос для себя.</strong> {arcanum.question}</p></section>
         <details className="year-calculation"><summary>Как получился ваш аркан</summary>
-          <p>Центр вашей Матрицы: <strong>{result.center}</strong>. Он рассчитан по полной дате рождения тем же алгоритмом, что и на странице Матрицы.</p>
-          <p>Число 2027 года: 2 + 0 + 2 + 7 = 11.</p>
-          <p>День + месяц + 11: {day} + {month} + 11 = {day + month + 11}. После свёртки: <strong>{result.annual}</strong>.</p>
-          <p>Центр + число года: {result.center} + {result.annual} = {result.center + result.annual}. После свёртки: <strong>{result.arcanum}</strong>.</p>
-          <p>Свёртка: пока число больше 22, складываем его цифры. День берём целиком; 22 сохраняем.</p>
+          <p>Центр вашей Матрицы — <strong>{result.center}</strong>. Мы рассчитали его по полной дате рождения.</p>
+          <p>Сумма цифр года равна 11. Считаем 2 + 0 + 2 + 7 = 11.</p>
+          <p>Прибавляем 11 к дню и месяцу рождения. Если число больше 22, складываем его цифры.</p>
+          <p>{day} + {month} + 11 = {day + month + 11}{day + month + 11 > 22 && <> → <strong>{result.annual}</strong></>}.</p>
+          <p>Теперь прибавляем центр. Если сумма снова больше 22, повторяем тот же приём.</p>
+          <p>{result.annual} + {result.center} = {result.center + result.annual}{result.center + result.annual > 22 && <> → <strong>{result.arcanum}</strong></>}. Получается аркан «{arcanum.name}».</p>
         </details>
         {/* В новой вкладке: результат живёт только в этой вкладке, дата нигде не сохраняется */}
         <Link className="touch-link" href={yearArcanumPath(arcanum)} target="_blank" rel="noopener">Аркан {arcanum.number} как тема года — подробнее<span className="visually-hidden"> (откроется в новой вкладке)</span></Link>

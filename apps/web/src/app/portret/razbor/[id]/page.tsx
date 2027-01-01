@@ -1,3 +1,4 @@
+import { selectYearEdition } from "@/server/year-book";
 import { calculateMatrix, parseBirthDate } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
 import { getNatalReport, getPurchase, getReport, getThreadReport, getYearBook } from "@oracle/db";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return reportPageMetadata(view?.product);
 }
 
-export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReportPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ edition?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
   const view = await getPurchaseView(purchaseViewDeps(), { purchaseId: id, userId: user.id });
@@ -36,9 +37,10 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (view.product === "year_book_2027") {
     const pages = view.status === "ready" ? await getYearBook(getDb(), view.id) : null;
     if (!pages) return <main className="page stack"><ReportWaiting purchaseId={view.id} initial={view.status === "ready" ? "generating" : view.status} product={view.product} /></main>;
+    const book = selectYearEdition(pages, view.birthDate, (await searchParams)?.edition);
     return <main className="page">
       <ReportGoals purchaseId={view.id} paid opened product={view.product} />
-      <YearBookView pages={pages} birth={view.birthDate} purchaseId={view.id} />
+      <YearBookView {...book} birth={view.birthDate} purchaseId={view.id} />
     </main>;
   }
   if (view.product === "natal_report") return NatalReport({ view });
