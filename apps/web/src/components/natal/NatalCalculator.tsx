@@ -24,7 +24,8 @@ import { NatalOutcome, type Outcome } from "./NatalOutcome";
 import { natalOfferState } from "@/lib/natal-report-offer";
 import { BelowWheel } from "./NatalWheelExplorer";
 import { NatalInvitation, NatalShowcase } from "./NatalSales";
-import { takeBook } from "./bookReturn";
+import { hasEclipseBook, takeBook } from "./bookReturn";
+import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import type { OfferTopicId } from "@/lib/natal-offer-topics";
 import { NatalReportOffer } from "./NatalReportOffer";
 import { SaveToPortrait } from "./SaveToPortrait";
@@ -189,6 +190,10 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     }
     const storage = sessionStore();
     const pending = takeNatalSaveIntent(storage);
+    if (!pending && signedIn && offerEnabled && hasEclipseBook(storage)) {
+      window.location.replace(ECLIPSE_PATH);
+      return;
+    }
     const book = takeBook(storage);
     if (!pending && signedIn && offerEnabled && book) {
       resume.current = true;
@@ -297,4 +302,3 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     </>
   );
 }
-

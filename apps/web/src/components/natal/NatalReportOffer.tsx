@@ -1,5 +1,6 @@
 "use client";
 
+import { eventById, type EventId } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import { bookQuestion } from "@/lib/natal-insights";
 import { NATAL_REPORT_REFUND_DAYS } from "@oracle/core";
 import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
@@ -40,14 +41,14 @@ import { useOfferViewGoal } from "../useOfferViewGoal";
 
 // Блок продажи «Разбор натальной карты» под результатом: оглавление девяти глав с положениями человека и кнопка по состоянию.
 // Данные рождения уходят на сервер только запросом покупки; портрет они не меняют
-type Props = { initialTopic?: OfferTopicId | null; anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
+type Props = { eclipse?: { id: EventId; chapter: number | null }; initialTopic?: OfferTopicId | null; anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
 
 function birthBody(input: NatalInput, choice: ZoneChoice | null) {
   const { city } = input;
   return { birthDate: input.date, time: input.time, name: city.name, latitude: city.latitude, longitude: city.longitude, zone: city.zone, ...(choice ? { zoneChoice: choice } : {}) };
 }
 
-function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: ZoneChoice | null; free: boolean; inputId: string }) {
+function BuyForm({ input, choice, free, inputId, fromEclipse }: { fromEclipse?: boolean; input: NatalInput; choice: ZoneChoice | null; free: boolean; inputId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const checkout = useCheckoutGoals("natal", free);
@@ -63,7 +64,7 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal("natal_offer_click", paidParams("natal"));
+    if (!free) reachGoal("natal_offer_click", fromEclipse ? { ...paidParams("natal"), source: "eclipse" } : paidParams("natal"));
     checkout.submit();
     setBusy(true);
     setError(null);
@@ -110,7 +111,7 @@ function BuyForm({ input, choice, free, inputId }: { input: NatalInput; choice: 
   );
 }
 
-export function NatalReportOffer({ initialTopic = null, anchor, state, chart, input, choice, free = false }: Props) {
+export function NatalReportOffer({ eclipse, initialTopic = null, anchor, state, chart, input, choice, free = false }: Props) {
   const id = useId();
   const headingRef = useOfferViewGoal("natal_offer_view", !free && state.kind !== "no_time");
   const outline = chart.timeKnown ? natalChapterOutline(chart) : [];
@@ -118,6 +119,8 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
   const [storageError, setStorageError] = useState(false);
   const summary = sunMoonAscSummary(chart);
   const pickedNumber = chapterNumberFor(topic, outline);
+  const suggested = topic === null && eclipse?.chapter;
+  const eventDate = eventById(eclipse?.id)?.date;
   return (
     <section id={anchor} tabIndex={-1} className={`natal-offer card card--accent ${styles.offer}`} aria-labelledby={`${id}-title`}>
       <h3 ref={headingRef} id={`${id}-title`} className="natal-offer__title">
@@ -125,6 +128,14 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
       </h3>
       {state.kind !== "no_time" && (
         <div className="lead">
+          {eventDate ? (
+            <>
+              <p className={styles.label}>Затмение · {eventDate}</p>
+              <p className={styles.pair}>{input.date.split("-").reverse().join(".")} · {input.time} · {input.city.name}</p>
+              <p>Проверьте данные рождения. В книге будут все девять глав, дневник на неделю и PDF.</p>
+            </>
+          ) : (
+          <>
           <div className={styles.orderIntro}>
             <NatalBookCover chart={chart} compact />
             <div>
@@ -137,6 +148,8 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
             <strong className={styles.bookQuestion}>{bookQuestion(chart)}</strong>
             В первой главе сопоставим ваши чувства с тем, как вас видят другие. В конце — практика на семь дней.
           </p>
+          </>
+          )}
           {state.kind === "guest" && <p className={styles.notice}>Вход через VK не списывает деньги. После входа вы сможете проверить данные и перейти к оплате. Данные карты временно останутся в этой вкладке, а портрет не изменится.</p>}
           {storageError && <p role="alert">Не удалось запомнить карту. <a href={loginHref(NATAL_PATH)}>Войдите</a> и повторите расчёт перед покупкой.</p>}
         </div>
@@ -151,20 +164,20 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
       {state.kind === "no_time" && <p className="natal-offer__note">{OFFER_NO_TIME}</p>}
       {state.kind === "guest" && (
         <a className="button button--lavender natal-offer__cta" href={loginHref(NATAL_PATH) + "&book=natal"} onClick={(event) => {
-          if (!rememberBook(sessionStore(), { input, choice, topic })) {
+          if (!rememberBook(sessionStore(), { input, choice, topic, eclipseId: eclipse?.id })) {
             event.preventDefault();
             if (!free) reachGoal("paid_date_error", paidParams("natal"));
             setStorageError(true);
             return;
           }
-          reachGoal("natal_offer_click", paidParams("natal"));
+          reachGoal("natal_offer_click", eclipse ? { ...paidParams("natal"), source: "eclipse" } : paidParams("natal"));
           reachGoal("vk_login_start", paidParams("natal"));
           rememberPaidLogin("natal");
         }}>
           <span className="button__label">{OFFER_LOGIN_BUY} — <span className="nowrap">{PRICE}</span></span>
         </a>
       )}
-      {state.kind === "buy" && <BuyForm input={input} choice={choice} free={free} inputId={`${id}-email`} />}
+      {state.kind === "buy" && <BuyForm fromEclipse={Boolean(eclipse)} input={input} choice={choice} free={free} inputId={`${id}-email`} />}
       {/* Одним абзацем: в сетке карточки `.natal-offer > .muted` занимает одну область, второй такой абзац лёг бы поверх */}
       {(!free || state.kind !== "no_time") && (
         <p className="muted">{!free && OFFER_TERMS}{state.kind !== "no_time" && <> {OFFER_AI_NOTE}</>}</p>
@@ -186,15 +199,16 @@ export function NatalReportOffer({ initialTopic = null, anchor, state, chart, in
         </div>
       )}
       {outline.length > 0 && (
-        <ol className="natal-offer__chapters report-toc">
+        <ol id={eclipse && anchor ? `${anchor}-chapters` : undefined} className="natal-offer__chapters report-toc">
           {outline.map((chapter, index) => (
-            <li key={chapter.id} className={pickedNumber === index + 1 ? "natal-offer__chapter natal-offer__chapter--picked" : "natal-offer__chapter"}>
+            <li key={chapter.id} className={pickedNumber === index + 1 || suggested === index + 1 ? "natal-offer__chapter natal-offer__chapter--picked" : "natal-offer__chapter"}>
               <span aria-hidden="true" className={styles.seal} style={{ backgroundImage: `url("${chapterArt(chapter.id, chapter)}")` }} />
               <span className="report-toc__number" aria-hidden="true">
                 {index + 1}
               </span>
               <span className="report-toc__title">
                 {chapter.title}
+                {suggested === index + 1 && <span className="natal-offer__picked-mark"> · К теме затмения</span>}
                 {pickedNumber === index + 1 && <span className="natal-offer__picked-mark"> · {PICKED_MARK}</span>}
               </span>
               <span className="report-toc__arcana">{chapterLabel(chapter)}</span>

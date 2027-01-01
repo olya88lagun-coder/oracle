@@ -54,11 +54,12 @@ type Props = {
   dateRef?: Ref<HTMLInputElement>;
   timeRef?: Ref<HTMLInputElement>;
   cityRef?: Ref<HTMLInputElement>;
+  eclipse?: boolean;
   showBookInfo?: boolean;
   prefillStoredDate?: boolean; // false — в портрете уже есть данные рождения, дату из браузера подставлять не надо
 };
 
-export function NatalForm({ values, errors, busy, failed, note = "", onChange, onSubmit, onCityBlur, dateRef, timeRef, cityRef, showBookInfo, prefillStoredDate = true }: Props) {
+export function NatalForm({ values, errors, busy, failed, note = "", onChange, onSubmit, onCityBlur, dateRef, timeRef, cityRef, eclipse, showBookInfo, prefillStoredDate = true }: Props) {
   const baseId = useId();
   const [maxDate, setMaxDate] = useState<string | undefined>(undefined);
   const ids = { date: `${baseId}-date`, time: `${baseId}-time`, dateError: `${baseId}-date-error`, timeError: `${baseId}-time-error` };
@@ -142,7 +143,7 @@ export function NatalForm({ values, errors, busy, failed, note = "", onChange, o
       <div className="natal-form__bottom">
         {/* Пока город не выбран из списка, кнопка не работает (как в макете) */}
         <button className="natal-button natal-button--calculate" type="submit" aria-label={showBookInfo && !busy ? BUTTON_CALCULATE : undefined} disabled={busy || values.city === null}>
-          {busy ? BUTTON_CALCULATING : BUTTON_CALCULATE}{!busy && showBookInfo && " бесплатно"}
+          {busy ? BUTTON_CALCULATING : eclipse ? "Показать мой результат" : BUTTON_CALCULATE}{!busy && showBookInfo && " бесплатно"}
         </button>
         <p className="natal-status" role="status" aria-live="polite">
           {busy ? BUTTON_CALCULATING : note}
@@ -153,7 +154,7 @@ export function NatalForm({ values, errors, busy, failed, note = "", onChange, o
           </p>
         )}
       </div>
-      <p className="natal-form__privacy">{showBookInfo ? "Карта и основные расшифровки бесплатны. Расчёт выполняется в браузере без регистрации." : PRIVACY_LINE}</p>
+      <p className="natal-form__privacy">{eclipse ? "Расчёт выполняется в браузере. Для поиска города отправляем только введённое название." : showBookInfo ? "Карта и основные расшифровки бесплатны. Расчёт выполняется в браузере без регистрации." : PRIVACY_LINE}</p>
     </form>
   );
 }
