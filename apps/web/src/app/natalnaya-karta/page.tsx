@@ -1,4 +1,6 @@
 import "./sky.css";
+import { SOLAR_PATH } from "./solyar/content";
+import solar from "./solyar/entry.module.css";
 import { EclipseLink } from "@/components/natal/EclipseLink";
 import { NATAL_REPORT_PRODUCT, toIsoDate } from "@oracle/core";
 import type { Metadata } from "next";
@@ -43,7 +45,10 @@ export default async function NatalPage() {
         <p className="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p>
         <h1>{NATAL_TITLE}</h1>
         <p>{NATAL_INTRO}</p>
-        <EclipseLink placement="intro" />
+        <nav className={solar.links} aria-label="Расчёты по карте рождения">
+          <EclipseLink placement="intro" />
+          <a className={solar.sun} href={SOLAR_PATH}><span aria-hidden="true">☼</span> Соляр на год →</a>
+        </nav>
       </header>
       {/* Спрайт глифов один на страницу: колесо, таблица и сводка ссылаются на него через <use> */}
       <NatalSprite />

@@ -46,6 +46,7 @@ describe("/natalnaya-karta page", () => {
     expect(markup).toContain('<header class="natal-intro"><p class="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p><h1>Натальная карта</h1><p>Введите дату, время и город рождения. Получите интерактивное колесо, положения планет и расшифровку Солнца, Луны и асцендента. Без предсказаний.</p>');
     const intro = markup.slice(markup.indexOf('<header class="natal-intro">'), markup.indexOf('</header>'));
     expect(intro).toContain(`href="${ECLIPSE_PATH}"`);
+    expect(intro).toContain('href="/natalnaya-karta/solyar"');
     expect(markup.split(`href="${ECLIPSE_PATH}"`)).toHaveLength(2);
     expect(markup.indexOf(ECLIPSE_PATH)).toBeLessThan(markup.indexOf('class="natal-form"'));
   });

@@ -15,6 +15,7 @@ import { NATAL_PATH, natalPagePath } from "@/lib/natal-paths";
 import { acceptedHousePages, acceptedNatalPages } from "@/lib/natal-pages";
 import { CLOCK_PATH, NUMEROLOGY_PATH, PERSONAL_YEAR_PATH } from "@/lib/numerology";
 import { PYTHAGORAS_PATH } from "@/lib/pythagoras";
+import { SOLAR_PATH } from "./natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "./natalnaya-karta/zatmeniya-2027/calendar";
 import { PUBLIC_PATHS } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -26,7 +27,7 @@ import { COMPAT_ARCANA_EDITORIAL_UPDATED } from "./sovmestimost/compat-arcana-se
 
 // Приоритет — подсказка, а не команда (Google его не учитывает, Яндекс учитывает как намёк), но разведём виды страниц:
 // входы в практики выше, справочные и юридические страницы ниже, остальные (значения арканов, карт, клеток, знаков) — посередине
-const PRACTICE_PATHS: ReadonlySet<string> = new Set([ECLIPSE_PATH, "/arkan-2027", NUMEROLOGY_PATH, PERSONAL_YEAR_PATH, CLOCK_PATH, PYTHAGORAS_PATH, THREAD_PATH, MATRIX_PATH, COMPAT_PATH, LILA_PATH, TARO_PATH, TARO_DAY_PATH, MOON_PATH, NATAL_PATH]);
+const PRACTICE_PATHS: ReadonlySet<string> = new Set([ECLIPSE_PATH, SOLAR_PATH, "/arkan-2027", NUMEROLOGY_PATH, PERSONAL_YEAR_PATH, CLOCK_PATH, PYTHAGORAS_PATH, THREAD_PATH, MATRIX_PATH, COMPAT_PATH, LILA_PATH, TARO_PATH, TARO_DAY_PATH, MOON_PATH, NATAL_PATH]);
 const REFERENCE_PATHS: ReadonlySet<string> = new Set([
   GLOSSARY_PATH,
   "/metodika",
@@ -74,7 +75,7 @@ export function sitemapPaths(): string[] {
   const tarotCards = new Set(taroCardPathsForSitemap());
   // The deployment sends new sitemap URLs to IndexNow. Page 1 is already /blog.
   const archive = Array.from({ length: pageCount(BLOG_POSTS.length) - 1 }, (_, index) => catalogPath(index + 2));
-  return [...PUBLIC_PATHS, ECLIPSE_PATH, ...archive].filter((path) => {
+  return [...PUBLIC_PATHS, ECLIPSE_PATH, SOLAR_PATH, ...archive].filter((path) => {
     if (noindexLegal.has(path)) return false;
     if (isLunarDayPath(path)) return false;
     if (path.startsWith(tarotCardPrefix)) return tarotCards.has(path);

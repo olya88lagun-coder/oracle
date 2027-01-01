@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { savedProfileToInput, takeNatalSaveIntent } from "@/lib/natal-save";
-import { rememberBook, takeBook } from "./bookReturn";
+import { bookDestination, rememberBook, takeBook } from "./bookReturn";
 
 function memory() {
   const data = new Map<string, string>();
@@ -39,4 +39,23 @@ describe("natal book login", () => {
     expect(rememberBook(null, book)).toBe(false);
     expect(takeBook(null)).toBeNull();
   });
+});
+
+test("возврат в соляр сохраняет разные города, повторное чтение не выдаёт данные", () => {
+  const storage = memory();
+  const place = savedProfileToInput({
+    date: input.date, time: input.time,
+    place: { name: "Челябинск", latitude: 55.16, longitude: 61.43, zone: "Asia/Yekaterinburg" },
+  }).city;
+  const solar = { year: 2027, place };
+  expect(rememberBook(storage, { ...book, solar })).toBe(true);
+  expect(bookDestination(storage)).toBe("solar");
+  expect(takeNatalSaveIntent(storage)).toBeNull();
+  expect(takeBook(storage)).toEqual({ ...book, solar });
+  expect(takeBook(storage)).toBeNull();
+  for (const bad of [{ year: 1980, place }, { year: 2027, place: { ...place, latitude: 120 } }, { year: 2027, place: { ...place, zone: "Bad/Zone" } }]) {
+    rememberBook(storage, { ...book, solar: bad });
+    expect(bookDestination(storage)).toBeFalsy();
+    expect(takeBook(storage)).toBeNull();
+  }
 });

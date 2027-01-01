@@ -24,7 +24,8 @@ import { NatalOutcome, type Outcome } from "./NatalOutcome";
 import { natalOfferState } from "@/lib/natal-report-offer";
 import { BelowWheel } from "./NatalWheelExplorer";
 import { NatalInvitation, NatalShowcase } from "./NatalSales";
-import { hasEclipseBook, takeBook } from "./bookReturn";
+import { bookDestination, takeBook } from "./bookReturn";
+import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import type { OfferTopicId } from "@/lib/natal-offer-topics";
 import { NatalReportOffer } from "./NatalReportOffer";
@@ -190,8 +191,9 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     }
     const storage = sessionStore();
     const pending = takeNatalSaveIntent(storage);
-    if (!pending && signedIn && offerEnabled && hasEclipseBook(storage)) {
-      window.location.replace(ECLIPSE_PATH);
+    const destination = !pending && signedIn && offerEnabled && bookDestination(storage);
+    if (destination) {
+      window.location.replace(destination === "solar" ? SOLAR_PATH : ECLIPSE_PATH);
       return;
     }
     const book = takeBook(storage);
