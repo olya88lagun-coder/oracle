@@ -16,8 +16,8 @@ export function YearBookView({ pages, birth, purchaseId, legacy, revised }: { le
     </header>
     <nav id="contents" aria-label="Оглавление книги">
       <ReportPdfLink purchaseId={purchaseId} product="year_book_2027" revised={revised} />
-      {legacy && <p>{revised ? "Вторая редакция. " : "В книге появились новые примеры и задания. "}
-        <a className="touch-link" href={`/portret/razbor/${purchaseId}${revised ? "" : "?edition=2"}`}>{revised ? "Вернуться к первой редакции" : "Открыть новую редакцию бесплатно"}</a>
+      {legacy && <p>{revised ? "Обновлённая книга. " : "Доступна новая редакция. "}
+        <a className="touch-link" href={`/portret/razbor/${purchaseId}${revised ? "" : "?edition=2"}`}>{revised ? "Вернуться к сохранённой версии" : "Открыть новую редакцию бесплатно"}</a>
       </p>}
       <h2>Календарь</h2>
       <div>{months.map(p => <a href={"#" + p.id} key={p.id}>{p.kicker}</a>)}</div>
