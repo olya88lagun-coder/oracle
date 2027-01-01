@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import { reachGoal, type Goal } from "@/lib/analytics";
 
@@ -17,9 +18,13 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   "/arkan-2027": "year_arcana",
 };
 
-type Area = "seasonal" | "daily" | "intent" | "catalog" | "observatory" | "menu" | "search";
+type Area = "highlight" | "seasonal" | "daily" | "intent" | "catalog" | "observatory" | "menu" | "search";
 
 export function homeNavigationGoal(href: string, area: Area): { goal: Goal; params: Record<string, string> } | null {
+  if (href === SOLAR_PATH && (area === "highlight" || area === "menu" || area === "search")) {
+    return { goal: "home_practice_click", params: { practice: "solar", area } };
+  }
+  if (area === "highlight") return null;
   if (href === ECLIPSE_PATH && area !== "daily" && area !== "intent") {
     return { goal: "home_practice_click", params: { practice: "eclipse", area } };
   }
@@ -47,6 +52,7 @@ export function HomeNavigationAnalytics() {
       const dialog = link.closest(".obs-nav-dialog");
       const area = dialog ? (dialog.querySelector('input[type="search"]') ? "search" : "menu")
         : link.closest("#observatory-workbench") ? "observatory"
+        : link.closest(".home-solar") ? "highlight"
         : link.closest(".home-seasonal") ? "seasonal"
         : link.closest(".home-daily") ? "daily"
         : link.closest(".home-intents") ? "intent"
