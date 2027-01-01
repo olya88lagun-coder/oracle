@@ -38,6 +38,24 @@ describe("Мой 2027", () => {
     expect(current.find(p => p.id === "money")?.paragraphs.join(" ")).toMatch(/6 000 ₽.*2 000 ₽.*1 200 ₽/);
     expect(current.at(-1)?.paragraphs.join(" ")).toContain(current[0]?.question);
   });
+  test("offers the proofread text without changing previously saved copies", () => {
+    const birth = "1992-01-02";
+    const current = buildYearBook(birth, now);
+    const prior = [{ ...current[0]!, id: "opening-2027-v2" }, ...current.slice(1)];
+    expect(selectYearEdition(prior, birth).pages).toBe(prior);
+    expect(selectYearEdition(prior, birth, "2").pages).toEqual(current);
+    expect(prior[0]?.id).toBe("opening-2027-v2");
+  });
+  test("January has three distinct invitations and a separate monthly prompt", () => {
+    const draft = calendar[0]!;
+    const date = "1991-01-01";
+    const page = monthPage(yearProfile(date, now), 1, draft);
+    expect(buildYearBook(date, now).find(p => p.month === 1)).toEqual(page);
+    expect(page.paragraphs[2]).toContain("в пятницу вечером или в субботу утром");
+    expect(page.paragraphs[1]).toContain("Личный месяц 5");
+    expect(page.paragraphs[5]).not.toMatch(/^Выберите/);
+    expect(new Set(draft[3]).size).toBe(3);
+  });
   test("each of the 108 exercises is distinct and the personal month restarts after nine", () => {
     const exercises = calendar.flatMap(d => [...d[3], ...d[4], ...d[5]]);
     expect(new Set(exercises).size).toBe(108);
