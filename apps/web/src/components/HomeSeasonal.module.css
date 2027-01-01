@@ -1,0 +1,15 @@
+section.eclipse {
+  background:
+    linear-gradient(90deg, var(--scrim) 12%, color-mix(in srgb, var(--scrim) 86%, transparent) 48%, var(--scrim-clear) 80%),
+    var(--surface) url("/images/natal/eclipse-2027.webp") 75% 46% / cover no-repeat;
+}
+
+.eclipse a { white-space: normal; min-height: 44px; text-align: center; }
+
+@media (max-width: 759px) {
+  section.eclipse {
+    background-image:
+      linear-gradient(105deg, var(--scrim) 22%, color-mix(in srgb, var(--scrim) 82%, transparent) 75%),
+      url("/images/natal/eclipse-2027.webp");
+  }
+}

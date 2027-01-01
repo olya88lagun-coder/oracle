@@ -2,6 +2,7 @@ import { ACCEPTED_BATCHES, NATAL_HOUSE_PAGES, NATAL_PAGES } from "@oracle/conten
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import { PUBLIC_PATHS } from "@/lib/seo";
+import { ECLIPSE_PATH } from "./zatmeniya-2027/calendar";
 
 // Страница читает вход и портрет: без базы и cookies проверяем разметку гостя и то, что у вошедшего портрет запрашивается по его id
 const mocks = vi.hoisted(() => ({
@@ -42,7 +43,11 @@ describe("/natalnaya-karta page", () => {
   test("has one main and exactly one h1 with the intro under it", () => {
     expect(markup.match(/<main/g)).toHaveLength(1);
     expect(markup.match(/<h1/g)).toHaveLength(1);
-    expect(markup).toContain('<header class="natal-intro"><p class="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p><h1>Натальная карта</h1><p>Введите дату, время и город рождения. Получите интерактивное колесо, положения планет и расшифровку Солнца, Луны и асцендента. Без предсказаний.</p></header>');
+    expect(markup).toContain('<header class="natal-intro"><p class="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p><h1>Натальная карта</h1><p>Введите дату, время и город рождения. Получите интерактивное колесо, положения планет и расшифровку Солнца, Луны и асцендента. Без предсказаний.</p>');
+    const intro = markup.slice(markup.indexOf('<header class="natal-intro">'), markup.indexOf('</header>'));
+    expect(intro).toContain(`href="${ECLIPSE_PATH}"`);
+    expect(markup.split(`href="${ECLIPSE_PATH}"`)).toHaveLength(2);
+    expect(markup.indexOf(ECLIPSE_PATH)).toBeLessThan(markup.indexOf('class="natal-form"'));
   });
 
   test("puts the sprite once, then the calculator form, then the disclaimer", () => {

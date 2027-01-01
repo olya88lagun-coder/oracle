@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { City } from "@oracle/geo";
 import { LILA_INTENTION_MAX_CHARS, parseBirthDate } from "@oracle/core";
+import { EclipseLink } from "@/components/natal/EclipseLink";
 import { CityField } from "@/components/natal/CityField";
 import { parseHomeBirthInput } from "@/components/HomeDateStart";
 import { reachGoal } from "@/lib/analytics";
@@ -175,6 +176,7 @@ export function HomeObservatory({ cards }: { cards: readonly Card[] }) {
           <div className="work-head"><p className="eyebrow">{p.title}</p><span className="price">Бесплатно</span></div>
           <div className="work-content" key={key}>
           <h2 id="work-title">{p.heading}</h2><p className="description">{p.desc}</p>
+          {key === "natal" && <EclipseLink placement="observatory" />}
           {key==="matrix" && <form className="work-form" onSubmit={submit}><div className="inline-form"><div className="work-field"><label htmlFor="home-birth-date">Дата рождения</label><input id="home-birth-date" type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="дд.мм.гггг" value={matrixDate} aria-invalid={!!error} onChange={e=>{setMatrixDate(e.target.value);setError("");}}/></div><a href="/matrica-sudby" className="primary obs-matrix-link" onClick={e=>{e.preventDefault();matrixStart(e.currentTarget);}}>Рассчитать матрицу бесплатно</a><button type="submit" className="primary obs-short-matrix">Рассчитать матрицу →</button></div><p className="fine">Бесплатно · без регистрации</p></form>}
           {key==="compat" && <form className="work-form" onSubmit={submit}><div className="form-fields">{dateField("observatory-a","Ваша дата рождения",a,setA)}{dateField("observatory-b","Дата рождения партнёра",b,setB)}</div><button className="primary" type="submit">Рассчитать совместимость →</button><p className="fine">Бесплатно · без регистрации</p></form>}
           {key==="natal" && <form className="work-form" onSubmit={submit}><div className="form-fields">{dateField("observatory-natal-date","Дата рождения",date,setDate)}<div className="work-field"><label htmlFor="observatory-time">Время рождения</label><input id="observatory-time" type="time" value={time} disabled={unknown} required={!unknown} onChange={e=>setTime(e.target.value)}/></div><div className="full"><CityField value={cityText} selected={city} error={null} onTextChange={v=>{setCityText(v);setCity(null);}} onSelect={v=>{setCity(v);setCityText(v.name);}}/></div></div><label className="unknown"><input type="checkbox" checked={unknown} onChange={e=>setUnknown(e.target.checked)}/> Не знаю точное время рождения</label><button className="primary" type="submit">Построить натальную карту →</button><p className="fine">Бесплатно · уточните данные перед расчётом</p></form>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import { reachGoal, type Goal } from "@/lib/analytics";
 
 const DESTINATIONS: Readonly<Record<string, string>> = {
@@ -16,7 +17,13 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   "/arkan-2027": "year_arcana",
 };
 
-export function homeNavigationGoal(href: string, area: "seasonal" | "daily" | "intent" | "catalog"): { goal: Goal; params: Record<string, string> } | null {
+type Area = "seasonal" | "daily" | "intent" | "catalog" | "observatory" | "menu" | "search";
+
+export function homeNavigationGoal(href: string, area: Area): { goal: Goal; params: Record<string, string> } | null {
+  if (href === ECLIPSE_PATH && area !== "daily" && area !== "intent") {
+    return { goal: "home_practice_click", params: { practice: "eclipse", area } };
+  }
+  if (area === "observatory" || area === "menu" || area === "search") return null;
   const practice = Object.hasOwn(DESTINATIONS, href) ? DESTINATIONS[href] : undefined;
   if (!practice) return null;
   if (area === "seasonal") return practice === "year_arcana" ? { goal: "home_year_click", params: { practice } } : null;
@@ -37,7 +44,13 @@ export function HomeNavigationAnalytics() {
       if (!link) return;
       const href = link.getAttribute("href");
       if (!href) return;
-      const area = link.closest(".home-seasonal") ? "seasonal" : link.closest(".home-daily") ? "daily" : link.closest(".home-intents") ? "intent" : link.closest(".home-practices") ? "catalog" : null;
+      const dialog = link.closest(".obs-nav-dialog");
+      const area = dialog ? (dialog.querySelector('input[type="search"]') ? "search" : "menu")
+        : link.closest("#observatory-workbench") ? "observatory"
+        : link.closest(".home-seasonal") ? "seasonal"
+        : link.closest(".home-daily") ? "daily"
+        : link.closest(".home-intents") ? "intent"
+        : link.closest(".home-practices") ? "catalog" : null;
       if (!area) return;
       const entry = homeNavigationGoal(href, area);
       if (entry) reachGoal(entry.goal, entry.params);

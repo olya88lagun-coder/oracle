@@ -1,6 +1,5 @@
 import "./sky.css";
-import Link from "next/link";
-import { ECLIPSE_PATH } from "./zatmeniya-2027/calendar";
+import { EclipseLink } from "@/components/natal/EclipseLink";
 import { NATAL_REPORT_PRODUCT, toIsoDate } from "@oracle/core";
 import type { Metadata } from "next";
 import { NatalSampleBook } from "@/components/natal/NatalSampleBook";
@@ -44,11 +43,11 @@ export default async function NatalPage() {
         <p className="natal-free-intro__kicker">Бесплатный расчёт · без регистрации</p>
         <h1>{NATAL_TITLE}</h1>
         <p>{NATAL_INTRO}</p>
+        <EclipseLink placement="intro" />
       </header>
       {/* Спрайт глифов один на страницу: колесо, таблица и сводка ссылаются на него через <use> */}
       <NatalSprite />
       <NatalCalculator signedIn={Boolean(user)} savedProfile={savedProfile} offerEnabled={offerEnabled} preview={offerEnabled ? <NatalSampleBook /> : null} ownerFree={user ? await isOwnerUser(user.id) : false} />
-      <p className="natal-disclaimer"><Link href={ECLIPSE_PATH} prefetch={false}>Затмения 2027 года — узнать, в какой дом попадает затмение</Link></p>
       <NatalMoreLinks />
       <NatalReadingExample />
       <NatalHouseCatalog />
