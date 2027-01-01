@@ -31,11 +31,12 @@ export function Funnel({ p, state, visits }: { p: Period; state: string; visits?
       <p>{visits ? "Источник · API Метрики" : snapshot ? "Источник · введённая сводка" : "Прочерк означает отсутствие данных."} <a target="_blank" rel="noreferrer" href={"https://metrika.yandex.ru/stat/conversion_rate?id=113068094&period="+p.first+"%3A"+p.last}>Открыть цели ↗</a></p>
       {p.first <= newGoalsSince && <p>С 25 декабря 2026 года доступны цели Нити и новые шаги оформления. До этой даты указано «н/д», при пересечении даты охват неполный.</p>}
       <div className="sales-goals">
-        {products.map(({key,name}, i) => <div key={key}><h3>{name}</h3>
+        {products.filter(p => p.key !== "year_book_2027").map(({key,name}, i) => <div key={key}><h3>{name}</h3>
           {[i === 2 ? "Начали игру" : "Рассчитали","Увидели предложение",i === 2 ? "Нажали оплату" : "Выбрали разбор","Цель оплаты"].map((s,j) =>
             <div key={s} className="sales-line">{s}<b>{count(4*i+j)}</b></div>)}
         </div>)}
       </div>
+      <p>«Мой 2027» · оплаты и выдача книги учитываются в продажах. В сводке OR1 отдельных целей книги пока нет.</p>
       <p>Совместимость · расчёт {count(16)} · показ {count(17)} · клик {count(18)}. Платёж за этот разбор учитывается в Матрице. Для Матрицы, натальной карты и Нити выбор разбора включает переход гостя ко входу. Для Лилы вход считается отдельно.</p>
       <h3>Оформление · все продукты</h3>
       <div className="sales-steps">{steps.map((s,i)=><div className="sales-line" key={s}>{s}<b>{count(19+i)}</b></div>)}</div>

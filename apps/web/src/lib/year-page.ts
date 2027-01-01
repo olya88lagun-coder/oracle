@@ -3,7 +3,8 @@ import { calculateMatrix, calculatePersonalYear, calculateYearArcana, parseBirth
 import type { YearPage } from "@oracle/db";
 
 const labels = { E: "Центр Матрицы", A: "Первое впечатление", D: "Задача", love: "Отношения", money: "Деньги и дело", annual: "Число года по вашей дате" };
-export type MonthDraft = readonly [string, string, string, string, string, string, string, keyof typeof labels];
+type Practices = readonly [string, string, string];
+export type MonthDraft = readonly [string, string, string, Practices, Practices, Practices, string, keyof typeof labels];
 export const topics = ["Отношения", "Работа и деньги", "Для себя"] as const;
 export const seasonImage = (month: number) => "season-" + (Math.floor((month % 12) / 3) + 1) + ".jpg";
 
@@ -28,13 +29,21 @@ const lenses = [
   ["Вспомните, какое старое обещание пора выполнить или пересмотреть.", "Решите, что хочется сохранить на память, а что уже можно отпустить."],
 ] as const;
 
+// Редакторская группировка упражнений по образу позиции, а не ещё один расчёт.
+// Практическое действие, взаимодействие с человеком или самостоятельное наблюдение.
+function forCard(variants: Practices, n: number) {
+  if ([5, 6, 8, 14, 17, 19, 20, 21].includes(n)) return variants[1];
+  if ([2, 9, 12, 13, 15, 18].includes(n)) return variants[2];
+  return variants[0];
+}
+
 export function monthPage(p: ReturnType<typeof yearProfile>, month: number, draft: MonthDraft): YearPage {
   const [kicker, title, intro, love, work, self, question, key] = draft;
   const card = arcanumByNumber(p[key]);
   const perspective = lenses[(p.value + month - 1) % 9]![month <= 9 ? 0 : 1];
   return {
     id: "month-" + month, month, title, source: "fallback", kicker, card: card.number,
-    paragraphs: [intro, labels[key] + " · " + card.name + " · " + card.keywords.join(", "), love, work, self, perspective],
+    paragraphs: [intro, labels[key] + " · " + card.name + " · " + card.keywords.join(", "), forCard(love, p.love), forCard(work, p.money), forCard(self, p.E), perspective],
     question,
   };
 }
