@@ -79,6 +79,13 @@ describe("POST /api/analytics/purchases", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
+  test("accepts only the saved natal source, never a query or a private value", async () => {
+    const event = { transactionId: "96af1ba5-dfae-4970-913e-d7387563effb", product: "natal_report", amountKopecks: 49000 };
+    mocks.claimPurchaseAnalytics.mockResolvedValue([{ ...event, source: "solar" }, { ...event, source: "mail@example.test" }]);
+    const response = await call({ query: "?source=eclipse" });
+    expect(await response.json()).toEqual({ ok: true, events: [{ ...event, source: "solar" }, event] });
+  });
+
   test("returns only the anonymous event whitelist even if the database adds private fields", async () => {
     const events = [
       { transactionId: "96af1ba5-dfae-4970-913e-d7387563effb", product: "matrix_report", amountKopecks: 39000 },

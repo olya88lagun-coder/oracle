@@ -28,8 +28,8 @@ const STATUS: Record<StartPurchaseError, number> = {
 export async function POST(request: NextRequest) {
   // Продукт определяет, какой переключатель проверять, поэтому тело читается до проверки флага
   const body: unknown = await request.json().catch(() => null);
-  const { expectedBirthDate, email, retry, product, intention, birth } =
-    typeof body === "object" && body !== null ? (body as { expectedBirthDate?: unknown; email?: unknown; retry?: unknown; product?: unknown; intention?: unknown; birth?: unknown }) : {};
+  const { expectedBirthDate, email, retry, product, intention, birth, source } =
+    typeof body === "object" && body !== null ? (body as { expectedBirthDate?: unknown; email?: unknown; retry?: unknown; product?: unknown; intention?: unknown; birth?: unknown; source?: unknown }) : {};
   // При повторной попытке продукт берётся из самой покупки, а не из тела запроса: иначе выключенный продукт можно купить через чужой переключатель
   const retried = typeof retry === "string" ? await getPurchase(getDb(), retry) : null;
   const requested = retried?.product ?? product;
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       : lila
         ? await startLilaPurchase(deps, { userId: user.id, email, intention })
         : sold === NATAL_REPORT_PRODUCT
-          ? await startNatalPurchase(deps, { userId: user.id, email, birth })
+          ? await startNatalPurchase(deps, { userId: user.id, email, birth, source })
           : sold === THREAD_REPORT_PRODUCT
             ? await startThreadPurchase(deps, { userId: user.id, email, birth })
             : sold === YEAR_BOOK_PRODUCT

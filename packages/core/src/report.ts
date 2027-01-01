@@ -6,6 +6,14 @@ export const THREAD_REPORT_PRODUCT = "thread_report";
 export const YEAR_BOOK_PRODUCT = "year_book_2027";
 export const YEAR_BOOK_PRICE_KOPECKS = 29_900;
 export type Product = typeof YEAR_BOOK_PRODUCT | typeof MATRIX_REPORT_PRODUCT | typeof NATAL_REPORT_PRODUCT | typeof THREAD_REPORT_PRODUCT | "lila_session";
+
+// Только для аналитики. Источник не участвует в определении товара, его цены и ключа расчёта.
+export type NatalSource = "solar" | "eclipse" | "natal";
+
+export function natalSource(product: unknown, value: unknown): NatalSource | undefined {
+  return product === NATAL_REPORT_PRODUCT && (value === "solar" || value === "eclipse" || value === "natal") ? value : undefined;
+}
+
 // Единственное место с ценой: блок продажи, оферта и платёж читают её отсюда
 export const MATRIX_REPORT_PRICE_KOPECKS = 39_000;
 export const NATAL_REPORT_PRICE_KOPECKS = 49_000;

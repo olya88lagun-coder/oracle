@@ -54,6 +54,17 @@ describe("claimPurchaseAnalytics", () => {
     expect(Object.keys(events[0]!).sort()).toEqual(["amountKopecks", "product", "transactionId"]);
   });
 
+  test("returns the source on the matching paid book only", async () => {
+    await paid({ product: "natal_report", natalSource: "solar", amountKopecks: 49_000 });
+    await paid({ product: "natal_report", natalSource: "eclipse", amountKopecks: 48_000 });
+    await paid({ product: "matrix_report", natalSource: "solar" });
+    const events = await claimPurchaseAnalytics(db, userId);
+    expect(events.find(e => e.amountKopecks === 49_000)?.source).toBe("solar");
+    expect(events.find(e => e.amountKopecks === 48_000)?.source).toBe("eclipse");
+    expect(events.find(e => e.product === "matrix_report")).not.toHaveProperty("source");
+    expect(await claimPurchaseAnalytics(db, userId)).toEqual([]);
+  });
+
   test("claims each purchase once across repeated calls without changing the purchase", async () => {
     const purchase = await paid();
     expect(await claimPurchaseAnalytics(db, userId)).toHaveLength(1);
@@ -119,17 +130,20 @@ test("migration suppresses historical successes while a prior pending purchase p
     await client.exec(readFileSync(new URL(`../drizzle/${tag}.sql`, import.meta.url), "utf8"));
   }
   const { userId: oldUser } = await seedUser(migratedDb, { externalId: "pre-migration" });
-  const historical = await paid({ userId: oldUser }, migratedDb);
-  const free = await paid({ userId: oldUser, amountKopecks: 0, yookassaPaymentId: null }, migratedDb);
-  const pending = await paid({ userId: oldUser, status: "pending", paidAt: null }, migratedDb);
-  const migration = journal.entries[analyticsIndex]!;
-
-  await client.exec(readFileSync(new URL(`../drizzle/${migration.tag}.sql`, import.meta.url), "utf8"));
+  // Seed the historical schema without referencing columns introduced later.
+  const [historical, free, pending] = [randomUUID(), randomUUID(), randomUUID()] as const;
+  await client.query(`INSERT INTO purchases (id, user_id, product, amount_kopecks, status, paid_at, yookassa_payment_id)
+    VALUES ($1, $4, 'matrix_report', 39000, 'succeeded', now(), 'past'),
+           ($2, $4, 'matrix_report', 0, 'succeeded', now(), NULL),
+           ($3, $4, 'matrix_report', 39000, 'pending', NULL, 'pending')`, [historical, free, pending, oldUser]);
+  for (const { tag } of journal.entries.slice(analyticsIndex)) {
+    await client.exec(readFileSync(new URL(`../drizzle/${tag}.sql`, import.meta.url), "utf8"));
+  }
 
   expect(await claimPurchaseAnalytics(migratedDb, oldUser)).toEqual([]);
   const { rows } = await client.query<{ purchase_id: string }>("select purchase_id from purchase_analytics");
-  expect(rows.map((row) => row.purchase_id).sort()).toEqual([historical.id, free.id].sort());
-  await migratedDb.update(purchases).set({ status: "succeeded", paidAt: new Date() }).where(eq(purchases.id, pending.id));
+  expect(rows.map((row) => row.purchase_id).sort()).toEqual([historical, free].sort());
+  await migratedDb.update(purchases).set({ status: "succeeded", paidAt: new Date() }).where(eq(purchases.id, pending));
   expect(await claimPurchaseAnalytics(migratedDb, oldUser)).toEqual([
     { transactionId: expect.any(String), product: "matrix_report", amountKopecks: 39_000 },
   ]);

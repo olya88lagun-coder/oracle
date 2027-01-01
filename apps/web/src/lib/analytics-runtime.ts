@@ -2,6 +2,7 @@ let consent = false;
 let ready = false;
 const listeners = new Set<(ready: boolean) => void>();
 
+export const hasAnalyticsConsent = (): boolean => consent;
 export const isAnalyticsReady = (): boolean => consent && ready;
 
 function updateReady(next: boolean): void {

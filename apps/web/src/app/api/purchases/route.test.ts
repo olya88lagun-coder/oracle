@@ -131,3 +131,11 @@ test.each(["unknown_report", null, 123, ""])("rejects an invalid explicit produc
   expect(mocks.startThreadPurchase).not.toHaveBeenCalled();
   expect(mocks.startLilaPurchase).not.toHaveBeenCalled();
 });
+
+test("passes a natal source to checkout without changing the payment response", async () => {
+  const order = { email: "mail@example.test", birth: { time: "12:00" }, source: "solar" };
+  mocks.startNatalPurchase.mockResolvedValueOnce({ ok: true, url: "https://pay.test/3" });
+  const response = await call({ product: "natal_report", ...order });
+  expect(mocks.startNatalPurchase).toHaveBeenCalledWith(expect.anything(), { userId: "user-1", ...order });
+  expect(await response.json()).toEqual({ ok: true, url: "https://pay.test/3" });
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { takeHomeHandoff } from "@/components/observatory-handoff";
 import { paidParams } from "@/lib/paid-funnel";
@@ -133,8 +134,8 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
       }
       setOutcome({ input, chart: planned.chart, clock: planned.clock, correctedTime: planned.correctedTime, choice });
       if (!quiet) {
-        // В цели только продукт и цена разбора: ни даты, ни времени, ни города. Подстановка из портрета и после входа не считается
-        reachGoal("natal_calculated", paidParams("natal"));
+        // В цели только продукт, цена и источник: ни даты, ни времени, ни города. Подстановка из портрета и после входа не считается
+        if (!ownerFree) reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("natal", "calculated") });
         setReveal((current) => ({ target: "outcome", count: current.count + 1 }));
       }
     } catch {

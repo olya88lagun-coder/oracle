@@ -2,7 +2,8 @@
 
 import { eventById, type EventId } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import { bookQuestion } from "@/lib/natal-insights";
-import { NATAL_REPORT_REFUND_DAYS } from "@oracle/core";
+import { natalStep, orderSource } from "@/lib/natal-funnel";
+import { NATAL_REPORT_REFUND_DAYS, type NatalSource } from "@oracle/core";
 import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
@@ -48,10 +49,10 @@ function birthBody(input: NatalInput, choice: ZoneChoice | null) {
   return { birthDate: input.date, time: input.time, name: city.name, latitude: city.latitude, longitude: city.longitude, zone: city.zone, ...(choice ? { zoneChoice: choice } : {}) };
 }
 
-function BuyForm({ input, choice, free, inputId, source }: { source?: "eclipse" | "solar"; input: NatalInput; choice: ZoneChoice | null; free: boolean; inputId: string }) {
+function BuyForm({ input, choice, free, inputId, source }: { source: NatalSource; input: NatalInput; choice: ZoneChoice | null; free: boolean; inputId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const checkout = useCheckoutGoals("natal", free);
+  const checkout = useCheckoutGoals("natal", free, source);
   const emailRef = useRef<HTMLInputElement>(null);
 
   async function buy(event: FormEvent<HTMLFormElement>) {
@@ -64,7 +65,7 @@ function BuyForm({ input, choice, free, inputId, source }: { source?: "eclipse" 
       emailRef.current?.focus();
       return;
     }
-    if (!free) reachGoal("natal_offer_click", source ? { ...paidParams("natal"), source } : paidParams("natal"));
+    if (!free) reachGoal("natal_offer_click", { ...paidParams("natal"), ...natalStep(source, "buy") });
     checkout.submit();
     setBusy(true);
     setError(null);
@@ -72,18 +73,18 @@ function BuyForm({ input, choice, free, inputId, source }: { source?: "eclipse" 
       const response = await fetch("/api/purchases", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ product: "natal_report", ...(free ? {} : { email }), birth: birthBody(input, choice) }),
+        body: JSON.stringify({ product: "natal_report", source: orderSource(source, free), ...(free ? {} : { email }), birth: birthBody(input, choice) }),
       });
       const body = (await response.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string; purchaseId?: string };
       if (body.ok && body.url) {
         if (free) return window.location.assign(body.url);
-        return reachGoalThenNavigate("checkout_redirect", checkoutParams("natal"), body.url, (url) => window.location.assign(url));
+        return reachGoalThenNavigate("checkout_redirect", { ...checkoutParams("natal"), ...natalStep(source, "redirect") }, body.url, (url) => window.location.assign(url));
       }
       if (body.error === "already_paid" && body.purchaseId) return window.location.assign(reportPath(body.purchaseId));
-      if (!free) reachGoal("checkout_error", checkoutParams("natal", purchaseErrorCode(body.error)));
+      if (!free) reachGoal("checkout_error", { ...checkoutParams("natal", purchaseErrorCode(body.error)), ...natalStep(source, "error") });
       setError(purchaseErrorMessage(body.error));
     } catch {
-      if (!free) reachGoal("checkout_error", checkoutParams("natal", purchaseErrorCode(null)));
+      if (!free) reachGoal("checkout_error", { ...checkoutParams("natal", purchaseErrorCode(null)), ...natalStep(source, "error") });
       setError(purchaseErrorMessage(null));
     }
     setBusy(false);
@@ -113,7 +114,7 @@ function BuyForm({ input, choice, free, inputId, source }: { source?: "eclipse" 
 
 export function NatalReportOffer({ eclipse, solar, initialTopic = null, anchor, state, chart, input, choice, free = false }: Props) {
   const id = useId();
-  const source = solar ? "solar" : eclipse ? "eclipse" : undefined;
+  const source = solar ? "solar" : eclipse ? "eclipse" : "natal";
   const headingRef = useOfferViewGoal("natal_offer_view", !free && state.kind !== "no_time", source);
   const outline = chart.timeKnown ? natalChapterOutline(chart) : [];
   const [topic, setTopic] = useState<OfferTopicId | null>(initialTopic);
@@ -171,8 +172,9 @@ export function NatalReportOffer({ eclipse, solar, initialTopic = null, anchor, 
             setStorageError(true);
             return;
           }
-          reachGoal("natal_offer_click", source ? { ...paidParams("natal"), source } : paidParams("natal"));
-          reachGoal("vk_login_start", paidParams("natal"));
+          if (free) return;
+          reachGoal("natal_offer_click", { ...paidParams("natal"), ...natalStep(source, "login") });
+          reachGoal("vk_login_start", { ...paidParams("natal"), source });
           rememberPaidLogin("natal");
         }}>
           <span className="button__label">{OFFER_LOGIN_BUY} — <span className="nowrap">{PRICE}</span></span>

@@ -1,3 +1,4 @@
+import { bookAction } from "@/lib/natal-funnel";
 import { natalChapterOutline } from "@oracle/core/natal-report";
 import { NatalBookCover } from "@/components/natal/NatalBookCover";
 import { natalPrice } from "@/components/natal/NatalSales";
@@ -94,7 +95,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
           <div className={s.actions}>
             {demo
               ? <button className="button" onClick={() => back(true)}>Рассчитать для себя　→</button>
-              : <a className="button" href="#eclipse-order">К оформлению · {price}</a>}
+              : <a className="button" href="#eclipse-order" onClick={() => bookAction("eclipse", "to_order", demo, free)}>К оформлению · {price}</a>}
             <a className={s.text} href={demo ? "#sample-contents" : "#eclipse-order-chapters"}>Все 9 глав</a>
           </div>
           <p className={s.caption}>{demo && "Сейчас вы смотрите пример. "}{!free && "Разовая покупка · " + price + ". "}Книга посвящена карте рождения. Прогноз затмений в неё не входит.</p>
@@ -139,7 +140,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <p>{hint.reason}</p>
       </div>
       <div className={s.tease}>
-        <button type="button" className="button" onClick={() => open(true)}>Заглянуть в книгу　→</button>
+        <button type="button" className="button" onClick={() => { bookAction("eclipse", "book_open", demo, free); open(true); }}>Заглянуть в книгу　→</button>
         <p>9 глав · PDF · {price}</p>
       </div>
     </aside>}
