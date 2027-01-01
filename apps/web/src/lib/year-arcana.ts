@@ -35,7 +35,7 @@ export function takeMatrixEntry(storage: IntentStorage | null, today: Date) {
 export function yearShareContent(arcanum: { number: number; name: string }, siteUrl: string): { title: string; text: string; url: string } {
   return {
     title: "Мой аркан 2027 года — Твой оракул",
-    text: `Мой аркан 2027 года — ${arcanum.number}, ${arcanum.name}. Символ и вопрос для размышления о новом годе. Рассчитайте свой бесплатно.`,
+    text: `Мой аркан 2027 года — ${arcanum.number}, ${arcanum.name}. А у тебя какой? Давай сравним, что нам предложили попробовать в этом году. Страницу месяца можно прочитать бесплатно.`,
     url: `${siteUrl}${YEAR_PATH}?utm_source=share&utm_medium=social&utm_campaign=new_year_2027`,
   };
 }
