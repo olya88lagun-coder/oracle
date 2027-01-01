@@ -1,0 +1,46 @@
+.link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--accent-hover);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.link::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 1px -1px 1px currentColor, 0 0 9px var(--accent-line);
+}
+
+.link:hover, .link:focus-visible {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The title's stretched link covers the rest of the practice card (z-index: 1). */
+.catalog {
+  position: relative;
+  z-index: 2;
+}
+
+.observatory { margin-bottom: 14px; }
+.intro { margin-top: 16px; }

@@ -10,7 +10,8 @@ import { HomeNavigationAnalytics } from "@/components/HomeNavigationAnalytics";
 import { HomeArtwork } from "@/components/HomeArtwork";
 import { MoonTile } from "@/components/moon/MoonTile";
 import { ThreadPromo } from "@/components/numerology/ThreadPromo";
-import { YearPromo } from "@/components/year-arcana/YearPromo";
+import { HomeSeasonal } from "@/components/HomeSeasonal";
+import { EclipseLink } from "@/components/natal/EclipseLink";
 import { BLOG_PATH, BLOG_POSTS, blogPath } from "@/lib/blog";
 import { formatRubles } from "@/lib/legal";
 import { HOME_INTENTS, HOME_INTENTS_LEAD, HOME_INTENTS_TITLE } from "@/lib/home-intents";
@@ -59,6 +60,7 @@ function freePaidLine(): string {
 
 // Картинки заранее ужаты до нужного размера (webp) — оптимизатор Next не нужен, и в standalone-сборке не требуется sharp
 export default function HomePage() {
+  const now = new Date();
   return (
     <main className="home">
       <HomeObservatoryNav />
@@ -74,7 +76,7 @@ export default function HomePage() {
       <HomeObservatory cards={drawCards().map(({slug,name,thumb,question,path}) => ({slug,name,thumb,question,path}))} />
 
       <div className="page page--wide stack home-content">
-        <div className="home-seasonal"><YearPromo context="home" id="home-year" /></div>
+        <HomeSeasonal now={now} />
         <section className="home-intents" aria-labelledby="home-intents">
           <div className="home-intents__intro">
             <h2 id="home-intents">{HOME_INTENTS_TITLE}</h2>
@@ -103,7 +105,7 @@ export default function HomePage() {
         <section id="today" className="home-daily" aria-labelledby="home-daily-title">
           <h2 id="home-daily-title">Практики на сегодня</h2>
           <div className="home-daily__grid">
-            <MoonTile data={buildMoonTile(new Date())} />
+            <MoonTile data={buildMoonTile(now)} />
             <article className="home-day-card">
               <HomeArtwork className="home-day-card__art" src="/practices/tarot.webp" sizes="(min-width: 900px) 36vw, 100vw" />
               <div className="home-day-card__body">
@@ -133,8 +135,9 @@ export default function HomePage() {
                     )}
                   </h3>
                   <p>{HOME_SUMMARIES[practice.slug]}</p>
-                  {/* Вся карточка — ссылка (растянутая practice-card__link); это надпись-подсказка, а не вторая ссылка */}
+                  {/* Основная кнопка — подпись растянутой ссылки. У затмений отдельная область нажатия. */}
                   {practice.href && <span className="button button--lavender practice-card__cta">{practice.slug === "matrix" || practice.slug === "natal" || practice.slug === "numerology" ? "Рассчитать бесплатно" : practice.slug === "compat" ? "Проверить бесплатно" : practice.slug === "tarot" ? "Вытянуть карту" : "Играть бесплатно"}</span>}
+                  {practice.slug === "natal" && <EclipseLink placement="catalog" />}
                 </div>
               </li>
             ))}

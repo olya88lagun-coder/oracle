@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
+import { ECLIPSE_PATH } from "./natalnaya-karta/zatmeniya-2027/calendar";
 import { HOME_PRINCIPLES, HOME_PRINCIPLES_TITLE } from "@/lib/home-principles";
 
 // Платные предложения в строке под «Практиками» зависят от флагов продажи; здесь они выключены
@@ -12,7 +13,16 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 
 const { default: HomePage } = await import("./page");
-const markup = renderToStaticMarkup(<HomePage />);
+function renderAt(instant: string) {
+  vi.useFakeTimers({ now: new Date(instant), toFake: ["Date"] });
+  try {
+    return renderToStaticMarkup(<HomePage />);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
+const markup = renderAt("2027-01-31T20:59:59Z");
 
 describe("home page", () => {
   test("keeps one h1 and both responsive matrix entry points in the observatory", () => {
@@ -71,6 +81,20 @@ describe("home page", () => {
     expect(markup.indexOf('href="/arkan-2027"')).toBeLessThan(markup.indexOf('id="home-principles"'));
     const seasonal = markup.slice(markup.indexOf('class="home-seasonal"'), markup.indexOf('id="home-intents"'));
     expect(seasonal).not.toContain(">Рассчитать матрицу бесплатно</a>");
+  });
+
+  test("links to the eclipse calendar separately from the natal card and in the menu, even off season", () => {
+    const offSeason = renderAt("2027-03-15T12:00:00Z");
+    expect(offSeason).not.toContain('class="home-seasonal"');
+    for (const html of [markup, offSeason]) {
+      const nav = html.slice(html.indexOf("<dialog"), html.indexOf("</dialog>"));
+      const cards = html.slice(html.indexOf('id="practices"'), html.indexOf('id="home-principles"'));
+      const natal = cards.split("</li>").find(item => item.includes("/practices/natal.webp"));
+      expect(nav).toContain(`href="${ECLIPSE_PATH}"`);
+      expect(natal).toContain('href="/natalnaya-karta"');
+      expect(natal).toContain(`href="${ECLIPSE_PATH}"`);
+      expect(natal!.indexOf("</a>")).toBeLessThan(natal!.indexOf(ECLIPSE_PATH));
+    }
   });
 
   test("groups the daily entry points without removing the direct routes", () => {
