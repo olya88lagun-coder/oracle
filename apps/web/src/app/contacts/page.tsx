@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LILA_SESSION_PRICE_KOPECKS, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRICE_KOPECKS } from "@oracle/core";
+import { LILA_SESSION_PRICE_KOPECKS, MATRIX_REPORT_PRICE_KOPECKS, NATAL_REPORT_PRICE_KOPECKS, THREAD_REPORT_PRICE_KOPECKS, YEAR_BOOK_PRICE_KOPECKS } from "@oracle/core";
 import { DocumentPage, type DocumentSection } from "@/components/document/DocumentPage";
 import { DISCLAIMER, formatRubles, OPERATOR, REFUND_DAYS } from "@/lib/legal";
 import { breadcrumbJsonLd, publicMetadata, SITE_PREVIEW_IMAGE } from "@/lib/seo";
@@ -55,6 +55,11 @@ export default function ContactsPage() {
             действии, деле и деньгах, росте, глубоких слоях, главных аспектах и итоговый сценарий. Стоимость — {formatRubles(NATAL_REPORT_PRICE_KOPECKS)}.
             Разбор покупается на странице <Link href="/natalnaya-karta">натальной карты</Link> после расчёта и входа через VK ID; нужно знать время
             рождения. Оплата и чек — как для разбора матрицы.
+          </p>
+          <p>
+            «Мой 2027» — персональная электронная книга на календарный 2027 год. В книге — разбор аркана года, позиций Матрицы и личного года,
+            двенадцать месяцев с практиками для отношений, работы и себя. Разовая цена — {formatRubles(YEAR_BOOK_PRICE_KOPECKS)} за одну дату.
+            Купить книгу можно после расчёта на странице <Link href="/arkan-2027">аркана года</Link> и входа через VK ID. Оплата и чек — как для разбора матрицы.
           </p>
           <p>
             «Разбор нити» — персональный текстовый разбор по дате рождения: шесть глав — где вы сейчас и двенадцать личных месяцев, семь лет вперёд,

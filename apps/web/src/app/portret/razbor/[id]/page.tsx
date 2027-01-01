@@ -1,9 +1,10 @@
 import { calculateMatrix, parseBirthDate } from "@oracle/core";
 import { arcanumByNumber } from "@oracle/content";
-import { getNatalReport, getPurchase, getReport, getThreadReport } from "@oracle/db";
+import { getNatalReport, getPurchase, getReport, getThreadReport, getYearBook } from "@oracle/db";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { NatalReportView } from "@/components/report/NatalReportView";
+import { YearBookView } from "@/components/report/YearBookView";
 import { ReportView } from "@/components/report/ReportView";
 import { ThreadReportView } from "@/components/report/ThreadReportView";
 import { arcanumImage } from "@/lib/arcana-paths";
@@ -32,6 +33,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const view = await getPurchaseView(purchaseViewDeps(), { purchaseId: id, userId: user.id });
   if (!view) notFound();
   if (view.duplicateOf) redirect(reportPath(view.duplicateOf));
+  if (view.product === "year_book_2027") {
+    const pages = view.status === "ready" ? await getYearBook(getDb(), view.id) : null;
+    if (!pages) return <main className="page stack"><ReportWaiting purchaseId={view.id} initial={view.status === "ready" ? "generating" : view.status} product={view.product} /></main>;
+    return <main className="page">
+      <ReportGoals purchaseId={view.id} paid opened product={view.product} />
+      <YearBookView pages={pages} birth={view.birthDate} purchaseId={view.id} />
+    </main>;
+  }
   if (view.product === "natal_report") return NatalReport({ view });
   if (view.product === "thread_report") return ThreadReport({ view });
   const birthDate = parseBirthDate(view.birthDate, new Date());

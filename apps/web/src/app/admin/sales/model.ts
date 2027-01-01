@@ -2,6 +2,7 @@ export const products = [
   { key: "matrix_report", name: "Матрица судьбы", icon: "✧" },
   { key: "natal_report", name: "Натальная карта", icon: "☉" },
   { key: "lila_session", name: "Лила", icon: "☽" },
+  { key: "year_book_2027", name: "Мой 2027", icon: "✦" },
   { key: "thread_report", name: "Нить", icon: "∞" },
 ] as const;
 type Product = typeof products[number]["key"];

@@ -1,4 +1,4 @@
-import { attachPayment, createPurchase } from "@oracle/db";
+import { getYearBook, attachPayment, createPurchase } from "@oracle/db";
 import { createPaymentWatch } from "./payment-watch";
 import { createYooKassaGateway } from "./payments/yookassa";
 import type { GenerateNatalReportJob, GenerateReportJob, GenerateThreadReportJob } from "@oracle/core";
@@ -6,7 +6,7 @@ import { createLilaGame, createTestDb, getBirthDate, finishLilaGame, getActiveLi
 import { afterEach, beforeEach, describe, expect, test, vi, type Mock } from "vitest";
 import { createFakeGateway, type FakeGateway } from "./payments/fake";
 import type { GatewayPayment } from "./payments/gateway";
-import { getLilaPurchaseView, getPurchaseView, paymentDescription, purchaseReturnPath, repeatOwnerBookTest, retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, syncPayment, type PaymentsDeps } from "./payments-service";
+import { getLilaPurchaseView, getPurchaseView, paymentDescription, purchaseReturnPath, repeatOwnerBookTest, retryPurchase, startLilaPurchase, startNatalPurchase, startPurchase, startThreadPurchase, startYearPurchase, syncPayment, type PaymentsDeps } from "./payments-service";
 
 const APP_URL = "http://localhost:3000";
 const DATE = "1988-11-18";
@@ -695,5 +695,29 @@ describe("payment reconciliation without a browser", () => {
     now = new Date(Date.now() + 25 * 60 * 60_000);
     await createPaymentWatch()(deps);
     expect(read).toHaveBeenCalledTimes(21);
+  });
+});
+
+describe("year book checkout", () => {
+  test("issues an immutable edition for the submitted date without AI, then reopens it", async () => {
+    const input = { userId, email: "a@b.ru", birth: "1992-01-02" };
+    expect(await startYearPurchase(deps, { ...input, birth: "2021-02-29" })).toEqual({ ok: false, error: "invalid_birth" });
+    const order = await startYearPurchase(deps, input);
+    if (!order.ok) throw new Error(order.error);
+    const charge = store.get(paymentOf(order.url))!;
+    expect(charge.amountKopecks).toBe(29900);
+    expect(await getYearBook(db, charge.purchaseId!)).toBeNull();
+    const paid = await pay(order.url);
+    const id = paid!.id;
+    expect(await getPurchaseView(deps, { userId, purchaseId: id })).toMatchObject({ product: "year_book_2027", status: "ready", birthDate: input.birth });
+    expect(await getPurchaseView(deps, { userId: "other", purchaseId: id })).toBeNull();
+    const pages = await getYearBook(db, id);
+    expect(pages?.[0]?.card).toBe(17);
+    expect(pages?.filter(page => page.month)).toHaveLength(12);
+    expect(await getBirthDate(db, userId)).toBe(DATE);
+    expect(await startYearPurchase(deps, input)).toEqual({ ok: false, error: "already_paid", purchaseId: id });
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(enqueueNatal).not.toHaveBeenCalled();
+    expect(enqueueThread).not.toHaveBeenCalled();
   });
 });

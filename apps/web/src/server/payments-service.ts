@@ -1,3 +1,4 @@
+import { buildYearBook } from "./year-book";
 import { randomUUID } from "node:crypto";
 import {
   LILA_SESSION_PRICE_KOPECKS,
@@ -8,6 +9,9 @@ import {
   NATAL_REPORT_PRODUCT,
   THREAD_REPORT_PRICE_KOPECKS,
   THREAD_REPORT_PRODUCT,
+  YEAR_BOOK_PRODUCT,
+  YEAR_BOOK_PRICE_KOPECKS,
+  calculateYearArcana,
   calculateLifeThread,
   natalSnapshotKey,
   type GenerateNatalReportJob,
@@ -17,6 +21,7 @@ import {
   type Product,
 } from "@oracle/core";
 import {
+  saveReport,
   abandonAwaitingLilaGames,
   activateLilaGameForPurchase,
   attachPayment,
@@ -69,6 +74,7 @@ const DESCRIPTION_MAX = 128;
 export const PRODUCT_DESCRIPTIONS: Readonly<Record<Product, string>> = {
   matrix_report: "Разбор матрицы судьбы — «Твой оракул»",
   natal_report: "Разбор натальной карты — «Твой оракул»",
+  year_book_2027: "Персональная книга «Мой 2027» — «Твой оракул»",
   thread_report: "Разбор нити — «Твой оракул»",
   lila_session: "Сессия Лилы с проводником — «Твой оракул»",
 };
@@ -102,7 +108,7 @@ async function grantFree(deps: PaymentsDeps, purchase: PurchaseRecord): Promise<
 }
 
 // Цена разбора по продукту: матрица, натальная карта и нить продаются одним потоком, различаются ценой и данными
-const REPORT_PRICES: Partial<Record<Product, number>> = { [NATAL_REPORT_PRODUCT]: NATAL_REPORT_PRICE_KOPECKS, [THREAD_REPORT_PRODUCT]: THREAD_REPORT_PRICE_KOPECKS };
+const REPORT_PRICES: Partial<Record<Product, number>> = { [YEAR_BOOK_PRODUCT]: YEAR_BOOK_PRICE_KOPECKS, [NATAL_REPORT_PRODUCT]: NATAL_REPORT_PRICE_KOPECKS, [THREAD_REPORT_PRODUCT]: THREAD_REPORT_PRICE_KOPECKS };
 const reportPrice = (product: Product): number => REPORT_PRICES[product] ?? MATRIX_REPORT_PRICE_KOPECKS;
 
 // natal — снимок данных рождения натального разбора; у матрицы его нет, а дата берётся из портрета
@@ -229,6 +235,14 @@ export async function repeatOwnerBookTest(deps: PaymentsDeps, p: { userId: strin
 // Дата — строго ГГГГ-ММ-ДД (без пробелов: в покупку попадает ровно проверенная строка); в ответ и в логи она не попадает
 const THREAD_BIRTH = /^\d{4}-\d{2}-\d{2}$/;
 
+export async function startYearPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown; birth: unknown }): Promise<StartPurchaseOutcome> {
+  const owner = await isOwner(deps, p.userId);
+  const email = owner ? null : readEmail(p.email);
+  if (!owner && !email) return { ok: false, error: "invalid_email" };
+  if (typeof p.birth !== "string" || !THREAD_BIRTH.test(p.birth) || !calculateYearArcana(p.birth, deps.now())) return { ok: false, error: "invalid_birth" };
+  return purchaseFor(deps, { userId: p.userId, product: YEAR_BOOK_PRODUCT, birthDate: p.birth, email });
+}
+
 export async function startThreadPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown; birth: unknown }): Promise<StartPurchaseOutcome> {
   const owner = await isOwner(deps, p.userId);
   const email = owner ? null : readEmail(p.email);
@@ -258,6 +272,11 @@ async function firstPaidOf(deps: PaymentsDeps, purchase: PurchaseRecord): Promis
 function enqueueReport(deps: PaymentsDeps, purchase: PurchaseRecord): Promise<void> {
   const job = { purchaseId: purchase.id };
   if (purchase.product === NATAL_REPORT_PRODUCT) return deps.enqueueGenerateNatal(job);
+  if (purchase.product === YEAR_BOOK_PRODUCT) {
+    if (!purchase.birthDate) throw new Error("Missing year book date");
+    const chapters = buildYearBook(purchase.birthDate, deps.now());
+    return saveReport(deps.db, { purchaseId: purchase.id, chapters }).then(() => undefined);
+  }
   if (purchase.product === THREAD_REPORT_PRODUCT) return deps.enqueueGenerateThread(job);
   return deps.enqueueGenerate(job);
 }
@@ -326,6 +345,7 @@ export async function getPurchaseView(deps: PaymentsDeps, p: { purchaseId: strin
   if (await getReport(deps.db, purchase.id)) return { ...view, status: "ready" };
   // Задача могла не встать в очередь в момент оплаты — ставим ещё раз, id задачи тот же
   await enqueueReport(deps, purchase);
+  if (purchase.product === YEAR_BOOK_PRODUCT) return { ...view, status: "ready" };
   return { ...view, status: "generating" };
 }
 

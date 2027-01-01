@@ -10,6 +10,7 @@ type Dependencies = { isReady: () => boolean; fetchEvents: () => Promise<unknown
 const PRODUCTS: Record<Product, { name: string; goal: Goal }> = {
   matrix_report: { name: "Разбор матрицы судьбы", goal: "report_paid" },
   natal_report: { name: "Разбор натальной карты", goal: "natal_paid" },
+  year_book_2027: { name: "Мой 2027", goal: "year_book_paid" },
   thread_report: { name: "Разбор нити", goal: "thread_paid" },
   lila_session: { name: "Лила с проводником", goal: "lila_paid" },
 };
