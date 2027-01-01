@@ -1,3 +1,4 @@
+import { selectYearEdition } from "@/server/year-book";
 import { calculateMatrix, parseBirthDate } from "@oracle/core";
 import { getNatalReport, getPurchase, getReport, getThreadReport, getYearBook } from "@oracle/db";
 import { NextResponse, type NextRequest } from "next/server";
@@ -20,11 +21,11 @@ const FILENAMES = { year_book_2027: "moy-2027.pdf", matrix_report: "razbor-matri
 
 const notFound = () => NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
-async function buildPdf(product: keyof typeof FILENAMES, id: string, birth: string): Promise<Buffer | null> {
+async function buildPdf(product: keyof typeof FILENAMES, id: string, birth: string, edition?: string): Promise<Buffer | null> {
   const assetsDir = pdfAssetsDir();
   if (product === "year_book_2027") {
     const pages = await getYearBook(getDb(), id);
-    return pages ? buildYearPdf(pages, birth, assetsDir) : null;
+    return pages ? buildYearPdf(selectYearEdition(pages, birth, edition).pages, birth, assetsDir) : null;
   }
   if (product === "matrix_report") {
     const birthDate = parseBirthDate(birth, new Date());
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (product !== "matrix_report" && product !== "natal_report" && product !== "thread_report" && product !== "year_book_2027") return notFound();
 
   try {
-    const pdf = await buildPdf(product, view.id, view.birthDate);
+    const pdf = await buildPdf(product, view.id, view.birthDate, product === "year_book_2027" ? request.nextUrl?.searchParams.get("edition") ?? undefined : undefined);
     if (!pdf) return notFound();
     return new NextResponse(new Uint8Array(pdf), {
       headers: {

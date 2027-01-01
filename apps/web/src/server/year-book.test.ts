@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { buildYearPdf } from "./year-pdf";
 import { pdfAssetsDir } from "./pdf-assets";
 import { monthPage, yearProfile } from "../lib/year-page";
-import { buildYearBook } from "./year-book";
+import { buildYearBook, selectYearEdition, YEAR_EDITION } from "./year-book";
 import { calendar, previewMonth } from "./year-calendar";
 
 const now = new Date("2027-01-01T08:00:00Z");
@@ -26,6 +26,26 @@ describe("Мой 2027", () => {
     const january = other.find(p => p.month === 1)!;
     expect(january.paragraphs[2]).not.toEqual(buildYearBook(birth, now).find(p => p.month === 1)?.paragraphs[2]);
   }, 20_000);
+  test("keeps the first edition and lets its owner read the revision without replacing it", () => {
+    const birth = "1992-01-02";
+    const current = buildYearBook(birth, now);
+    const legacy = [{ ...current[0]!, id: "letter", title: "Первое издание" }, ...current.slice(1)];
+    expect(selectYearEdition(legacy, birth).pages).toBe(legacy);
+    expect(selectYearEdition(legacy, birth, "2")).toEqual({ pages: current, legacy: true, revised: true });
+    expect(legacy[0]?.title).toBe("Первое издание");
+    expect(selectYearEdition(current, birth, "2").pages).toBe(current);
+    expect(current[0]?.id).toBe(YEAR_EDITION);
+    expect(current.find(p => p.id === "money")?.paragraphs.join(" ")).toMatch(/6 000 ₽.*2 000 ₽.*1 200 ₽/);
+    expect(current.at(-1)?.paragraphs.join(" ")).toContain(current[0]?.question);
+  });
+  test("each of the 108 exercises is distinct and the personal month restarts after nine", () => {
+    const exercises = calendar.flatMap(d => [...d[3], ...d[4], ...d[5]]);
+    expect(new Set(exercises).size).toBe(108);
+    const months = buildYearBook("1992-01-02", now).filter(p => p.month);
+    expect(months[0]?.paragraphs[1]).toContain("Личный месяц 6");
+    expect(months[0]?.paragraphs[1]).toBe(months[9]?.paragraphs[1]);
+    expect(months[0]?.paragraphs[5]).not.toBe(months[9]?.paragraphs[5]);
+  });
   test("keeps calculated positions separate from the example", () => {
     const p = yearProfile("1992-01-02", now);
     expect(p).toMatchObject({ arcanum: 17, E: 3, D: 6, love: 6, money: 21, value: 5 });

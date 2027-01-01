@@ -99,7 +99,7 @@ function SampleBook({ iso, returning, sample }: Props & { sample: Sample }) {
       <div className="yb-mini" aria-hidden="true">Мой 2027</div>
       <div><p>Персональная книга</p>
         <h3 id="yb-name" ref={heading}>Мой 2027</h3>
-        <span>12 месяцев по вашей дате рождения</span>
+        <span>12 месяцев · 36 идей, что попробовать</span>
       </div>
     </div>
     <button type="button" className="button button--lavender" aria-expanded={open} aria-controls="yb-page" onClick={() => {
@@ -122,8 +122,9 @@ function SampleBook({ iso, returning, sample }: Props & { sample: Sample }) {
       </div>
     </div>
     {open && <div ref={buy} tabIndex={-1} className="yb-check">
-      <h4 ref={offer}>Весь год в одной книге</h4>
-      <p>Ваш аркан, личный год и Матрица. 12 месяцев, 36 заданий об отношениях, работе и времени для себя. Читайте в «Моём портрете» или скачайте PDF на 27 страниц.</p>
+      <h4 ref={offer}>Что ещё есть в книге</h4>
+      <p>Вы договорились о 6 000 ₽ за три часа работы. Потом добавились созвон, переписка и правки. В главе о деньгах разберём, как ставка упала с 2 000 до 1 200 ₽ в час и что сказать заказчику в следующий раз.</p>
+      <p>В книге есть примеры разговоров и календарь на 12 месяцев. По вашей дате рождения мы выбираем главы об арканах и личном годе, а также 36 заданий. Книгу можно читать в «Моём портрете» и скачать в PDF на 27 страниц.</p>
       <p>Для даты рождения <b className="ym-hide-content">{formatIsoDate(iso)}</b></p>
       {signedIn ? <BuyForm iso={iso} free={owner} inputId="yb-email" /> :
         <a href={loginHref("/arkan-2027")} className="button button--lavender" onClick={() => {
@@ -132,7 +133,7 @@ function SampleBook({ iso, returning, sample }: Props & { sample: Sample }) {
           reachGoal("year_book_offer_click", paidParams("year"));
           reachGoal("vk_login_start", paidParams("year"));
         }}><span>Войти через VK и купить за <span className="nowrap">{PRICE}</span></span></a>}
-      <p className="yb-note">{!signedIn && "После входа вы вернётесь сюда. "}Разовая оплата, без подписки. Возврат в течение {REFUND_DAYS} дней со дня оплаты. Дата сохранится в заказе. Книга собрана из готовых текстов для размышления. Это не прогноз событий.</p>
+      <p className="yb-note">{!signedIn && "После входа вы вернётесь сюда. "}Разовая оплата, без подписки. Возврат в течение {REFUND_DAYS} дней со дня оплаты. Дата сохранится в заказе. Мы подбираем готовые авторские тексты. Книга не предсказывает события.</p>
     </div>}
   </section>;
 }
