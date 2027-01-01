@@ -29,6 +29,7 @@ describe("sitemap.xml", () => {
     expect(new Set(urls).size).toBe(urls.length);
     for (const path of NOINDEX_DOCUMENT_PATHS) expect(entry(path), path).toBeUndefined();
     expect(entry("/contacts")).toBeDefined();
+    expect(entry("/natalnaya-karta/solyar")?.priority).toBe(0.8);
   });
 
   test("includes each blog archive page with only one URL for page one", () => {
