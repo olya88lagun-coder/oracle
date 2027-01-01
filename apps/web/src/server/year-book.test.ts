@@ -53,7 +53,7 @@ describe("Мой 2027", () => {
     expect(buildYearBook(date, now).find(p => p.month === 1)).toEqual(page);
     expect(page.paragraphs[2]).toContain("в пятницу вечером или в субботу утром");
     expect(page.paragraphs[1]).toContain("Личный месяц 5");
-    expect(page.paragraphs[5]).not.toMatch(/^Выберите/);
+    expect(page.paragraphs[5]).toContain("первый шаг");
     expect(new Set(draft[3]).size).toBe(3);
   });
   test("each of the 108 exercises is distinct and the personal month restarts after nine", () => {
