@@ -3,7 +3,11 @@ import type { YearPage } from "@oracle/db";
 
 type Position = "E" | "A" | "D" | "love" | "money" | "annual";
 type Practices = readonly [string, string, string];
-export type MonthDraft = readonly [string, string, string, Practices, Practices, Practices, string, Position];
+type Scene = readonly [title: string, opening: string, question: string];
+type Variations = readonly [Scene, Scene, Practices, Practices, Practices];
+// The first eight fields remain readable by a tab opened before this edition.
+export type MonthDraft = readonly [string, string, string, Practices, Practices, Practices, string, Position, Variations?];
+export const frameLabels = ["Мой первый шаг", "В работе", "Моё правило"] as const;
 export const topics = ["Отношения", "Работа и деньги", "Для себя"] as const;
 export const seasonImage = (month: number) => "season-" + (Math.floor((month % 12) / 3) + 1) + ".jpg";
 
@@ -28,21 +32,41 @@ const lenses = [
   ["Завершение", "Какая из трёх идей поможет закончить дело, к которому вы давно возвращаетесь мыслями?", "О чём вы хотели поговорить до конца года? Какая из этих идей поможет вернуться к разговору?"],
 ] as const;
 
-// Редакторская группировка упражнений по образу позиции, а не ещё один расчёт.
-// Практическое действие, взаимодействие с человеком или самостоятельное наблюдение.
-function forCard(variants: Practices, n: number) {
-  if ([5, 6, 8, 14, 17, 19, 20, 21].includes(n)) return variants[1];
-  if ([2, 9, 12, 13, 15, 18].includes(n)) return variants[2];
-  return variants[0];
-}
+// Для каждого аркана выбираем вид практики в четырёх ситуациях:
+// начало, договорённость, пересмотр и завершение. Индексы 0–2 — привычный
+// способ (дело, разговор, наблюдение), 3–5 — проба, обмен и границы.
+const routes: Readonly<Record<number, readonly [number, number, number, number]>> = {
+  1: [3, 0, 3, 0], 2: [2, 1, 2, 4], 3: [0, 4, 3, 2], 4: [0, 5, 0, 5],
+  5: [1, 4, 2, 0], 6: [1, 1, 4, 5], 7: [3, 0, 5, 0], 8: [0, 1, 5, 4],
+  9: [2, 5, 2, 3], 10: [3, 4, 0, 2], 11: [0, 4, 4, 1], 12: [2, 5, 3, 2],
+  13: [5, 2, 0, 5], 14: [1, 4, 3, 0], 15: [2, 5, 5, 3], 16: [0, 3, 5, 2],
+  17: [4, 1, 3, 4], 18: [2, 1, 2, 5], 19: [3, 4, 1, 4], 20: [4, 2, 3, 1],
+  21: [1, 4, 0, 0], 22: [3, 5, 4, 3],
+};
 
-export function monthPage(p: ReturnType<typeof yearProfile>, month: number, draft: MonthDraft): YearPage {
-  const [kicker, title, intro, love, work, self, question, key] = draft;
+export type Profile = ReturnType<typeof yearProfile>;
+
+export function monthPage(p: Profile, month: number, draft: MonthDraft): YearPage {
+  const [kicker, baseTitle, baseIntro, love, work, self, baseQuestion, key, extra] = draft;
   const number = (p.value + month - 1) % 9 + 1;
   const [theme, first, second] = lenses[number - 1]!;
+  const phase = [0, 1, 0, 2, 0, 1, 2, 3, 3][number - 1]!;
+  const pick = (card: number) => routes[card]![phase]!;
+  const story = pick(p[key]) % 3;
+  const [title, intro, question] = extra && story ? extra[story === 1 ? 0 : 1] : [baseTitle, baseIntro, baseQuestion];
+  // В начале квартала — основные позиции, затем внутренняя линия Матрицы,
+  // в конце — задача, способ действовать и аркан года.
+  const positions = [
+    [p.love, p.money, p.E], [p.heart, p.C2, p.A], [p.D2, p.D, p.arcanum],
+  ] as const;
+  const cards = positions[(month - 1) % 3]!;
+  const tasks = [love, work, self].map((choices, i) => {
+    const index = pick(cards[i]!);
+    return index < 3 || !extra ? choices[index % 3]! : extra[i + 2]![index - 3]!;
+  });
   return {
     id: "month-" + month, month, title, source: "fallback", kicker, card: p[key],
-    paragraphs: [intro, "Личный месяц " + number + " · " + theme, forCard(love, p.love), forCard(work, p.money), forCard(self, p.E), month <= 9 ? first : second],
+    paragraphs: [intro, "Личный месяц " + number + " · " + theme, ...tasks, month <= 9 ? first : second],
     question,
   };
 }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { arcanumByNumber } from "@oracle/content";
 import type { YearPage } from "@oracle/db";
-import { seasonImage, topics } from "../lib/year-page";
+import { frameLabels, seasonImage, topics } from "../lib/year-page";
 import { pdfArcanumImagePath } from "./pdf-assets";
 import { createPdfDoc, drawFooters, PDF_PAGE, registerPdfFonts } from "./pdf-common";
 
@@ -26,10 +26,27 @@ export function buildYearPdf(pages: YearPage[], birth: string, dir: string): Pro
     center(pages[0]!.kicker, 187, 22);
     doc.rect(0, height - 155, width, 155).fillOpacity(0.6).fill("#101022").fillOpacity(1);
     center("Персональная книга для даты " + birth.split("-").reverse().join("."), 720, 17, "body", paper);
-    for (const page of pages) {
+    const darkPages = new Set([0]);
+    for (const [index, page] of pages.entries()) {
       doc.addPage();
       doc.rect(0, 0, width, height).fill(paper);
       doc.outline.addItem(page.kicker + " · " + page.title);
+      if (page.id === "frame") {
+        darkPages.add(index + 1);
+        doc.rect(0, 0, width, height).fill("#1B1B35");
+        doc.image(asset("season-1.jpg"), 0, 0, { width, height: 143 });
+        doc.rect(20, 20, width - 40, height - 75).lineWidth(0.6).stroke("#B99466");
+        center(page.kicker, 166, 15);
+        center(page.title, 199, 36, "display", paper);
+        center(page.paragraphs[0]!, 265, 25, "display");
+        frameLabels.forEach((label, i) => {
+          center(label.toLocaleUpperCase("ru"), 338 + 95 * i, 12, "bodyBold");
+          center(page.paragraphs[i + 1]!, 364 + 95 * i, 18, "body", paper);
+        });
+        doc.moveTo(width / 2 - 42, 640).lineTo(width / 2 + 42, 640).stroke(gold);
+        if (page.question) center(page.question, 676, 23, "display");
+        continue;
+      }
       const x = 48, w = width - 2 * x;
       if (page.month) doc.image(asset(seasonImage(page.month)), 0, 0, { width, height: 141 });
       else if (page.card) {
@@ -44,7 +61,7 @@ export function buildYearPdf(pages: YearPage[], birth: string, dir: string): Pro
       const y = page.month ? 162 : page.card ? 52 : 46;
       doc.font("bodyBold").fontSize(13).fillColor(page.month || page.card ? accent : gold)
         .text(page.kicker.toLocaleUpperCase("ru"), x, y, { width: w - 110 });
-      let top = page.month ? 191 : page.card ? 86 : 150;
+      let top = page.month ? 191 : page.card ? Math.max(86, doc.y + 8) : 150;
       const titleW = page.card && !page.month ? w - 123 : w;
       doc.font("display").fontSize(page.month ? 28 : 31).fillColor(ink).text(page.title, x, top, { width: titleW, lineGap: 1 });
       top = Math.max(doc.y + 22, page.month ? 0 : 183);
@@ -74,7 +91,7 @@ export function buildYearPdf(pages: YearPage[], birth: string, dir: string): Pro
         top = doc.y + 13;
       }
     }
-    drawFooters(doc, new Set([0]));
+    drawFooters(doc, darkPages);
     doc.end();
   });
 }

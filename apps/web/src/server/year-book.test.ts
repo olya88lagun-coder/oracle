@@ -56,9 +56,31 @@ describe("Мой 2027", () => {
     expect(page.paragraphs[5]).toContain("первый шаг");
     expect(new Set(draft[3]).size).toBe(3);
   });
-  test("each of the 108 exercises is distinct and the personal month restarts after nine", () => {
-    const exercises = calendar.flatMap(d => [...d[3], ...d[4], ...d[5]]);
-    expect(new Set(exercises).size).toBe(108);
+  test("upgrades proofread copies on request and never puts birth data on the share card", () => {
+    const iso = "1992-01-02";
+    const book = buildYearBook(iso, now);
+    const saved = [{ ...book[0]!, id: "opening-2027-v2-1" }];
+    expect(selectYearEdition(saved, iso).pages).toBe(saved);
+    expect(selectYearEdition(saved, iso, "2").pages).toEqual(book);
+    const frame = book.find(p => p.id === "frame")!;
+    expect(frame.paragraphs).toHaveLength(4);
+    expect(frame.question).toContain("вместе");
+    expect(JSON.stringify(frame)).not.toMatch(/1992|\/portret|purchase/i);
+    expect(book.find(p => p.id === "love")?.paragraphs.join(" ")).toMatch(/Если вы в паре[\s\S]*Если вы сейчас без пары/);
+  });
+  test("offers different calendars and quarterly stories across profiles", () => {
+    const books = ["1992-01-02", "1991-01-01", "1988-11-18", "2000-02-29"].map(iso => buildYearBook(iso, now));
+    const signatures = books.map(book => book.filter(p => p.month).flatMap(p => p.paragraphs.slice(2, 5)).join("|"));
+    expect(new Set(signatures).size).toBe(4);
+    for (const [idx] of books[0]!.entries()) {
+      expect(new Set(books.map(book => book[idx]!.paragraphs.join(" "))).size).toBeGreaterThan(1);
+    }
+  });
+  test("each of the 216 exercises is distinct and the personal month restarts after nine", () => {
+    const exercises = calendar.flatMap(d => [...d[3], ...d[4], ...d[5], ...d[8]![2], ...d[8]![3], ...d[8]![4]]);
+    expect(new Set(exercises).size).toBe(216);
+    expect(new Set(calendar.flatMap(d => [d[1], d[8]![0][0], d[8]![1][0]])).size).toBe(36);
+    expect(new Set(calendar.flatMap(d => [d[6], d[8]![0][2], d[8]![1][2]])).size).toBe(36);
     const months = buildYearBook("1992-01-02", now).filter(p => p.month);
     expect(months[0]?.paragraphs[1]).toContain("Личный месяц 6");
     expect(months[0]?.paragraphs[1]).toBe(months[9]?.paragraphs[1]);
