@@ -4,6 +4,7 @@ import { YEAR_BOOK_PRICE_KOPECKS, YEAR_BOOK_PRODUCT } from "@oracle/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
+import { REFUND_DAYS } from "@/lib/legal";
 import { loginHref } from "@/lib/next-path";
 import { paidParams, rememberPaidLogin } from "@/lib/paid-funnel";
 import { EMAIL_ERROR, EMAIL_PATTERN, formatIsoDate, purchaseErrorCode, purchaseErrorMessage, reportPath } from "@/lib/report-offer";
@@ -58,12 +59,12 @@ function BuyForm({ iso, free, inputId }: { iso: string; free: boolean; inputId: 
     <form className="yb-form" onSubmit={buy} noValidate>
       {!free && (
         <div className="field">
-          <label htmlFor={inputId}>{"Электронная почта для чека"}</label>
+          <label htmlFor={inputId}>Электронная почта для чека</label>
           <input ref={emailRef} onInput={checkout.start} id={inputId} className="input" type="email" autoComplete="email" inputMode="email" placeholder="name@example.ru" />
         </div>
       )}
       <button type="submit" className="button button--lavender" disabled={busy}>
-        {free ? "Открыть книгу бесплатно" : <span className="button__label">{"Купить книгу"} — <span className="nowrap">{PRICE}</span></span>}
+        {free ? "Открыть книгу бесплатно" : <span className="button__label">Купить книгу — <span className="nowrap">{PRICE}</span></span>}
       </button>
       {error && <p className="error" role="alert">{error}</p>}
       <p className="muted">{free ? "Доступ владельца сайта. Оплата не требуется." : <>Чек придёт на указанную почту, а книга и PDF будут в «Моём портрете». Оплата через ЮKassa. Нажимая кнопку, вы принимаете <Link href="/oferta">оферту</Link>.</>}</p>
@@ -130,8 +131,8 @@ function SampleBook({ iso, returning, sample }: Props & { sample: Sample }) {
           rememberPaidLogin("year");
           reachGoal("year_book_offer_click", paidParams("year"));
           reachGoal("vk_login_start", paidParams("year"));
-        }}>Войти через VK и купить за {PRICE}</a>}
-      <p className="yb-note">{!signedIn && "После входа вы вернётесь сюда. "}Разовая оплата, без подписки. Дата сохранится в заказе. Книга собрана из готовых текстов для размышления. Это не прогноз событий.</p>
+        }}><span>Войти через VK и купить за <span className="nowrap">{PRICE}</span></span></a>}
+      <p className="yb-note">{!signedIn && "После входа вы вернётесь сюда. "}Разовая оплата, без подписки. Возврат в течение {REFUND_DAYS} дней со дня оплаты. Дата сохранится в заказе. Книга собрана из готовых текстов для размышления. Это не прогноз событий.</p>
     </div>}
   </section>;
 }

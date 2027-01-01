@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { buildYearPdf } from "./year-pdf";
+import { pdfAssetsDir } from "./pdf-assets";
 import { monthPage, yearProfile } from "../lib/year-page";
 import { buildYearBook } from "./year-book";
 import { calendar, previewMonth } from "./year-calendar";
@@ -15,6 +17,15 @@ describe("Мой 2027", () => {
     expect(JSON.stringify(pages)).not.toMatch(/undefined|Анна|NaN/);
     expect(buildYearBook(iso, new Date("2028-03-04"))).toEqual(pages);
   });
+  test("produces the promised PDF with all 12 months and no blank overflow pages", async () => {
+    const birth = "1992-01-02";
+    const pdf = await buildYearPdf(buildYearBook(birth, now), birth, pdfAssetsDir());
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)).toHaveLength(27);
+    const other = buildYearBook("1988-11-18", now);
+    const january = other.find(p => p.month === 1)!;
+    expect(january.paragraphs[2]).not.toEqual(buildYearBook(birth, now).find(p => p.month === 1)?.paragraphs[2]);
+  }, 20_000);
   test("keeps calculated positions separate from the example", () => {
     const p = yearProfile("1992-01-02", now);
     expect(p).toMatchObject({ arcanum: 17, E: 3, D: 6, love: 6, money: 21, value: 5 });

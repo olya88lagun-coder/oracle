@@ -27,6 +27,11 @@ export const journeys: Journey[] = [
     [735930590,"Нажали на платный разбор в Аркане"],
     ...matrix,
   ], paid:665254079 },
+  { key:"year", title:"Мой 2027", base:[779110608,"Увидели книгу","2027-01-01"], steps:[
+    [779111183,"Открыли бесплатный месяц","2027-01-01"],
+    [779111603,"Увидели предложение покупки","2027-01-01"],
+    [779111870,"Выбрали покупку","2027-01-01"],
+  ], paid:779112295 },
   { key:"landing", title:"Вход с Аркана", base:[0,"Начали визит с Аркана 2027"], steps:[
     [674792723,"Рассчитали Аркан"], [674792730,"Перешли к Матрице"],
     [748938362,"Открылся результат Матрицы",newGoalsSince], ...matrix,
@@ -49,6 +54,7 @@ export function journeyFor(key?: string) {
 export function stepsFor(route: Journey): Step[] {
   // The reports API accepts at most 20 metrics, including the visit count.
   const paid: Step = [route.paid, route.paid === 665254079 ? "Цель оплаты Матрицы или пары" : "Цель оплаты продукта"];
+  if (route.key === "year") return [...route.steps, ...checkout.slice(1), [779112778, "Открыли полную книгу", "2027-01-01"], [route.paid, "Цель оплаты книги", "2027-01-01"]];
   return [...route.steps, ...checkout, paid];
 }
 

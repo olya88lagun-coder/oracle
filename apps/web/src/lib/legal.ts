@@ -6,8 +6,8 @@ export const REFUND_DAYS = NATAL_REPORT_REFUND_DAYS;
 // Оператор персональных данных — самозанятая, указана так же, как в «Мой налог»
 export const OPERATOR = { name: "Лагутенкова Ольга Валентиновна", inn: "744923234850", email: "lagutenkova.olga@yandex.ru" } as const;
 
-export const LEGAL_VERSIONS = { consent: "2026-12-v4", privacy: "2026-12-v11", offer: "2026-10-v3" } as const;
-export const LEGAL_DATES = { consent: "9 декабря 2026 года", privacy: "9 декабря 2026 года", offer: "20 октября 2026 года" } as const;
+export const LEGAL_VERSIONS = { consent: "2026-12-v4", privacy: "2027-01-v1", offer: "2027-01-v1" } as const;
+export const LEGAL_DATES = { consent: "9 декабря 2026 года", privacy: "1 января 2027 года", offer: "1 января 2027 года" } as const;
 
 export const DATA_STORAGE = "на сервере в Москве (Timeweb Cloud)";
 
