@@ -436,8 +436,8 @@ describe("the owner is reminded to send the receipt", () => {
 describe("startNatalPurchase", () => {
   const BIRTH = { birthDate: "1990-03-07", time: "12:00", name: "Москва", latitude: 55.7558, longitude: 37.6173, zone: "Europe/Moscow" };
 
-  async function buyNatal(birth: unknown = BIRTH, email: unknown = "a@b.ru") {
-    const outcome = await startNatalPurchase(deps, { userId, email, birth });
+  async function buyNatal(birth: unknown = BIRTH, email: unknown = "a@b.ru", source?: unknown) {
+    const outcome = await startNatalPurchase(deps, { userId, email, birth, source });
     if (!outcome.ok) throw new Error(outcome.error);
     return outcome.url;
   }
@@ -476,6 +476,19 @@ describe("startNatalPurchase", () => {
     expect(store.size).toBe(2);
   });
 
+  test("keeps the first source on a reused payment and isolates a new order", async () => {
+    const first = await buyNatal(BIRTH, "a@b.ru", "solar");
+    expect(await buyNatal(BIRTH, "a@b.ru", "eclipse")).toBe(first);
+    const second = await buyNatal({ ...BIRTH, time: "12:03" }, "a@b.ru", "eclipse");
+    expect((await getPurchase(db, store.get(paymentOf(first))!.purchaseId!))?.natalSource).toBe("solar");
+    expect((await getPurchase(db, store.get(paymentOf(second))!.purchaseId!))?.natalSource).toBe("eclipse");
+  });
+
+  test("drops unrecognized attribution without blocking a purchase", async () => {
+    const url = await buyNatal(BIRTH, "a@b.ru", "junk@example.test");
+    expect((await getPurchase(db, store.get(paymentOf(url))!.purchaseId!))?.natalSource).toBeNull();
+  });
+
   test("does not sell the same data twice, but sells the matrix of the same date separately", async () => {
     const paid = await pay(await buyNatal());
     expect(await startNatalPurchase(deps, { userId, email: "a@b.ru", birth: BIRTH })).toEqual({ ok: false, error: "already_paid", purchaseId: paid!.id });
@@ -496,21 +509,21 @@ describe("startNatalPurchase", () => {
 
   test("the owner buys for 0 ₽ without e-mail and gateway", async () => {
     deps = { ...deps, isOwner: async () => true };
-    const outcome = await startNatalPurchase(deps, { userId, email: undefined, birth: BIRTH });
+    const outcome = await startNatalPurchase(deps, { userId, email: undefined, birth: BIRTH, source: "solar" });
 
     expect(outcome.ok).toBe(true);
     expect(store.size).toBe(0);
     const purchaseId = outcome.ok ? outcome.url.split("/").pop()! : "";
-    expect(await getPurchase(db, purchaseId)).toMatchObject({ amountKopecks: 0, status: "succeeded", product: "natal_report" });
+    expect(await getPurchase(db, purchaseId)).toMatchObject({ amountKopecks: 0, status: "succeeded", product: "natal_report", natalSource: null });
     expect(enqueueNatal).toHaveBeenCalledWith({ purchaseId });
   });
 
   test("retry of a canceled purchase makes a new one with the same snapshot, and the view tells the product", async () => {
-    const canceled = await pay(await buyNatal(), "canceled");
+    const canceled = await pay(await buyNatal(BIRTH, "a@b.ru", "eclipse"), "canceled");
     const retried = await retryPurchase(deps, { userId, purchaseId: canceled!.id });
     expect(retried.ok).toBe(true);
     const next = [...store.values()].find((payment) => payment.purchaseId !== canceled!.id)!;
-    expect(await getPurchase(db, next.purchaseId!)).toMatchObject({ product: "natal_report", inputKey: "1990-03-07|12:00|55.76|37.62", amountKopecks: 49_000 });
+    expect(await getPurchase(db, next.purchaseId!)).toMatchObject({ product: "natal_report", natalSource: "eclipse", inputKey: "1990-03-07|12:00|55.76|37.62", amountKopecks: 49_000 });
     expect(await getPurchaseView(deps, { purchaseId: next.purchaseId!, userId })).toMatchObject({ product: "natal_report", status: "pending", birthDate: "1990-03-07" });
   });
 

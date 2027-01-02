@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { natalSource } from "@oracle/core";
+import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal, type Goal } from "@/lib/analytics";
 
 // Цель «блок продажи показан» — один раз за показ страницы, когда заголовок блока хотя бы наполовину на экране.
@@ -13,7 +15,9 @@ export function useOfferViewGoal(goal: Goal, enabled: boolean, source?: string) 
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
-        if (source ? reachGoal(goal, { source }) : reachGoal(goal)) observer.disconnect();
+        const natal = goal === "natal_offer_view" && natalSource("natal_report", source);
+        const params = natal ? natalStep(natal, "offer") : source ? { source } : undefined;
+        if (params ? reachGoal(goal, params) : reachGoal(goal)) observer.disconnect();
       },
       { threshold: 0.5 },
     );

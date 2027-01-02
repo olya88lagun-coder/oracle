@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
 import { sessionStore } from "@/lib/matrix-save";
@@ -89,7 +90,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
       jump.current = resume ? "eclipse-order" : "eclipse-main";
       setView(resume ? "book" : "result");
       if (mode === "personal" && !free) {
-        reachGoal("natal_calculated", { ...paidParams("natal"), source: "eclipse", result: input.time ? "house" : "no_time" });
+        reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("eclipse", input.time ? "calculated" : "no_time"), result: input.time ? "house" : "no_time" });
       }
     } catch {
       if (run.current === token) {

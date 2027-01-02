@@ -8,6 +8,33 @@ const second = { ...sale, transactionId: "b5c1b89c-f53e-4ba4-b50f-3f52a61b937f",
 afterEach(() => { setAnalyticsConsent(false); vi.unstubAllGlobals(); });
 
 describe("purchase payload", () => {
+  test("uses only the order source for paid natal goals, even when two books arrive together", async () => {
+    const ym = vi.fn();
+    const dataLayer: unknown[] = [];
+    vi.stubGlobal("window", { ym, dataLayer });
+    setAnalyticsConsent(true);
+    markAnalyticsReady();
+    const events = [{ ...second, source: "solar" }, { ...second, transactionId: sale.transactionId, source: "eclipse" }];
+    const tracker = createPurchaseTracker({ isReady: () => true, fetchEvents: async () => ({ ok: true, events }), emit: emitPurchaseEvent, sentStore: null });
+    await tracker.flush();
+    await tracker.flush();
+    expect(dataLayer).toHaveLength(2);
+    expect(ym.mock.calls).toEqual(["solar", "eclipse"].map(source => [
+      113068094, "reachGoal", "natal_paid", { product: "natal", price: 390, source, natal_paid_source: source },
+    ]));
+  });
+
+  test("ignores unrelated and untrusted source values", () => {
+    const ym = vi.fn();
+    vi.stubGlobal("window", { ym, dataLayer: [] });
+    setAnalyticsConsent(true);
+    markAnalyticsReady();
+    emitPurchaseEvent({ ...sale, source: "solar" });
+    emitPurchaseEvent({ ...second, source: "mail@example.test" } as unknown as typeof second);
+    for (const args of ym.mock.calls) expect(args[3]).not.toHaveProperty("source");
+    expect(ym).toHaveBeenCalledTimes(2);
+  });
+
   test("requires consent and SDK readiness before touching ecommerce or goals", () => {
     const ym = vi.fn();
     const dataLayer: unknown[] = [];

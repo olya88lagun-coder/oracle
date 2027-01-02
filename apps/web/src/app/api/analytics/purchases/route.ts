@@ -1,3 +1,4 @@
+import { natalSource } from "@oracle/core";
 import { claimPurchaseAnalytics } from "@oracle/db";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/server/db";
@@ -17,7 +18,10 @@ export async function POST(request: NextRequest) {
 
     // Identity comes only from the session; database claims already exclude ineligible purchases.
     const claimed = await claimPurchaseAnalytics(getDb(), user.id);
-    const events = claimed.map(({ transactionId, product, amountKopecks }) => ({ transactionId, product, amountKopecks }));
+    const events = claimed.map(({ transactionId, product, amountKopecks, source: origin }) => {
+      const source = natalSource(product, origin);
+      return { transactionId, product, amountKopecks, ...(source ? { source } : {}) };
+    });
     return NextResponse.json({ ok: true, events }, { headers: HEADERS });
   } catch {
     return NextResponse.json({ ok: false, error: "internal_error" }, { status: 500, headers: HEADERS });

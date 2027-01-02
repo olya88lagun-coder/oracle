@@ -1,4 +1,4 @@
-import { natalSnapshotKey, type NatalSnapshot, type Product } from "@oracle/core";
+import { natalSnapshotKey, natalSource, type NatalSource, type NatalSnapshot, type Product } from "@oracle/core";
 import { and, asc, count, desc, eq, gt, gte, isNotNull, isNull, sql } from "drizzle-orm";
 import { purchases, reports, type PurchaseStatus } from "./schema";
 import type { Database } from "./types";
@@ -11,6 +11,7 @@ export type PurchaseRecord = {
   product: Product;
   birthDate: string | null;
   natalInput: NatalSnapshot | null;
+  natalSource?: NatalSource | null;
   inputKey: string | null;
   receiptEmail: string | null;
   amountKopecks: number;
@@ -27,7 +28,7 @@ type PurchaseRow = typeof purchases.$inferSelect;
 type DateOfProduct = { userId: string; product: Product; birthDate: string; inputKey?: string | null };
 // receiptEmail пустой только у бесплатной покупки владелицы: чек за 0 ₽ не нужен
 // natal — снимок данных рождения натального разбора: из него берутся и дата, и ключ
-type NewPurchase = { userId: string; product: Product; birthDate?: string | null; natal?: NatalSnapshot | null; receiptEmail?: string | null; amountKopecks: number; testRunId?: string };
+type NewPurchase = { userId: string; product: Product; birthDate?: string | null; natal?: NatalSnapshot | null; receiptEmail?: string | null; amountKopecks: number; testRunId?: string; natalSource?: unknown };
 
 const toRecord = (row: PurchaseRow): PurchaseRecord => ({ ...row, product: row.product as Product });
 
@@ -47,6 +48,7 @@ export async function createPurchase(
       product: p.product,
       birthDate: p.natal?.date ?? p.birthDate ?? null,
       natalInput: p.natal ?? null,
+      natalSource: p.amountKopecks > 0 ? natalSource(p.product, p.natalSource) ?? null : null,
       inputKey: p.testRunId ? `owner-test:${p.testRunId}` : p.natal ? natalSnapshotKey(p.natal) : null,
       receiptEmail: p.receiptEmail ?? null,
       amountKopecks: p.amountKopecks,

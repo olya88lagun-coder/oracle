@@ -158,6 +158,7 @@ describe("deleteUserData", () => {
     const natal = await createPurchase(db, {
       userId,
       product: "natal_report",
+      natalSource: "solar",
       natal: { date: "1990-03-07", time: "12:00", instant: "1990-03-07T08:00:00.000Z", latitude: 55.7558, longitude: 37.6173, placeName: "Москва" },
       receiptEmail: "a@b.ru",
       amountKopecks: 49_000,
@@ -168,6 +169,6 @@ describe("deleteUserData", () => {
     await deleteUserData(db, userId);
 
     expect(await getReport(db, natal.id)).toBeNull();
-    expect(await getPurchase(db, natal.id)).toMatchObject({ natalInput: null, inputKey: null, birthDate: null, receiptEmail: null, status: "succeeded", amountKopecks: 49_000 });
+    expect(await getPurchase(db, natal.id)).toMatchObject({ natalInput: null, natalSource: null, inputKey: null, birthDate: null, receiptEmail: null, status: "succeeded", amountKopecks: 49_000 });
   });
 });

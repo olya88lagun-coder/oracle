@@ -1,3 +1,4 @@
+import { bookAction } from "@/lib/natal-funnel";
 import { useState, type ReactNode } from "react";
 import { NATAL_CHAPTER_IDS } from "@oracle/core/natal-report";
 import type { City } from "@oracle/geo";
@@ -124,7 +125,7 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
         </details>}
         <div className={s.actions}>
           {demo ? <button className={s.gold} onClick={() => back(true)}>Рассчитать для себя →</button>
-            : <a className={s.gold} href="#solar-order">К оформлению · {price}</a>}
+            : <a className={s.gold} href="#solar-order" onClick={() => bookAction("solar", "to_order", demo, free)}>К оформлению · {price}</a>}
           <a href="/natalnaya-karta/primer" className={s.link} target="_blank" rel="noopener noreferrer">Весь пример ↗</a>
         </div>
         <p className={s.caption}>{!free && "Разовая покупка · " + price + ". "}{demo && "Сейчас вы смотрите пример. Для заказа введите свои данные."}</p>
@@ -170,7 +171,7 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
         <p>{t.bridge}</p>
       </div>
       <div>
-        <button className={s.gold} onClick={() => open(true)}>Заглянуть в книгу →</button>
+        <button className={s.gold} onClick={() => { bookAction("solar", "book_open", demo, free); open(true); }}>Заглянуть в книгу →</button>
         <p className={s.caption}>9 глав · PDF · {price}</p>
       </div>
     </aside>}

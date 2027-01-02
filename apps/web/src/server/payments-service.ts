@@ -112,7 +112,7 @@ const REPORT_PRICES: Partial<Record<Product, number>> = { [YEAR_BOOK_PRODUCT]: Y
 const reportPrice = (product: Product): number => REPORT_PRICES[product] ?? MATRIX_REPORT_PRICE_KOPECKS;
 
 // natal — снимок данных рождения натального разбора; у матрицы его нет, а дата берётся из портрета
-type ReportPurchase = { userId: string; product: Product; birthDate: string; email: string | null; natal?: NatalSnapshot };
+type ReportPurchase = { userId: string; product: Product; birthDate: string; email: string | null; natal?: NatalSnapshot; natalSource?: unknown };
 
 async function purchaseFor(deps: PaymentsDeps, p: ReportPurchase): Promise<StartPurchaseOutcome> {
   const key = { userId: p.userId, product: p.product, birthDate: p.birthDate, inputKey: p.natal ? natalSnapshotKey(p.natal) : null } as const;
@@ -125,7 +125,7 @@ async function purchaseFor(deps: PaymentsDeps, p: ReportPurchase): Promise<Start
   const open = await findOpenPurchase(deps.db, { ...key, since: new Date(deps.now().getTime() - REUSE_WINDOW_MS) });
   if (open?.confirmationUrl && open.receiptEmail === p.email) return { ok: true, url: open.confirmationUrl };
 
-  const purchase = await createPurchase(deps.db, { ...base, receiptEmail: p.email, amountKopecks: reportPrice(p.product) });
+  const purchase = await createPurchase(deps.db, { ...base, natalSource: p.natalSource, receiptEmail: p.email, amountKopecks: reportPrice(p.product) });
   return createGatewayPayment(deps, purchase, p.email);
 }
 
@@ -211,13 +211,13 @@ export async function startPurchase(deps: PaymentsDeps, p: { userId: string; ema
 
 // Натальный разбор покупается по данным из запроса (дата, время, место): карта считается в браузере, портрет не трогается.
 // Данные проверяются строго; в ответ и в логи они не попадают
-export async function startNatalPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown; birth: unknown }): Promise<StartPurchaseOutcome> {
+export async function startNatalPurchase(deps: PaymentsDeps, p: { userId: string; email: unknown; birth: unknown; source?: unknown }): Promise<StartPurchaseOutcome> {
   const owner = await isOwner(deps, p.userId);
   const email = owner ? null : readEmail(p.email);
   if (!owner && !email) return { ok: false, error: "invalid_email" };
   const parsed = parseNatalBirth(p.birth, deps.now());
   if (!parsed) return { ok: false, error: "invalid_birth" };
-  return purchaseFor(deps, { userId: p.userId, product: NATAL_REPORT_PRODUCT, birthDate: parsed.snapshot.date, email, natal: parsed.snapshot });
+  return purchaseFor(deps, { userId: p.userId, product: NATAL_REPORT_PRODUCT, birthDate: parsed.snapshot.date, email, natal: parsed.snapshot, natalSource: p.source });
 }
 
 // Отдельный бесплатный заказ для повторного теста: не меняем портрет, старую книгу или платёж.
@@ -260,7 +260,7 @@ export async function retryPurchase(deps: PaymentsDeps, p: { userId: string; pur
   }
   // Натальный разбор повторяется по сохранённому снимку: без него (данные удалены) повторять нечего
   if (purchase.product === NATAL_REPORT_PRODUCT && !purchase.natalInput) return { ok: false, error: "not_found" };
-  return purchaseFor(deps, { userId: p.userId, product: purchase.product, birthDate: purchase.birthDate, email: purchase.receiptEmail, natal: purchase.natalInput ?? undefined });
+  return purchaseFor(deps, { userId: p.userId, product: purchase.product, birthDate: purchase.birthDate, email: purchase.receiptEmail, natal: purchase.natalInput ?? undefined, natalSource: purchase.natalSource });
 }
 
 async function firstPaidOf(deps: PaymentsDeps, purchase: PurchaseRecord): Promise<PurchaseRecord | null> {

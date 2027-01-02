@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { City } from "@oracle/geo";
 import { CityField } from "@/components/natal/CityField";
 import { bookDestination, takeBook } from "@/components/natal/bookReturn";
+import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
 import { sessionStore } from "@/lib/matrix-save";
@@ -147,7 +148,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
       setBook(order);
       setYear(year);
       setReading({ ...request, result });
-      if (!demo && !resume && !free && !reading) reachGoal("natal_calculated", { ...paidParams("natal"), source: "solar" });
+      if (!demo && !resume && !free && !reading) reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("solar", "calculated") });
     } catch {
       if (token === run.current) setFailure("Не удалось рассчитать соляр. Проверьте данные и попробуйте ещё раз.");
     } finally {

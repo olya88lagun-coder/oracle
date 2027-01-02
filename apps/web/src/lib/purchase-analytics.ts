@@ -1,9 +1,9 @@
-import type { Product } from "@oracle/core";
+import { natalSource, type NatalSource, type Product } from "@oracle/core";
 import { METRIKA_ID, reachGoal, type Goal } from "./analytics";
 import { isAnalyticsReady } from "./analytics-runtime";
 import { browserPaidSentStore, hasPaidSent, purchasePaidParams, rememberPaidSent, type PurchaseProduct } from "./paid-funnel";
 
-export type PurchaseAnalyticsEvent = { transactionId: string; product: Product; amountKopecks: number };
+export type PurchaseAnalyticsEvent = { transactionId: string; product: Product; amountKopecks: number; source?: NatalSource };
 type SentStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Dependencies = { isReady: () => boolean; fetchEvents: () => Promise<unknown>; emit: (event: PurchaseAnalyticsEvent) => boolean; sentStore?: SentStore | null };
 
@@ -18,11 +18,12 @@ const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 function readEvent(value: unknown): PurchaseAnalyticsEvent | null {
   if (!value || typeof value !== "object") return null;
-  const { transactionId, product, amountKopecks } = value as Record<string, unknown>;
+  const { transactionId, product, amountKopecks, source: origin } = value as Record<string, unknown>;
   if (typeof transactionId !== "string" || !UUID.test(transactionId)
     || typeof product !== "string" || !Object.hasOwn(PRODUCTS, product)
     || typeof amountKopecks !== "number" || !Number.isSafeInteger(amountKopecks) || amountKopecks <= 0) return null;
-  return { transactionId, product: product as Product, amountKopecks };
+  const source = natalSource(product, origin);
+  return { transactionId, product: product as Product, amountKopecks, ...(source ? { source } : {}) };
 }
 
 type PurchaseWindow = Window & { dataLayer?: unknown[]; ym?: (...args: unknown[]) => void };
@@ -41,7 +42,8 @@ export function emitPurchaseEvent(input: PurchaseAnalyticsEvent): boolean {
       products: [{ id: event.product, name: product.name, price: amount, quantity: 1 }],
     },
   } });
-  return reachGoal(product.goal, purchasePaidParams(event.product as PurchaseProduct, event.amountKopecks));
+  const params = purchasePaidParams(event.product as PurchaseProduct, event.amountKopecks);
+  return reachGoal(product.goal, event.source ? { ...params, source: event.source, natal_paid_source: event.source } : params);
 }
 
 async function fetchEvents(): Promise<unknown> {

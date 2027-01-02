@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
 import { homeNavigationGoal } from "./HomeNavigationAnalytics";
 
@@ -18,6 +19,15 @@ describe("homepage navigation events", () => {
     expect(homeNavigationGoal(ECLIPSE_PATH + "?date=2000-01-01", "search")).toBeNull();
     expect(homeNavigationGoal("/natalnaya-karta", "observatory")).toBeNull();
     expect(homeNavigationGoal("/lila", "menu")).toBeNull();
+  });
+
+  test("tracks only the fixed solar link and keeps its placement separate from seasonal clicks", () => {
+    for (const area of ["highlight", "menu", "search"] as const) {
+      expect(homeNavigationGoal(SOLAR_PATH, area)).toEqual({ goal: "home_practice_click", params: { practice: "solar", area } });
+      expect(homeNavigationGoal(SOLAR_PATH + "?city=test", area)).toBeNull();
+    }
+    expect(homeNavigationGoal(SOLAR_PATH, "seasonal")).toBeNull();
+    expect(homeNavigationGoal("/arkan-2027", "highlight")).toBeNull();
   });
 
   test("ignores unknown destinations and unexpected data", () => {

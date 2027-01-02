@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
+import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "./natalnaya-karta/zatmeniya-2027/calendar";
 import { HOME_PRINCIPLES, HOME_PRINCIPLES_TITLE } from "@/lib/home-principles";
 
@@ -82,6 +83,17 @@ describe("home page", () => {
     const seasonal = markup.slice(markup.indexOf('class="home-seasonal"'), markup.indexOf('id="home-intents"'));
     expect(seasonal).not.toContain(">Рассчитать матрицу бесплатно</a>");
   });
+
+  test.each(["2027-01-31T20:59:59Z", "2027-01-31T21:00:00Z", "2027-03-15T12:00:00Z", "2027-07-15T12:00:00Z"])(
+    "keeps a separate solar card and menu entry all year at %s", instant => {
+      const html = renderAt(instant);
+      const top = html.slice(html.indexOf("stack home-content"), html.indexOf('id="home-intents"'));
+      expect(top).toContain('id="home-solar-title"');
+      expect(top.split(SOLAR_PATH)).toHaveLength(2);
+      expect(top).toContain("Рассчитать соляр бесплатно");
+      expect(html.slice(html.indexOf("<dialog"), html.indexOf("</dialog>"))).toContain(SOLAR_PATH);
+    },
+  );
 
   test("links to the eclipse calendar separately from the natal card and in the menu, even off season", () => {
     const offSeason = renderAt("2027-03-15T12:00:00Z");

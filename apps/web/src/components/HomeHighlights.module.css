@@ -1,0 +1,80 @@
+.highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.solar {
+  display: grid;
+  gap: 20px;
+  align-content: space-between;
+  justify-items: start;
+  position: relative;
+  isolation: isolate;
+  padding: 24px 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  overflow: clip;
+  background: var(--surface);
+}
+
+.solar::before {
+  content: "";
+  position: absolute;
+  inset: 0 -15% 0 48%;
+  z-index: -1;
+  background: url("/images/natal/solar-dawn.webp") center 68% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, var(--bg) 43%);
+}
+
+.copy { display: grid; gap: 10px; }
+.copy p, .copy h2 { margin: 0; }
+.copy h2 { font-size: clamp(28px, 3.6vw, 36px); line-height: 1.18; }
+.copy p:first-child { font-size: 14px; color: var(--accent-hover); }
+.copy p:last-child { max-width: 37ch; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.solar a {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  position: static;
+}
+.solar a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.solar a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+@media (max-width: 759px) {
+  .solar a { width: 100%; }
+  .solar::before {
+    inset: 0 -10% auto 65%;
+    height: 104px;
+    mask-image: linear-gradient(90deg, transparent, var(--bg) 44%), linear-gradient(0deg, transparent, var(--bg) 40%);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 760px) {
+  .solar { padding: 28px 32px; }
+}
+
+@media (min-width: 1100px) {
+  .solar:only-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .solar:only-child .copy p:last-child { max-width: 46ch; }
+  .solar:only-child::before {
+    inset: 0 10% 0 27%;
+    mask-image: linear-gradient(90deg, transparent, var(--bg) 44% 65%, transparent);
+  }
+}
+
+@media (min-width: 980px) {
+  .highlights { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .highlights :global(.home-year) {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 20px;
+  }
+  .solar:only-child { grid-column: 1 / -1; }
+}
