@@ -303,3 +303,14 @@ section.offer li:global(.natal-offer__chapter) {
   .inviteCopy h3 { font-size: 24px; }
   .inviteActions { justify-content: center; gap: 2px; }
 }
+
+.invite button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 4px; }
+.inviteActions button:global(.button) { margin: 0; min-height: 46px; }
+.inside { width: 100%; min-width: 0; grid-column: 1 / -1; scroll-margin-top: 96px; }
+.inside:focus { outline: none; }
+.inside .inviteActions { justify-content: center; margin-top: 20px; }
+.close { cursor: pointer; background: none; border: 0; color: var(--accent-hover); font: inherit; min-height: 44px; }
+@media (max-width: 540px) {
+  .invite .miniature .bookTitle { font-size: 14px; }
+  .inviteActions button:global(.button) { width: 100%; padding-inline: 10px; }
+}

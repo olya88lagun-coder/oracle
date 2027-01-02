@@ -49,6 +49,7 @@ type Props = {
   failed: boolean; // расчёт закончился ошибкой
   note?: string; // сообщение для живой области статуса, когда расчёт не идёт (например, «выберите время»)
   onChange: (patch: Partial<NatalFormValues>) => void;
+  onStart?: () => void;
   onSubmit: () => void;
   onCityBlur?: () => void;
   dateRef?: Ref<HTMLInputElement>;
@@ -59,7 +60,7 @@ type Props = {
   prefillStoredDate?: boolean; // false — в портрете уже есть данные рождения, дату из браузера подставлять не надо
 };
 
-export function NatalForm({ values, errors, busy, failed, note = "", onChange, onSubmit, onCityBlur, dateRef, timeRef, cityRef, eclipse, showBookInfo, prefillStoredDate = true }: Props) {
+export function NatalForm({ values, errors, busy, failed, note = "", onChange, onStart, onSubmit, onCityBlur, dateRef, timeRef, cityRef, eclipse, showBookInfo, prefillStoredDate = true }: Props) {
   const baseId = useId();
   const [maxDate, setMaxDate] = useState<string | undefined>(undefined);
   const ids = { date: `${baseId}-date`, time: `${baseId}-time`, dateError: `${baseId}-date-error`, timeError: `${baseId}-time-error` };
@@ -78,6 +79,8 @@ export function NatalForm({ values, errors, busy, failed, note = "", onChange, o
   return (
     <form
       className="natal-form"
+      onInputCapture={onStart}
+      onSubmitCapture={onStart}
       id={NATAL_FORM_ID}
       aria-label={FORM_LABEL}
       noValidate

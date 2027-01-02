@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { City } from "@oracle/geo";
+import { takeSolarDate } from "@/components/year-arcana/solarTransfer";
 import { CityField } from "@/components/natal/CityField";
 import { bookDestination, takeBook } from "@/components/natal/bookReturn";
+import { noteStep, useStart } from "@/components/natal/bookSteps";
 import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
@@ -76,6 +78,8 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
   const [reading, setReading] = useState<Reading | null>(null);
   const [book, setBook] = useState(false);
   const start = useRef(false);
+  const fromArcana = useRef(false);
+  const onStart = useStart("solar", free);
   const run = useRef(0);
   const jump = useRef("");
   const birthCity = useRef<HTMLInputElement>(null);
@@ -92,6 +96,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
   useEffect(() => {
     if (start.current) return;
     start.current = true;
+    const date = takeSolarDate();
     const store = sessionStore();
     if (signedIn && enabled && bookDestination(store) === "solar") {
       const intent = takeBook(store);
@@ -100,6 +105,14 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
         setValues(fields(intent.input, place));
         setYear(year);
         void show({ input: intent.input, place, year, choice: intent.choice ?? undefined, topic: intent.topic, demo: false, resume: true });
+        return;
+      }
+    }
+    if (date) {
+      fromArcana.current = true;
+      noteStep("arcana_solar_arrival", free);
+      if (saved?.date !== date) {
+        setValues({ ...empty, date });
         return;
       }
     }
@@ -148,7 +161,16 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
       setBook(order);
       setYear(year);
       setReading({ ...request, result });
-      if (!demo && !resume && !free && !reading) reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("solar", "calculated") });
+      if (order) noteStep("solar_restored", free);
+      if (!demo && !resume && !free) {
+        if (!reading) {
+          reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("solar", "calculated") });
+          if (fromArcana.current) noteStep("arcana_solar_result");
+        }
+        if (enabled && (!reading || Boolean(reading.result.bookChapter) !== Boolean(result.bookChapter))) {
+          noteStep(result.bookChapter ? "solar_eligible" : "solar_boundary");
+        }
+      }
     } catch {
       if (token === run.current) setFailure("Не удалось рассчитать соляр. Проверьте данные и попробуйте ещё раз.");
     } finally {
@@ -163,6 +185,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
     const valid = validateNatalInput(raw, now);
     const place = values.away ? values.place : values.city;
     if (!valid.ok || !place || year <= Number(values.date.slice(0, 4))) {
+      noteStep("solar_invalid", free);
       const issues = {
         ...clean, ...validateAll(raw, now),
         place: values.away && !place ? ERROR_CITY_REQUIRED : null,
@@ -213,6 +236,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
       </section>
 
       <form noValidate autoComplete="off" className={s.form} id="solar-form" tabIndex={-1}
+        onInputCapture={onStart} onSubmitCapture={onStart}
         onSubmit={e => { e.preventDefault(); submit(); }}>
         <div className={s.formTop}>
           <p className={s.brow}>Бесплатный расчёт</p>

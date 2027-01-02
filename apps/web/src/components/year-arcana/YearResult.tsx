@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { reachYearGoal } from "@/lib/year-arcana-analytics";
 import { yearPrompts } from "@/lib/year-prompts";
+import { YearSolarLink } from "./YearSolarLink";
 import { useYearView } from "./useYearView";
 import { arcanumImage, arcanumPath, MATRIX_PATH } from "@/lib/arcana-paths";
 import { sessionStore } from "@/lib/matrix-save";
@@ -114,6 +115,7 @@ export function YearResult({ result, arcanum, iso, day, month, returnTo }: { res
           <section><h3>Что может помешать</h3><ul>{arcanum.distortion.map((text) => <li key={text}>{text}</li>)}</ul></section>
         </div>
         <section className="year-action stack"><h3>Три практических совета</h3><ol className="year-advice">{yearAdvice(arcanum).map((tip) => <li key={tip.title}><strong>{tip.title}</strong><p>{tip.text}</p></li>)}</ol><p><strong>Вопрос для себя.</strong> {arcanum.question}</p></section>
+        <YearSolarLink iso={iso} />
         <details className="year-calculation"><summary>Как получился ваш аркан</summary>
           <p>Центр вашей Матрицы — <strong>{result.center}</strong>. Мы рассчитали его по полной дате рождения.</p>
           <p>Сумма цифр года равна 11. Считаем 2 + 0 + 2 + 7 = 11.</p>
