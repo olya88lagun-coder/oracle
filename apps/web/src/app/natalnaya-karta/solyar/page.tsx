@@ -6,7 +6,7 @@ import { loadPortrait } from "@/server/profile-service";
 import { salesEnabled } from "@/server/payments-deps";
 import { isOwnerUser } from "@/server/owner";
 import { houseExcerpts } from "@/components/natal/houseExcerpts";
-import { sampleExcerpts } from "@/components/natal/NatalSampleBook";
+import { NatalExamples, sampleExcerpts } from "@/components/natal/NatalSampleBook";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SOLAR_PATH, questions } from "./content";
 import { SolarExperience } from "./SolarExperience";
@@ -29,15 +29,17 @@ export default async function SolarPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faq) }} />
-      <SolarExperience
-        currentYear={Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Moscow", year: "numeric" }).format(new Date()))}
-        saved={profile?.birthDate ? { date: toIsoDate(profile.birthDate), time: profile.time, place: profile.place } : null}
-        signedIn={Boolean(user)}
-        enabled={enabled}
-        free={user ? await isOwnerUser(user.id) : false}
-        excerpts={enabled ? sampleExcerpts : []}
-        passages={enabled ? houseExcerpts : []}
-      />
+      <NatalExamples enabled={enabled}>
+        <SolarExperience
+          currentYear={Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Moscow", year: "numeric" }).format(new Date()))}
+          saved={profile?.birthDate ? { date: toIsoDate(profile.birthDate), time: profile.time, place: profile.place } : null}
+          signedIn={Boolean(user)}
+          enabled={enabled}
+          free={user ? await isOwnerUser(user.id) : false}
+          excerpts={enabled ? sampleExcerpts : []}
+          passages={enabled ? houseExcerpts : []}
+        />
+      </NatalExamples>
     </>
   );
 }

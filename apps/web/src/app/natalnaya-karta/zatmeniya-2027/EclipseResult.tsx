@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookSpread } from "@/components/natal/BookSpread";
-import { noteStep, useStepView } from "@/components/natal/bookSteps";
+import { BookExampleLink } from "@/components/natal/BookExample";
+import { useStepView } from "@/components/natal/bookSteps";
 import bookStyles from "@/components/natal/BookSpread.module.css";
 import { bookAction } from "@/lib/natal-funnel";
 import { natalChapterOutline } from "@oracle/core/natal-report";
@@ -87,8 +88,8 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
             {demo
               ? <button className="button" onClick={() => back(true)}>Рассчитать для себя　→</button>
               : <a className="button" href="#eclipse-order" onClick={() => bookAction("eclipse", "to_order", demo, free)}>К оформлению · {price}</a>}
-            {!demo && <a className={s.text} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener noreferrer"
-              onClick={() => noteStep("eclipse_example", free)}>Весь пример книги ↗</a>}
+            {!demo && <BookExampleLink className={s.text} source="eclipse" skip={free}
+              topic={selection[0]} chapter={hint.chapter.id}>Весь пример книги</BookExampleLink>}
             <a className={s.text} href={demo ? "#sample-contents" : "#eclipse-order-chapters"}>Все 9 глав</a>
           </div>
           <p className={s.caption}>{demo && "Сейчас вы смотрите пример. "}{!free && "Разовая покупка · " + price + ". "}Книга посвящена карте рождения. Прогноз затмений в неё не входит.</p>
@@ -100,6 +101,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <ol>{outline.map(item => <li key={item.id}>{item.title}</li>)}</ol>
         <a href={NATAL_PATH + "/primer"} target="_blank" rel="noopener noreferrer">Посмотреть полный пример ↗</a>
       </div> : <NatalReportOffer
+        onEdit={() => back(true)}
         anchor="eclipse-order" chart={chart} input={input} choice={choice} free={free}
         selection={selection}
         eclipse={{ id: event.id, chapter: hint.number }}

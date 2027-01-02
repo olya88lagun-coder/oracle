@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { savedProfileToInput, takeNatalSaveIntent } from "@/lib/natal-save";
-import { bookDestination, rememberBook, takeBook } from "./bookReturn";
+import { bookDestination, bookPreview, rememberBook, takeBook } from "./bookReturn";
 
 function memory() {
   const data = new Map<string, string>();
@@ -68,4 +68,25 @@ test("the reading topic survives one login, unknown topics fall back to the reco
   rememberBook(storage, book);
   for (const [key, raw] of storage.data) storage.setItem(key, JSON.stringify({ ...JSON.parse(raw), topic: "unknown" }));
   expect(takeBook(storage)?.topic).toBeNull();
+});
+
+test("вход показывает только обложку и главу и не забирает заказ из вкладки", () => {
+  const storage = memory();
+  const preview = { sign: "leo", chapter: "mind" } as const;
+  rememberBook(storage, { ...book, topic: "mind", preview });
+  expect(bookPreview(storage)).toEqual(preview);
+  expect(bookPreview(storage)).toEqual(preview);
+  expect(takeBook(storage)).toEqual({ ...book, topic: "mind", preview });
+  expect(bookPreview(storage)).toBeNull();
+});
+
+test("на странице входа неизвестные и просроченные данные не подменяют обложку", () => {
+  const storage = memory();
+  rememberBook(storage, { ...book, preview: { sign: "leo", chapter: "work" } });
+  const [key, raw] = Array.from(storage.data.entries())[0]!;
+  for (const override of [{ created: 0 }, { preview: { chapter: "unknown", sign: "/invalid.webp" } }]) {
+    storage.setItem(key, JSON.stringify({ ...JSON.parse(raw), ...override }));
+    expect(bookPreview(storage)).toBeNull();
+  }
+  expect(bookPreview(null)).toBeNull();
 });

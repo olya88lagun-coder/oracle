@@ -249,7 +249,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     if (!current.chart) return undefined;
     const state = natalOfferState({ enabled: offerEnabled, signedIn, timeKnown: current.chart.timeKnown });
     if (state.kind === "hidden") return undefined;
-    return <NatalReportOffer selection={selection} anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
+    return <NatalReportOffer onEdit={recalculate} selection={selection} anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
   }
 
   function recalculate() {

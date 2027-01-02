@@ -1,5 +1,6 @@
 import { BookSpread } from "@/components/natal/BookSpread";
-import { noteStep, useStepView } from "@/components/natal/bookSteps";
+import { BookExampleLink } from "@/components/natal/BookExample";
+import { useStepView } from "@/components/natal/bookSteps";
 import bookStyles from "@/components/natal/BookSpread.module.css";
 import { bookAction } from "@/lib/natal-funnel";
 import { useState, type ReactNode } from "react";
@@ -112,12 +113,13 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
         <div className={s.actions}>
           {demo ? <button className={s.gold} onClick={() => back(true)}>Рассчитать для себя →</button>
             : <a className={s.gold} href="#solar-order" onClick={() => bookAction("solar", "to_order", demo, free)}>К оформлению · {price}</a>}
-          <a href="/natalnaya-karta/primer" onClick={() => noteStep("solar_example", demo || free)} className={s.link} target="_blank" rel="noopener noreferrer">Весь пример ↗</a>
+          <BookExampleLink className={s.link} source="solar" skip={demo || free}
+            topic={selection[0]} chapter={bookChapter.id}>Весь пример</BookExampleLink>
         </div>
         <p className={s.caption}>{!free && "Разовая покупка · " + price + ". "}{demo && "Сейчас вы смотрите пример. Для заказа введите свои данные."}</p>
       </div>
     </section>
-    {!demo && <NatalReportOffer anchor="solar-order" chart={natal} input={input} choice={choice ?? null}
+    {!demo && <NatalReportOffer onEdit={() => back(true)} anchor="solar-order" chart={natal} input={input} choice={choice ?? null}
       selection={selection} solar={{ year, place, chapter }} free={free}
       state={signedIn ? { kind: "buy" } : { kind: "guest" }} />}
   </div>;

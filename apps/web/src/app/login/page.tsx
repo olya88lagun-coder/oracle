@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { NATAL_REPORT_PRICE_KOPECKS } from "@oracle/core";
+import { NatalLoginSummary } from "./NatalLoginSummary";
 import { NATAL_PATH } from "@/lib/natal-paths";
 import { Scene } from "@/components/Scene";
 import { loginErrorMessage } from "@/lib/login-errors";
@@ -24,11 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <>
             <p className="eyebrow eyebrow--line">Персональная книга</p>
             <h1 className="display">Разбор натальной карты</h1>
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <span aria-hidden="true" style={{ flex: "0 0 64px", height: 84, borderRadius: 6, border: "1px solid var(--accent-line)", background: 'var(--bg) url("/natal/solntse-v-rybah.webp") center / contain no-repeat' }} />
-              <p><strong>{NATAL_REPORT_PRICE_KOPECKS / 100} ₽ · без подписки</strong><br />9 глав, PDF и дневник на неделю</p>
-            </div>
-            <p className="lead">Войдите, чтобы продолжить оформление. Перед оплатой вы сможете проверить данные карты. Книга сохранится в «Моём портрете».</p>
+            <NatalLoginSummary />
             <p>Какие данные получает сайт, написано в <Link href="/privacy">политике</Link>.</p>
           </>
         ) : (

@@ -3,6 +3,7 @@ import type { NatalChart } from "@oracle/core/natal";
 import { bookAction } from "@/lib/natal-funnel";
 import { noteStep, useStepView } from "./bookSteps";
 import type { BookSelection } from "./bookTopics";
+import { BookExampleLink } from "./BookExample";
 import { BookSpread } from "./BookSpread";
 import { chapterForSun } from "./firstPage";
 import { useEffect, useRef, useState } from "react";
@@ -93,8 +94,8 @@ export function NatalInvitation({ chart, anchor, free, excerpts, selection }: {
         <button ref={toggle} className="button" type="button" onClick={open} aria-expanded={expanded}>
           {expanded ? "Свернуть страницу" : "Заглянуть в мою книгу →"}
         </button>
-        <a className={styles.inviteExample} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener"
-          onClick={() => noteStep("natal_example", free)}>Посмотреть пример книги ↗</a>
+        <BookExampleLink className={styles.inviteExample} source="natal" skip={free}
+          topic={selection?.[0]} chapter={chapterForSun(chart).id}>Посмотреть пример книги</BookExampleLink>
       </div>
       {expanded && <div className={styles.inside} ref={page} tabIndex={-1} role="region" aria-label="Первая страница Натальной книги">
         <BookSpread selection={selection} chart={chart} excerpts={excerpts} source="natal" chapter={chapterForSun(chart)} house={house} free={free} />
