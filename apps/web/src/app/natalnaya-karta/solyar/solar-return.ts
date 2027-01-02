@@ -4,11 +4,11 @@ import {
   eclipticLongitude,
   houseCusps,
   houseOf,
-  natalChapterOutline,
   signOf,
   utcOffsetMinutes,
   type BirthMoment,
 } from "@oracle/core/natal";
+import { recommend } from "@/components/natal/houseChapter";
 import type { NatalInput } from "@/lib/natal-input";
 import { buildBirthMoment, type ZoneChoice } from "@/lib/natal-moment";
 
@@ -96,10 +96,9 @@ export function calculateSolarReturn(input: Birth, year: number, place: Place = 
 
   // Подбираем главу по настоящему оглавлению карты рождения. Если дом
   // неоднозначен, персональную рекомендацию откладываем до уточнения времени.
-  const chapters = natalChapterOutline(natal);
   const bookChapter = sensitive.natalHouse || sensitive.solarHouse
     ? null
-    : chapters.find(chapter => chapter.houses.includes(solarHouse)) ?? chapters.find(chapter => chapter.id === "core") ?? null;
+    : recommend(natal, solarHouse).chapter;
 
   return {
     kind: "ok",

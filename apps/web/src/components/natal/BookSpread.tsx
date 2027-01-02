@@ -5,12 +5,14 @@ import { useId, useState, type ReactNode } from "react";
 import { BOOK_TOPICS, type BookSelection, type BookTopicId } from "./bookTopics";
 import { chapterArt } from "./NatalBookCover";
 import { noteStep, useStepView } from "./bookSteps";
+import type { HouseOpening } from "./houseChapter";
 import { firstPage } from "./firstPage";
 import s from "./BookSpread.module.css";
 
 type Props = {
   chapter: NatalChapterOutline;
   house?: number | null;
+  opening?: HouseOpening;
   source: NatalSource;
   free: boolean;
   demo?: boolean;
@@ -22,7 +24,7 @@ type Props = {
 
 const recommendation = { solar: "По соляру", eclipse: "По затмению", natal: "По положению Солнца" };
 
-export function BookSpread({ chapter: suggested, chart, house, source, free, demo = false, excerpts, selection, children }: Props) {
+export function BookSpread({ chapter: suggested, chart, house, opening, source, free, demo = false, excerpts, selection, children }: Props) {
   const ref = useStepView<HTMLHeadingElement>(`${source}_page_view`, demo || free);
   const id = useId();
   const localSelection = useState<BookTopicId | null>(null);
@@ -31,7 +33,7 @@ export function BookSpread({ chapter: suggested, chart, house, source, free, dem
   const picked = BOOK_TOPICS.find(item => item.id === topic);
   const recommended = !picked || picked.chapter === suggested.id;
   const chapter = recommended ? suggested : outline.find(c => c.id === picked.chapter) ?? suggested;
-  const page = firstPage(chapter, recommended ? house : null);
+  const page = firstPage(chapter, recommended ? house : null, recommended ? opening : undefined);
   if (!page) return null;
   const number = NATAL_CHAPTER_IDS.indexOf(chapter.id) + 1;
   const excerpt = excerpts?.[number - 1];

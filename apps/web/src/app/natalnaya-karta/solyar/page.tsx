@@ -5,7 +5,8 @@ import { getDb } from "@/server/db";
 import { loadPortrait } from "@/server/profile-service";
 import { salesEnabled } from "@/server/payments-deps";
 import { isOwnerUser } from "@/server/owner";
-import { DEMO_NATAL_AI_CHAPTERS } from "@/server/natal-demo-ai";
+import { houseExcerpts } from "@/components/natal/houseExcerpts";
+import { sampleExcerpts } from "@/components/natal/NatalSampleBook";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
 import { SOLAR_PATH, questions } from "./content";
 import { SolarExperience } from "./SolarExperience";
@@ -34,7 +35,8 @@ export default async function SolarPage() {
         signedIn={Boolean(user)}
         enabled={enabled}
         free={user ? await isOwnerUser(user.id) : false}
-        excerpts={enabled ? DEMO_NATAL_AI_CHAPTERS.map(c => "paragraphs" in c ? c.paragraphs?.[0] ?? "" : "") : []}
+        excerpts={enabled ? sampleExcerpts : []}
+        passages={enabled ? houseExcerpts : []}
       />
     </>
   );

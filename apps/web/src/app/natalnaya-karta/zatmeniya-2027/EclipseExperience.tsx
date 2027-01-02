@@ -25,6 +25,7 @@ type Props = {
   enabled: boolean;
   free: boolean;
   excerpts: string[];
+  passages?: string[];
 };
 
 const demo = savedProfileToInput({
@@ -42,7 +43,7 @@ function focus(id: string) {
   element?.scrollIntoView({ block: "start" });
 }
 
-export function EclipseExperience({ first, signedIn, saved, enabled, free, excerpts }: Props) {
+export function EclipseExperience({ first, signedIn, saved, enabled, free, excerpts, passages }: Props) {
   const [selected, select] = useState(first);
   const [view, setView] = useState<"calendar" | "result" | "book">("calendar");
   const [values, setValues] = useState<NatalFormValues>(EMPTY_FORM_VALUES);
@@ -217,7 +218,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
         </>
       ) : (
         <EclipseResult key={selected.id} event={selected} reading={reading} demo={example} signedIn={signedIn} enabled={enabled}
-          free={free} excerpts={excerpts} book={view === "book"} topic={topic}
+          free={free} excerpts={excerpts} passages={passages} book={view === "book"} topic={topic}
           select={event => { select(event); setTopic(undefined); }}
           back={back} open={book => { jump.current = "eclipse-main"; setView(book ? "book" : "result"); }} />
       )}

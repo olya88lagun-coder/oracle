@@ -1,0 +1,82 @@
+.card {
+  --tint: var(--e-haze);
+  --page: #f7edda;
+  --type: #412b2a;
+  --title: #77422b;
+  display: grid;
+  grid-template-columns: 154px minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-areas: "cover intro sample" "cover connection sample" "cover actions sample";
+  gap: 16px clamp(20px, 3vw, 42px);
+  align-items: center;
+  margin: 36px auto;
+  padding: clamp(24px, 3vw, 44px);
+  background: radial-gradient(ellipse at 8% 30%, var(--tint), transparent 68%), var(--surface);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 96px;
+}
+.card[data-source="solar"] { --tint: var(--plum); }
+.card:focus { outline: none; }
+.cover { grid-area: cover; display: grid; place-items: center; transform: rotate(-5deg); }
+.intro { grid-area: intro; }
+.label { color: var(--accent-hover); font: 650 14px/1.5 var(--font-body); text-transform: uppercase; letter-spacing: .07em; }
+.card .intro h2 { margin-top: 8px; color: var(--ink); font-size: clamp(27px, 2.4vw, 36px); line-height: 1.15; }
+.connection { grid-area: connection; }
+.connection strong { color: var(--accent-hover); font: 600 15px/1.5 var(--font-body); }
+.card .connection p { margin-top: 6px; color: var(--ink); font: 450 16px/1.6 var(--font-body); }
+.sample {
+  grid-area: sample;
+  position: relative;
+  margin: 0;
+  padding: 28px 27px;
+  border: 1px solid var(--accent);
+  border-radius: 4px 14px 14px 4px;
+  background: linear-gradient(90deg, #65442336, transparent 5%), var(--page);
+  box-shadow: 0 3px 0 var(--type), 0 4px 0 var(--accent);
+  color: var(--type);
+  font: 500 16px/1.6 var(--font-body);
+}
+.sample::after { content: ""; position: absolute; top: -2px; right: 7%; width: 18px; height: 34px; background: #783247; clip-path: polygon(0 0,100% 0,100% 100%,50% 74%,0 100%); }
+.sample span { display: block; margin: 0 16px 12px 0; color: var(--title); font: 650 14px/1.45 var(--font-body); }
+.actions { grid-area: actions; }
+.actions :global(.button) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  max-width: 100%;
+  line-height: 1.4;
+  height: auto;
+  min-height: 50px;
+  padding: 13px 20px;
+  text-wrap: balance;
+}
+.card .actions p { margin-top: 9px; color: var(--ink-soft); font: 500 14px/1.5 var(--font-body); }
+@media (max-width: 1060px) {
+  .card {
+    grid-template-columns: 146px minmax(0, 1fr);
+    grid-template-areas: "cover intro" "cover connection" "cover sample" "cover actions";
+  }
+}
+@media (max-width: 700px) {
+  .card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas: "cover intro" "connection connection" "sample sample" "actions actions";
+    margin: 28px auto;
+    padding: 20px 16px;
+    gap: 18px 14px;
+  }
+  .cover { display: flex; justify-content: center; min-width: 0; height: 110px; }
+  .cover > span { flex: 0 0 110px; transform: scale(.62); }
+  .label { letter-spacing: 0; }
+  .card .intro h2 { font-size: clamp(22px, 5.6vw, 27px); }
+  .sample { padding: 18px; }
+  .actions { text-align: center; }
+  .actions :global(.button) { width: 100%; padding-inline: 12px; }
+}
+@media (max-width: 420px) {
+  .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "connection" "sample" "actions"; }
+  .cover { display: none; }
+  .card .intro h2 { font-size: 26px; }
+}

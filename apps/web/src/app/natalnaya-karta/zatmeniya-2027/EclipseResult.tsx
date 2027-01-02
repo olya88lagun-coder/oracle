@@ -4,7 +4,7 @@ import { noteStep, useStepView } from "@/components/natal/bookSteps";
 import bookStyles from "@/components/natal/BookSpread.module.css";
 import { bookAction } from "@/lib/natal-funnel";
 import { natalChapterOutline } from "@oracle/core/natal-report";
-import { NatalBookCover } from "@/components/natal/NatalBookCover";
+import { ChapterInvitation } from "@/components/natal/ChapterInvitation";
 import { natalPrice } from "@/components/natal/NatalSales";
 import { NatalReportOffer } from "@/components/natal/NatalReportOffer";
 import { NATAL_PATH } from "@/lib/natal-paths";
@@ -23,6 +23,7 @@ type Props = {
   free: boolean;
   enabled: boolean;
   excerpts: string[];
+  passages?: string[];
   book: boolean;
   topic?: BookTopicId | null;
   select: (event: Eclipse) => void;
@@ -30,7 +31,7 @@ type Props = {
   back: (edit: boolean) => void;
 };
 
-export function EclipseResult({ event, reading, signedIn, demo, free, enabled, excerpts, book, topic, select, open, back }: Props) {
+export function EclipseResult({ event, reading, signedIn, demo, free, enabled, excerpts, passages, book, topic, select, open, back }: Props) {
   const { chart, hits, input, choice } = reading;
   const index = EVENTS.findIndex(item => item.id === event.id);
   const { house, lon, label, sensitive } = hits[index]!;
@@ -64,7 +65,6 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
   const [title, description, question, practice] = THEMES[house - 1]!;
   const price = free ? "Бесплатно для вас" : natalPrice;
   const outline = natalChapterOutline(chart);
-  const chapter = hint.number ?? 1;
   if (book && enabled) {
     return <div className={s.wrap}>
       <div className={s.toolbar}>
@@ -75,9 +75,12 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <p className={s.kicker}>{demo ? "Пример книги" : "Затмение · " + title}</p>
         <h1>Натальная книга</h1>
         <p>9 глав о вашей карте рождения, дневник на 7 дней и PDF, который останется у вас.</p>
-        <BookSpread chapter={outline[chapter - 1]!} house={house} source="eclipse" demo={demo} free={free}
+        <BookSpread chapter={hint.chapter} opening={hint.opening} house={house} source="eclipse" demo={demo} free={free}
           chart={chart} selection={selection} excerpts={excerpts}>
-          <details><summary>Почему эта глава?</summary><p>{hint.number ? hint.reason : "Для этого дома нет отдельной главы. Начните с Солнца, Луны и асцендента, чтобы понять, как читать карту в целом."}</p></details>
+          <details><summary>Почему эта глава?</summary>
+            <p>Затмение {house === 2 ? "во" : "в"} {house}-м доме подсказало тему «{title}». Глава посвящена вашей карте рождения.</p>
+            <p>{hint.opening.why}</p>
+          </details>
         </BookSpread>
         <div className={bookStyles.controls}>
           <div className={s.actions}>
@@ -122,18 +125,11 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <div className={s.ponder}><p className={s.kicker}>Вопрос для себя</p><p>{question}</p></div>
       </section>
     </div>
-    {enabled && <aside ref={invitation} className={s.bridge}>
-      <div className={s.mini}><NatalBookCover chart={chart} compact /></div>
-      <div className={s.why}>
-        <p className={s.kicker}>Натальная книга{hint.number && " · Глава " + hint.number}</p>
-        <h2>{hint.title}</h2>
-        <p>{hint.reason}</p>
-      </div>
-      <div className={s.tease}>
-        <button type="button" className="button" onClick={() => { bookAction("eclipse", "book_open", demo, free); open(true); }}>Заглянуть в книгу　→</button>
-        <p>9 глав · PDF · {price}</p>
-      </div>
-    </aside>}
+    {enabled && <ChapterInvitation
+      source="eclipse" chart={chart} house={house} chapter={hint.chapter}
+      excerpt={passages?.[house - 1]} free={free} demo={demo} invitation={invitation}
+      onOpen={() => { selection[1](hint.topic); open(true); }}
+    />}
     <div className={s.faq}>
       <details><summary>Как получился этот результат?</summary>
         <p>{event.kind} затмение, максимум {event.date} в {event.max.slice(11,16)} мск. Точка {event.moon ? "полнолуния" : "новолуния"} ({label}) попала в {house}-й дом. Система домов — {chart.houses.system === "placidus" ? "Плацидус" : "Порфирий"}. Совпадение по дому само по себе не означает соединения с планетой.</p>

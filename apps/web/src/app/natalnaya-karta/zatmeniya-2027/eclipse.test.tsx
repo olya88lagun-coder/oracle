@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { savedProfileToInput } from "@/lib/natal-save";
+import { houseExcerpts } from "@/components/natal/houseExcerpts";
 import { hasEclipseBook, rememberBook, takeBook } from "@/components/natal/bookReturn";
 import { EVENTS, nearestEvent } from "./calendar";
 import { calculate, recommend } from "./reading";
@@ -12,7 +13,7 @@ const input = savedProfileToInput({
   place: { name: "Москва", latitude: 55.7558, longitude: 37.6173, zone: "Europe/Moscow" },
 });
 
-const props = { signedIn: false, enabled: true, free: false, excerpts: [], select() {}, back() {}, open() {} };
+const props = { signedIn: false, enabled: true, free: false, excerpts: [], passages: houseExcerpts, select() {}, back() {}, open() {} };
 
 describe("eclipse calendar and book", () => {
   test("renders Moscow dates and FAQs on the server, without exposing the saved profile", () => {
@@ -32,14 +33,21 @@ describe("eclipse calendar and book", () => {
     expect(r.hits.map(h => h.house)).toEqual([8,3,7,2,9]);
     expect(r.hits[0]?.label).toBe("Водолей · 17°38′");
     expect(recommend(r.chart,8)).toMatchObject({ number:3, topic:"love" });
-    expect(recommend(r.chart,3).number).toBeNull();
+    expect(recommend(r.chart,3)).toMatchObject({ number:2, topic:"mind" });
     expect(recommend(r.chart,7).number).toBe(3);
     expect(recommend(r.chart,9).number).toBe(2);
     for (const n of [2,6,10]) expect(recommend(r.chart,n).topic).toBe("work");
 
     const page = (demo: boolean, enabled: boolean, book: boolean, signedIn = false, free = false) =>
       renderToStaticMarkup(<EclipseResult {...props} {...{demo,enabled,book,signedIn,free}} reading={r} event={EVENTS[0]} />);
-    expect(page(false,true,false)).toContain("Любовь и ценности");
+    expect(page(false,true,false)).toContain("Заглянуть в главу «Любовь и ценности»");
+    expect(page(false,true,false)).toContain("Почему о деньгах бывает сложнее говорить, чем о чувствах?");
+    expect(page(false,true,false)).toContain("общие расходы или серьёзные планы");
+    expect(page(false,true,true)).toContain("О каких тратах вам важно договориться заранее?");
+    expect(page(false,true,false,true,true)).not.toContain("490 ₽");
+    const thirdHouse = renderToStaticMarkup(<EclipseResult {...props} reading={r} event={EVENTS[1]!} demo={false} book={false} />);
+    expect(thirdHouse).toContain("Заглянуть в главу «Мышление и общение»");
+    expect(thirdHouse).not.toContain("Посмотрите оглавление");
     expect(page(false,false,false)).not.toContain("Заглянуть");
     expect(page(true,true,true)).not.toContain("/login?");
     expect(page(true,true,true,true)).not.toContain('type="email"');
