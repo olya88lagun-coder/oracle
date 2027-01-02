@@ -4,7 +4,7 @@ import solar from "./solyar/entry.module.css";
 import { EclipseLink } from "@/components/natal/EclipseLink";
 import { NATAL_REPORT_PRODUCT, toIsoDate } from "@oracle/core";
 import type { Metadata } from "next";
-import { NatalSampleBook } from "@/components/natal/NatalSampleBook";
+import { NatalSampleBook, sampleExcerpts } from "@/components/natal/NatalSampleBook";
 import { NatalCalculator } from "@/components/natal/NatalCalculator";
 import { NatalCatalog, NatalHouseCatalog } from "@/components/natal/NatalCatalog";
 import { NatalGuide, natalFaqJsonLd } from "@/components/natal/NatalGuide";
@@ -52,7 +52,7 @@ export default async function NatalPage() {
       </header>
       {/* Спрайт глифов один на страницу: колесо, таблица и сводка ссылаются на него через <use> */}
       <NatalSprite />
-      <NatalCalculator signedIn={Boolean(user)} savedProfile={savedProfile} offerEnabled={offerEnabled} preview={offerEnabled ? <NatalSampleBook /> : null} ownerFree={user ? await isOwnerUser(user.id) : false} />
+      <NatalCalculator excerpts={offerEnabled ? sampleExcerpts : []} signedIn={Boolean(user)} savedProfile={savedProfile} offerEnabled={offerEnabled} preview={offerEnabled ? <NatalSampleBook /> : null} ownerFree={user ? await isOwnerUser(user.id) : false} />
       <NatalMoreLinks />
       <NatalReadingExample />
       <NatalHouseCatalog />

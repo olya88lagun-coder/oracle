@@ -2,6 +2,7 @@ import { NATAL_REPORT_PRICE_KOPECKS } from "@oracle/core";
 import type { NatalChart } from "@oracle/core/natal";
 import { bookAction } from "@/lib/natal-funnel";
 import { noteStep, useStepView } from "./bookSteps";
+import type { BookSelection } from "./bookTopics";
 import { BookSpread } from "./BookSpread";
 import { chapterForSun } from "./firstPage";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +29,13 @@ const questions = [
   "Какие решения вам легче принять, когда удаётся побыть в тишине?",
 ];
 
-export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; anchor: string; free: boolean }) {
+export function NatalInvitation({ chart, anchor, free, excerpts, selection }: {
+  chart: NatalChart;
+  anchor: string;
+  free: boolean;
+  excerpts?: string[];
+  selection?: BookSelection;
+}) {
   const invite = useRef<HTMLElement>(null);
   const invitation = useStepView<HTMLHeadingElement>("natal_invitation", free || !chart.timeKnown);
   const [expanded, setExpanded] = useState(false);
@@ -90,7 +97,7 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
           onClick={() => noteStep("natal_example", free)}>Посмотреть пример книги ↗</a>
       </div>
       {expanded && <div className={styles.inside} ref={page} tabIndex={-1} role="region" aria-label="Первая страница Натальной книги">
-        <BookSpread source="natal" chapter={chapterForSun(chart)} house={house} free={free} />
+        <BookSpread selection={selection} chart={chart} excerpts={excerpts} source="natal" chapter={chapterForSun(chart)} house={house} free={free} />
         <div className={styles.inviteActions}>
           <a className="button" href={`#${anchor}`} onClick={() => bookAction("natal", "to_order", false, free)}>
             К оформлению{free ? "" : ` · ${natalPrice}`}

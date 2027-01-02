@@ -2,14 +2,14 @@ import { eventById, type EventId } from "@/app/natalnaya-karta/zatmeniya-2027/ca
 import type { IntentStorage } from "@/lib/matrix-save";
 import type { NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
-import { OFFER_TOPICS, type OfferTopicId } from "@/lib/natal-offer-topics";
+import { BOOK_TOPICS, type BookTopicId } from "./bookTopics";
 import { NATAL_PENDING_KEY, takeNatalSaveIntent } from "@/lib/natal-save";
 
 // Separate from save-to-portrait: resuming a book must never cause a profile write.
 const KEY = "oracle-natal-book-return";
 const TTL = 30 * 60_000;
 export type SolarOrder = { year: number; place: NatalInput["city"] };
-type BookReturn = { solar?: SolarOrder; eclipseId?: EventId; input: NatalInput; choice: ZoneChoice | null; topic: OfferTopicId | null };
+type BookReturn = { solar?: SolarOrder; eclipseId?: EventId; input: NatalInput; choice: ZoneChoice | null; topic: BookTopicId | null };
 
 export function rememberBook(storage: IntentStorage | null, { input, choice, topic, eclipseId, solar }: BookReturn) {
   if (!storage) return false;
@@ -63,10 +63,10 @@ export function takeBook(storage: IntentStorage | null): BookReturn | null {
       const place = takeNatalSaveIntent({ getItem: () => cityData, removeItem() {}, setItem() {} })?.city;
       if (!place) return null;
       new Intl.DateTimeFormat("ru", { timeZone: place.zone });
-      return { solar: { year: solar.year, place }, input, choice, topic: OFFER_TOPICS.find(item => item.id === topic)?.id ?? null };
+      return { solar: { year: solar.year, place }, input, choice, topic: BOOK_TOPICS.find(item => item.id === topic)?.id ?? null };
     }
     const event = eventById(eclipseId);
-    return { ...(event ? { eclipseId: event.id } : {}), input, choice, topic: OFFER_TOPICS.find(item => item.id === topic)?.id ?? null };
+    return { ...(event ? { eclipseId: event.id } : {}), input, choice, topic: BOOK_TOPICS.find(item => item.id === topic)?.id ?? null };
   } catch {
     return null;
   }

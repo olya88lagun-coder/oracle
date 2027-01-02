@@ -14,7 +14,7 @@ import { ERROR_CITY_REQUIRED, NOTICE_AMBIGUOUS } from "@/lib/natal-copy";
 import { validateAll, validateNatalInput, type NatalInput } from "@/lib/natal-input";
 import { savedProfileToInput, type SavedBirth } from "@/lib/natal-save";
 import type { ZoneChoice } from "@/lib/natal-moment";
-import type { OfferTopicId } from "@/lib/natal-offer-topics";
+import type { BookTopicId } from "@/components/natal/bookTopics";
 import { questions } from "./content";
 import { SolarResult, type Reading } from "./SolarResult";
 import s from "./solar.module.css";
@@ -34,7 +34,7 @@ type Request = {
   demo: boolean;
   choice?: ZoneChoice;
   resume?: boolean;
-  topic?: OfferTopicId | null;
+  topic?: BookTopicId | null;
 };
 
 const example = savedProfileToInput({
@@ -219,7 +219,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
   return <main className={s.root} id="solar-main" tabIndex={-1}>
     {failure && <p role="alert" className={s.warn}>{failure}</p>}
     {reading ? (
-      <SolarResult reading={reading} selector={selector} back={back} book={book}
+      <SolarResult key={reading.year} reading={reading} selector={selector} back={back} book={book}
         open={next => { jump.current = next ? "solar-main" : "solar-bridge"; setBook(next); }}
         enabled={enabled} signedIn={signedIn} free={free} excerpts={excerpts} />
     ) : <>

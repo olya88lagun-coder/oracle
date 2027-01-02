@@ -4,7 +4,7 @@ import { eventById, type EventId } from "@/app/natalnaya-karta/zatmeniya-2027/ca
 import { bookQuestion } from "@/lib/natal-insights";
 import { natalStep, orderSource } from "@/lib/natal-funnel";
 import { NATAL_REPORT_REFUND_DAYS, type NatalSource } from "@oracle/core";
-import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
+import { natalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
 import { noteStep } from "./bookSteps";
@@ -33,7 +33,8 @@ import {
 import type { NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
 import { NATAL_PATH } from "@/lib/natal-paths";
-import { OFFER_TOPICS, OFFER_TOPIC_GROUP_LABEL, OFFER_TOPIC_QUESTION, PICKED_MARK, chapterNumberFor, pickedNote, toggleTopic, type OfferTopicId } from "@/lib/natal-offer-topics";
+import { OFFER_TOPIC_GROUP_LABEL, OFFER_TOPIC_QUESTION, PICKED_MARK, pickedNote } from "@/lib/natal-offer-topics";
+import { BOOK_TOPICS, type BookSelection, type BookTopicId } from "./bookTopics";
 import { chapterLabel, type NatalOfferState } from "@/lib/natal-report-offer";
 import { EMAIL_ERROR, EMAIL_PATTERN, purchaseErrorCode, purchaseErrorMessage, reportPath } from "@/lib/report-offer";
 import { natalPrice as PRICE } from "./NatalSales";
@@ -43,7 +44,7 @@ import { useOfferViewGoal } from "../useOfferViewGoal";
 
 // Блок продажи «Разбор натальной карты» под результатом: оглавление девяти глав с положениями человека и кнопка по состоянию.
 // Данные рождения уходят на сервер только запросом покупки; портрет они не меняют
-type Props = { solar?: SolarOrder & { chapter: number }; eclipse?: { id: EventId; chapter: number | null }; initialTopic?: OfferTopicId | null; anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
+type Props = { solar?: SolarOrder & { chapter: number }; eclipse?: { id: EventId; chapter: number | null }; selection?: BookSelection; anchor?: string; state: Exclude<NatalOfferState, { kind: "hidden" }>; chart: NatalChart; input: NatalInput; choice: ZoneChoice | null; free?: boolean };
 
 function birthBody(input: NatalInput, choice: ZoneChoice | null) {
   const { city } = input;
@@ -113,15 +114,17 @@ function BuyForm({ input, choice, free, inputId, source }: { source: NatalSource
   );
 }
 
-export function NatalReportOffer({ eclipse, solar, initialTopic = null, anchor, state, chart, input, choice, free = false }: Props) {
+export function NatalReportOffer({ eclipse, solar, selection, anchor, state, chart, input, choice, free = false }: Props) {
   const id = useId();
   const source = solar ? "solar" : eclipse ? "eclipse" : "natal";
   const headingRef = useOfferViewGoal("natal_offer_view", !free && state.kind !== "no_time", source);
   const outline = chart.timeKnown ? natalChapterOutline(chart) : [];
-  const [topic, setTopic] = useState<OfferTopicId | null>(initialTopic);
+  const localSelection = useState<BookTopicId | null>(null);
+  const [topic, setTopic] = selection ?? localSelection;
   const [storageError, setStorageError] = useState(false);
   const summary = sunMoonAscSummary(chart);
-  const pickedNumber = chapterNumberFor(topic, outline);
+  const selectedId = BOOK_TOPICS.find(item => item.id === topic)?.chapter;
+  const pickedNumber = outline.findIndex(chapter => chapter.id === selectedId) + 1;
   const suggested = topic === null && (solar?.chapter ?? eclipse?.chapter);
   const eventDate = eventById(eclipse?.id)?.date;
   return (
@@ -191,14 +194,14 @@ export function NatalReportOffer({ eclipse, solar, initialTopic = null, anchor, 
         <div className="natal-offer__topics" role="group" aria-label={OFFER_TOPIC_GROUP_LABEL}>
           <p className="natal-offer__question">{OFFER_TOPIC_QUESTION}</p>
           <div className="natal-offer__topic-buttons">
-            {OFFER_TOPICS.map((item) => (
-              <button key={item.id} type="button" className="natal-offer__topic" aria-pressed={topic === item.id} onClick={() => setTopic((current) => toggleTopic(current, item.id))}>
+            {BOOK_TOPICS.map((item) => (
+              <button key={item.id} type="button" className="natal-offer__topic" aria-pressed={topic === item.id} onClick={() => setTopic(topic === item.id ? null : item.id)}>
                 {item.label}
               </button>
             ))}
           </div>
           <p className="muted natal-offer__picked-note" aria-live="polite">
-            {topic !== null && pickedNumber !== null ? pickedNote(pickedNumber, NATAL_CHAPTER_TITLES[OFFER_TOPICS.find((item) => item.id === topic)?.chapter ?? "core"]) : ""}
+            {pickedNumber ? pickedNote(pickedNumber, outline[pickedNumber - 1]!.title) : ""}
           </p>
         </div>
       )}

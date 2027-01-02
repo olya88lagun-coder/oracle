@@ -10,7 +10,7 @@ import { ERROR_CITY_REQUIRED, NOTICE_AMBIGUOUS } from "@/lib/natal-copy";
 import { savedProfileToInput, type SavedBirth } from "@/lib/natal-save";
 import { validateAll, validateNatalInput, type NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
-import type { OfferTopicId } from "@/lib/natal-offer-topics";
+import type { BookTopicId } from "@/components/natal/bookTopics";
 import { hasEclipseBook, takeBook } from "@/components/natal/bookReturn";
 import { EMPTY_FORM_VALUES, NO_FORM_ERRORS, NatalForm, type NatalFormValues } from "@/components/natal/NatalForm";
 import { EVENTS, eventById, FAQ, type Eclipse } from "./calendar";
@@ -51,7 +51,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
   const [failed, setFailed] = useState(false);
   const [twice, setTwice] = useState<NatalInput | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
-  const [topic, setTopic] = useState<OfferTopicId | null | undefined>();
+  const [topic, setTopic] = useState<BookTopicId | null | undefined>();
   const [example, setExample] = useState(false);
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
@@ -216,7 +216,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
           </section>
         </>
       ) : (
-        <EclipseResult event={selected} reading={reading} demo={example} signedIn={signedIn} enabled={enabled}
+        <EclipseResult key={selected.id} event={selected} reading={reading} demo={example} signedIn={signedIn} enabled={enabled}
           free={free} excerpts={excerpts} book={view === "book"} topic={topic}
           select={event => { select(event); setTopic(undefined); }}
           back={back} open={book => { jump.current = "eclipse-main"; setView(book ? "book" : "result"); }} />

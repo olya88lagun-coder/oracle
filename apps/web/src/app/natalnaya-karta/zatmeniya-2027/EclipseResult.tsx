@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BookSpread } from "@/components/natal/BookSpread";
 import { noteStep, useStepView } from "@/components/natal/bookSteps";
 import bookStyles from "@/components/natal/BookSpread.module.css";
@@ -8,7 +9,7 @@ import { natalPrice } from "@/components/natal/NatalSales";
 import { NatalReportOffer } from "@/components/natal/NatalReportOffer";
 import { NATAL_PATH } from "@/lib/natal-paths";
 import { NOTICE_EARLY } from "@/lib/natal-copy";
-import type { OfferTopicId } from "@/lib/natal-offer-topics";
+import type { BookTopicId } from "@/components/natal/bookTopics";
 import { EVENTS, type Eclipse } from "./calendar";
 import { recommend, THEMES, type Reading } from "./reading";
 import { Wheel } from "./Wheel";
@@ -23,7 +24,7 @@ type Props = {
   enabled: boolean;
   excerpts: string[];
   book: boolean;
-  topic?: OfferTopicId | null;
+  topic?: BookTopicId | null;
   select: (event: Eclipse) => void;
   open: (book: boolean) => void;
   back: (edit: boolean) => void;
@@ -33,6 +34,8 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
   const { chart, hits, input, choice } = reading;
   const index = EVENTS.findIndex(item => item.id === event.id);
   const { house, lon, label, sensitive } = hits[index]!;
+  const hint = house && chart.houses ? recommend(chart, house) : null;
+  const selection = useState<BookTopicId | null>(topic === undefined ? hint?.topic ?? null : topic);
   const invitation = useStepView<HTMLElement>("eclipse_invitation", demo || free || book || !enabled || !house || !chart.houses);
   const turn = (by: number) => select(EVENTS[(index + by + EVENTS.length) % EVENTS.length]!);
   const person = (demo ? "Пример · " : "") + input.date.split("-").reverse().join(".") + ", " + input.time + " · " + input.city.name;
@@ -45,7 +48,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
     <button onClick={() => back(false)}>← Календарь затмений</button>
     <button onClick={() => back(true)}>{demo ? "Ввести свои данные" : "Изменить данные"}</button>
   </div>;
-  if (!house || !chart.houses) {
+  if (!house || !chart.houses || !hint) {
     return <div className={s.wrap}>{nav}
       <div className={s.unknown}>
         {switcher}
@@ -59,7 +62,6 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
   }
 
   const [title, description, question, practice] = THEMES[house - 1]!;
-  const hint = recommend(chart, house);
   const price = free ? "Бесплатно для вас" : natalPrice;
   const outline = natalChapterOutline(chart);
   const chapter = hint.number ?? 1;
@@ -74,7 +76,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <h1>Натальная книга</h1>
         <p>9 глав о вашей карте рождения, дневник на 7 дней и PDF, который останется у вас.</p>
         <BookSpread chapter={outline[chapter - 1]!} house={house} source="eclipse" demo={demo} free={free}
-          excerpt={excerpts[chapter-1]}>
+          chart={chart} selection={selection} excerpts={excerpts}>
           <details><summary>Почему эта глава?</summary><p>{hint.number ? hint.reason : "Для этого дома нет отдельной главы. Начните с Солнца, Луны и асцендента, чтобы понять, как читать карту в целом."}</p></details>
         </BookSpread>
         <div className={bookStyles.controls}>
@@ -96,7 +98,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <a href={NATAL_PATH + "/primer"} target="_blank" rel="noopener noreferrer">Посмотреть полный пример ↗</a>
       </div> : <NatalReportOffer
         anchor="eclipse-order" chart={chart} input={input} choice={choice} free={free}
-        initialTopic={topic === undefined ? hint.topic : topic}
+        selection={selection}
         eclipse={{ id: event.id, chapter: hint.number }}
         state={signedIn ? { kind: "buy" } : { kind: "guest" }}
       />}

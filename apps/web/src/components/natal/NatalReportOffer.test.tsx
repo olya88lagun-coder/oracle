@@ -103,10 +103,11 @@ describe("NatalReportOffer", () => {
 describe("NatalReportOffer topic question", () => {
   const markup = render({ kind: "guest" });
 
-  test("asks what matters most with six unpressed topic buttons, and marks nothing before a choice", () => {
+  test("asks what matters most with seven unpressed topic buttons, and marks nothing before a choice", () => {
     expect(text(markup)).toContain("Что для вас сейчас важнее всего?");
     const buttons = markup.match(/<button[^>]*natal-offer__topic"[^>]*>/g) ?? [];
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
+    expect(text(markup)).toContain("Мышление и общение");
     expect(buttons.every((button) => button.includes('aria-pressed="false"') && button.includes('type="button"'))).toBe(true);
     expect(markup).not.toContain("natal-offer__chapter--picked");
     expect(markup).not.toContain("Ваша тема");
@@ -179,4 +180,15 @@ describe("natal invitation", () => {
     expect(renderToStaticMarkup(<NatalInvitation anchor="offer" chart={chart} free />)).not.toContain("₽");
     expect(render({ kind: "buy" }, { free: true })).not.toContain("490 ₽");
   });
+});
+
+test("a preview selection highlights only the matching chapter, without changing the order or price", () => {
+  const html = renderToStaticMarkup(
+    <NatalReportOffer state={{ kind: "guest" }} chart={chart} input={input} choice={null} selection={["mind", () => {}]} />,
+  );
+  expect(html.match(/natal-offer__chapter--picked/g)).toHaveLength(1);
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  expect(text(html)).toContain("Отмечено в оглавлении: глава 2 «Мышление и общение»");
+  expect(text(html)).toMatch(/1 Ядро .*2 Мышление и общение .*3 Любовь и ценности/);
+  expect(text(html)).toContain("490 ₽");
 });
