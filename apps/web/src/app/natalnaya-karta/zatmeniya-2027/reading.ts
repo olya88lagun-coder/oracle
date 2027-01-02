@@ -1,8 +1,4 @@
-import type { NatalChart } from "@oracle/core/natal";
-import { natalChapterOutline } from "@oracle/core/natal-report";
 import { SIGN_NAMES } from "@/lib/natal-copy";
-import { OFFER_TOPICS } from "@/lib/natal-offer-topics";
-import { pointLabel } from "@/lib/natal-report-offer";
 import { planCalculation } from "@/lib/natal-calc";
 import type { NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
@@ -22,20 +18,7 @@ export const THEMES = [
   ["Друзья и общие планы","Здесь важны люди, объединённые интересом, проектом или целью.","С кем вы хотели бы делать то, с чем пока справляетесь в одиночку?","Напишите одному человеку, с которым давно хотели обсудить идею."],
   ["Уединение и восстановление","В этом доме ищут темы, которым полезны тишина и время наедине с собой.","Когда в последний раз у вас было свободное время без обязательств?","Оставьте в ближайшем дне хотя бы десять минут без входящих сообщений."]] as const;
 
-export function recommend(chart: NatalChart, house: number) {
-  const outline = natalChapterOutline(chart);
-  const chapter = outline.find(c => c.houses.includes(house))
-    ?? outline.find(c => c.points.some(p => p.house === house));
-  const topic = OFFER_TOPICS.find(t => t.chapter === chapter?.id)?.id ?? null;
-  if (!chapter) return { topic, number: null, title: "Что ещё есть в вашей карте?", reason: "Посмотрите оглавление и выберите близкую вам тему. В книге девять глав о вашей карте рождения." };
-  const point = chapter.points.find(p => p.house === house);
-  const reason = chapter.id === "work"
-    ? "В книге разбираем, как связаны доход, повседневная работа и цели. В вашей карте " + chapter.houseDetails.map(d => d.house + "-й дом — " + SIGN_NAMES[d.cuspSign]).join(", ") + "."
-    : house === 7
-      ? "В этой главе разбираем ваш седьмой дом и положение Венеры. Что для вас важно в близких отношениях и как вы договариваетесь о личных границах?"
-      : point ? pointLabel(point) + ". " + (point.body === "venus" ? "Венера находится в том же доме, что и точка затмения. В книге разбираем, что вы цените в близких отношениях." : "Это положение в вашей карте рождения разбираем в главе «" + chapter.title + "».") : "";
-  return { topic, number: outline.indexOf(chapter) + 1, title: chapter.title, reason };
-}
+export { recommend } from "@/components/natal/houseChapter";
 
 // Only load the ephemeris when the visitor requests a calculation.
 export async function calculate(input: NatalInput, choice: ZoneChoice | null) {

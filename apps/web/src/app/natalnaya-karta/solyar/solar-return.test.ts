@@ -65,7 +65,7 @@ describe("Возвращение Солнца", () => {
     const lastYear = calculate(demo, 2026, chelyabinsk);
     expect(away.previous).toMatchObject({ year: 2026, instant: lastYear.instant, solarHouse: lastYear.solarHouse });
     expect(here.bookChapter).toEqual(natalChapterOutline(here.natal).find(c => c.id === "work"));
-    expect(away.bookChapter).toEqual(natalChapterOutline(here.natal).find(c => c.id === "core"));
+    expect(away.bookChapter).toEqual(natalChapterOutline(here.natal).find(c => c.id === "mind"));
   });
 
   test("отсчёт от местного года рождения по обе стороны линии перемены даты", () => {
@@ -139,11 +139,12 @@ describe("Время рождения и границы домов", () => {
   test("главы берём из натальной книги для всех 12 домов", () => {
     // Стабильные примеры для Москвы, 7 марта 1990 по местному времени.
     const times = ["07:25", "05:25", "03:25", "23:25", "21:25", "19:25", "17:25", "15:25", "13:55", "12:25", "11:25", "09:25"];
+    const ids = ["core", "work", "mind", "core", "action", "work", "love", "love", "mind", "work", "growth", "depth"];
     times.forEach((time, index) => {
       const r = calculate({ ...demo, time }, 2027);
       const house = index + 1;
       expect(r.solarHouse).toBe(house);
-      expect(r.bookChapter?.id).toBe([2, 6, 10].includes(house) ? "work" : house === 7 ? "love" : "core");
+      expect(r.bookChapter?.id).toBe(ids[index]);
     });
   });
 });

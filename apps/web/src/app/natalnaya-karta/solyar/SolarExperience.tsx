@@ -26,6 +26,7 @@ type Props = {
   free: boolean;
   saved: SavedBirth | null;
   excerpts: string[];
+  passages?: string[];
 };
 type Request = {
   input: NatalInput;
@@ -68,7 +69,7 @@ function Year({ year, years, select }: { year: number; years: number[]; select: 
   </div>;
 }
 
-export function SolarExperience({ currentYear, signedIn, saved, enabled, free, excerpts }: Props) {
+export function SolarExperience({ currentYear, signedIn, saved, enabled, free, excerpts, passages }: Props) {
   const [year, setYear] = useState(currentYear);
   const [values, setValues] = useState(empty);
   const [errors, setErrors] = useState(clean);
@@ -221,7 +222,7 @@ export function SolarExperience({ currentYear, signedIn, saved, enabled, free, e
     {reading ? (
       <SolarResult key={reading.year} reading={reading} selector={selector} back={back} book={book}
         open={next => { jump.current = next ? "solar-main" : "solar-bridge"; setBook(next); }}
-        enabled={enabled} signedIn={signedIn} free={free} excerpts={excerpts} />
+        enabled={enabled} signedIn={signedIn} free={free} excerpts={excerpts} passages={passages} />
     ) : <>
       <section className={s.hero}>
         <div className={s.land} aria-hidden="true"><i /><b /></div>

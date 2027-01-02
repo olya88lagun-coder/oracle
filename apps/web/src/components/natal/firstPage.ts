@@ -1,3 +1,4 @@
+import type { HouseOpening } from "./houseChapter";
 import type { NatalChart } from "@oracle/core/natal";
 import { natalChapterOutline, type NatalChapterOutline } from "@oracle/core/natal-report";
 import { BODY_NAMES, inSign } from "@/lib/natal-copy";
@@ -86,8 +87,9 @@ export function chapterForSun(chart: NatalChart) {
   return outline.find(c => house && c.houses.includes(house)) ?? outline[0]!;
 }
 
-export function firstPage(chapter: NatalChapterOutline, house?: number | null) {
-  const point = chapter.points.find(p => p.house === house) ?? chapter.points[0];
+export function firstPage(chapter: NatalChapterOutline, house?: number | null, opening?: HouseOpening) {
+  const point = chapter.points.find(p => p.body === opening?.body)
+    ?? chapter.points.find(p => p.house === house) ?? chapter.points[0];
   const detail = chapter.houseDetails.find(h => h.house === house) ?? chapter.houseDetails[0];
   if (chapter.id === "aspects" || chapter.id === "scenario") return null;
   const portrait = point ?? (detail && { body: detail.ruler, sign: detail.rulerSign, house: detail.rulerHouse });
@@ -97,7 +99,8 @@ export function firstPage(chapter: NatalChapterOutline, house?: number | null) {
   const placement = point
     ? position + (point.house ? " · " + point.house + "-й дом" : "")
     : detail!.house + "-й дом начинается " + inSign(sign) + ". Управитель — " + position + ".";
-  const [question, story, practice, more] = pages[chapter.id];
-  const focus = chapter.id === "work" ? contribution[sign] : "В этой ситуации обратите внимание на " + lens[sign] + ".";
+  const [question, story, practice] = opening?.page ?? pages[chapter.id];
+  const more = pages[chapter.id][3];
+  const focus = chapter.id === "work" && !opening?.page ? contribution[sign] : "В этой ситуации обратите внимание на " + lens[sign] + ".";
   return { question, story, practice, more, placement, focus, portrait };
 }

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { savedProfileToInput } from "@/lib/natal-save";
+import { houseExcerpts } from "@/components/natal/houseExcerpts";
 import { natalPrice } from "@/components/natal/NatalSales";
 import { calculateSolarReturn } from "./solar-return";
 import { SolarExperience } from "./SolarExperience";
@@ -11,7 +12,7 @@ const input = savedProfileToInput({
   date: "1990-03-07", time: "12:25",
   place: { name: "Москва", latitude: 55.7558, longitude: 37.6173, zone: "Europe/Moscow" },
 });
-const defaults = { enabled: true, signedIn: false, free: false, excerpts: [] };
+const defaults = { enabled: true, signedIn: false, free: false, excerpts: [], passages: houseExcerpts };
 function read(time: string, place = input.city): Reading {
   const birth = { ...input, time };
   const result = calculateSolarReturn(birth, 2027, place);
@@ -39,9 +40,9 @@ describe("Соляр от формы до книги", () => {
     expect(html).not.toContain("solar-order");
   });
 
-  test("у каждого дома есть своя трактовка, вопрос, практика и переход к книге", () => {
+  test("у каждого дома есть своя бесплатная трактовка, вопрос и практика", () => {
     expect(THEMES).toHaveLength(12);
-    for (const key of ["title", "reading", "question", "practice", "bridge"] as const) {
+    for (const key of ["title", "reading", "question", "practice"] as const) {
       expect(new Set(THEMES.map(t => t[key])).size).toBe(12);
     }
     expect(THEMES.every(t => t.question.endsWith("?"))).toBe(true);
@@ -54,7 +55,11 @@ describe("Соляр от формы до книги", () => {
     expect(html).toContain(theme(10).question);
     expect(html).toContain(theme(1).title);
     expect(html).toContain("Глава 5");
-    expect(html).toContain("Дело и деньги");
+    expect(html).toContain("Заглянуть в главу «Дело и деньги»");
+    expect(html).toContain("Вспомните последний законченный проект");
+    expect(html).toContain("10-й дом начинается");
+    expect(html).toContain("Из примера книги на вымышленных данных");
+    expect(html).toContain(natalPrice);
     expect(html).not.toContain("solar-order");
   });
 
@@ -63,7 +68,8 @@ describe("Соляр от формы до книги", () => {
     const away = read("12:25", place);
     expect(render(away)).toContain("13:43");
     const html = render(away, { book: true });
-    expect(html).toContain("Глава 1");
+    expect(html).toContain("Глава 2 из 9");
+    expect(html).toContain("Мышление и общение");
     expect(html).toContain("Солнце в Рыбах");
     expect(html).toContain("Москва");
     expect(html).not.toContain("Челябинск");
@@ -77,7 +83,8 @@ describe("Соляр от формы до книги", () => {
     for (const time of ["00:40", "01:20"]) {
       const html = render(read(time), { book: true });
       expect(html).toContain("Солнце у границы домов");
-      expect(html).not.toContain("Заглянуть в книгу");
+      expect(html).not.toContain("Заглянуть");
+      expect(html).not.toContain("Из примера книги");
       expect(html).not.toContain("solar-order");
     }
     expect(render(sample, { enabled: false, book: true })).not.toContain("Натальная книга");

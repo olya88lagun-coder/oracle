@@ -5,10 +5,11 @@ import { bookAction } from "@/lib/natal-funnel";
 import { useState, type ReactNode } from "react";
 import { NATAL_CHAPTER_IDS } from "@oracle/core/natal-report";
 import type { City } from "@oracle/geo";
-import { NatalBookCover } from "@/components/natal/NatalBookCover";
+import { ChapterInvitation } from "@/components/natal/ChapterInvitation";
 import { NatalReportOffer } from "@/components/natal/NatalReportOffer";
 import { natalPrice } from "@/components/natal/NatalSales";
-import { BODY_NAMES, NOTICE_EARLY, SIGN_NAMES, sunMoonAscSummary } from "@/lib/natal-copy";
+import { houseOpening } from "@/components/natal/houseChapter";
+import { NOTICE_EARLY, SIGN_NAMES, sunMoonAscSummary } from "@/lib/natal-copy";
 import type { NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
 import type { BookTopicId } from "@/components/natal/bookTopics";
@@ -34,6 +35,7 @@ type Props = {
   enabled: boolean;
   free: boolean;
   excerpts: string[];
+  passages?: string[];
   book: boolean;
   open: (book: boolean) => void;
   back: (edit: boolean) => void;
@@ -61,26 +63,6 @@ function SunPosition({ reading }: { reading: Reading }) {
   </div>;
 }
 
-function ChapterPreview({ reading }: { reading: Reading }) {
-  const { natal, bookChapter, natalHouse, solarHouse } = reading.result;
-  if (!bookChapter) return null;
-  const detail = bookChapter.houseDetails.find(item => item.house === solarHouse);
-  const summary = sunMoonAscSummary(natal);
-  return <div className={s.chapter}>
-    {detail ? <>
-      <p>В карте рождения {detail.house}-й дом начинается в знаке «{SIGN_NAMES[detail.cuspSign]}». Его управитель — {BODY_NAMES[detail.ruler]}.{detail.rulerHouse && " В вашей карте это " + detail.rulerHouse + "-й дом."}</p>
-      <p>{bookChapter.id === "love"
-        ? "В книге можно сопоставить этот дом с Венерой и подумать, что для вас особенно ценно в близких отношениях."
-        : "В книге разберём, как связаны три темы вашей карты рождения — доход, повседневная работа и профессиональные цели."}</p>
-    </> : <>
-      <p>{summary.sun} · {summary.moon} · {summary.ascendant}</p>
-      <p>{natalHouse === solarHouse
-        ? "В соляре и при рождении Солнце занимает один и тот же дом. В главе «Ядро» можно посмотреть, как его положение сочетается с Луной и асцендентом."
-        : "В соляре Солнце занимает " + solarHouse + "-й дом, а при рождении — " + natalHouse + "-й. В главе «Ядро» можно разобрать тему «" + theme(natalHouse).title + "» в вашей карте рождения."}</p>
-    </>}
-  </div>;
-}
-
 function Compare({ reading }: { reading: Reading }) {
   const { place, result: { previous, year, solarHouse, sensitive } } = reading;
   if (!previous) return null;
@@ -100,7 +82,7 @@ function Compare({ reading }: { reading: Reading }) {
   </section>;
 }
 
-export function SolarResult({ reading, selector, signedIn, enabled, free, book, excerpts, open, back }: Props) {
+export function SolarResult({ reading, selector, signedIn, enabled, free, book, excerpts, passages, open, back }: Props) {
   const { input, place, demo, year, choice, result } = reading;
   const { local, natal, solar, natalHouse, solarHouse, sensitive, bookChapter } = result;
   const selection = useState<BookTopicId | null>(reading.topic ?? null);
@@ -119,9 +101,12 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
       <p className={s.brow}>{demo ? "Пример книги" : "Соляр " + year + " · " + t.title}</p>
       <h1>Натальная книга</h1>
       <p>9 глав о вашей карте рождения, дневник на неделю и PDF. Прогноз на год в книгу не входит.</p>
-      <BookSpread chapter={bookChapter} house={bookChapter.id === "core" ? natalHouse : solarHouse}
+      <BookSpread chapter={bookChapter} house={solarHouse} opening={houseOpening(solarHouse)}
         source="solar" free={free} demo={demo} chart={natal} selection={selection} excerpts={excerpts}>
-        <details><summary>Как связаны соляр и эта глава?</summary><ChapterPreview reading={reading} /></details>
+        <details><summary>Как связаны соляр и эта глава?</summary>
+          <p>Солнце в соляре · {solarHouse}-й дом. При рождении · {sunMoonAscSummary(natal).sun} · {natalHouse}-й дом. Тему подсказывает соляр, а для книги мы используем карту рождения.</p>
+          <p>{houseOpening(solarHouse).why}</p>
+        </details>
       </BookSpread>
       <div className={bookStyles.controls}>
         <div className={s.actions}>
@@ -164,18 +149,11 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
       </div>
     </section>
     <Compare reading={reading} />
-    {enabled && bookChapter && <aside ref={invitation} id="solar-bridge" tabIndex={-1} className={s.bridge}>
-      <div className={s.mini}><NatalBookCover chart={natal} compact /></div>
-      <div>
-        <p className={s.brow}>Натальная книга · Глава {chapter}</p>
-        <h2>{bookChapter.title}</h2>
-        <p>{t.bridge}</p>
-      </div>
-      <div>
-        <button className={s.gold} onClick={() => { bookAction("solar", "book_open", demo, free); open(true); }}>Заглянуть в книгу →</button>
-        <p className={s.caption}>9 глав · PDF · {price}</p>
-      </div>
-    </aside>}
+    {enabled && bookChapter && <ChapterInvitation
+      source="solar" chart={natal} house={solarHouse} chapter={bookChapter}
+      excerpt={passages?.[solarHouse - 1]} free={free} demo={demo} invitation={invitation}
+      onOpen={() => { selection[1](null); open(true); }}
+    />}
     <div className={s.faq}>
       <details><summary>Как связаны соляр и карта рождения?</summary>
         <p>{demo ? "Пример расчёта" : "Данные рождения"} · {person}</p>

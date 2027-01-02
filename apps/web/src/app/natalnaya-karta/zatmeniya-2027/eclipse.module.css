@@ -29,7 +29,7 @@
 .hero h1 span { color: var(--e-title); font-weight: 350; }
 .lead { font-size: clamp(17px,1.35vw,21px); line-height: 1.65; color: var(--e-paper); max-width: min(29em,51%); }
 .actions { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; margin-top: 28px; }
-.actions :global(.button), .tease :global(.button) { min-height: 51px; padding-inline: 25px; }
+.actions :global(.button) { min-height: 51px; padding-inline: 25px; }
 .calendar { width: min(88%,1100px); text-align: center; margin: 28px auto 45px; }
 .calendar h2 { display: flex; align-items: center; justify-content: center; gap: 18px; }
 .calendar h2::before, .calendar h2::after { content: ""; background: linear-gradient(90deg, transparent,var(--accent)); width: min(10%,94px); height: 1px; }
@@ -75,19 +75,16 @@
 .dial, .stage { text-align: center; background: radial-gradient(ellipse closest-side,var(--e-haze),transparent); }
 .dial { grid-area: 1 / 2 / 3 / 3; align-self: center; color: var(--e-title); font-size: 15px; }
 .wheel { display: block; width: min(100%,32vw,455px); margin: auto; color: var(--ink); }
-.dial p, .tease p, .sales .caption { margin-top: 6px; font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.dial p, .sales .caption { margin-top: 6px; font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .words h1 { margin: 13px 0 20px; max-width: 11em; }
 .words > p:not(.kicker), .sales > div > p:not(.kicker,.caption) { color: var(--ink-soft); font-size: clamp(16px,1.24vw,20px); max-width: 31em; line-height: 1.65; }
 .words .warn { padding-top: 12px; }
 .ponder, .extract { margin-top: 26px; border-left: 1px solid var(--accent); padding-left: 21px; }
 .ponder { max-width: 500px; font-size: clamp(17px,1.3vw,21px); }
 .ponder .kicker { margin-bottom: 5px; }
-.bridge { display: grid; grid-template-columns: 16% 1fr auto; align-items: center; gap: 3%; padding: 22px 4% 22px 2%; border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: linear-gradient(94deg,transparent,var(--scrim) 40%),var(--surface-3) url("/images/natal/natal-hero-960.webp") center/cover; }
-.why h2, .extract h2 { margin: 7px 0 10px; }
-.why p, .extract p { font-size: 15px; color: var(--e-paper); }
-.tease { text-align: center; }
-.mini, .stage { display: grid; place-items: center; perspective: 1000px; }
-.mini > span { transform: rotateZ(-6deg) scale(.8); }
+.extract h2 { margin: 7px 0 10px; }
+.extract p { font-size: 15px; color: var(--e-paper); }
+.stage { display: grid; place-items: center; perspective: 1000px; }
 .sales { display: grid; grid-template-columns: .97fr 1.18fr; gap: 5%; align-items: center; padding: 26px 0 32px; }
 .sales h1 { margin: 12px 0 16px; }
 .stage { position: relative; isolation: isolate; min-height: clamp(360px,33vw,535px); }
@@ -101,9 +98,6 @@
   .wrap { width: 91%; }
   .hero h1 { font-size: 6.8vw; }
   .actions { gap: 13px; }
-  .bridge { grid-template-columns: 145px 1fr; row-gap: 16px; }
-  .mini { grid-row: 1/3; }
-  .tease { grid-column: 2; display: flex; align-items: center; gap: 15px; }
   .wheel { width: 100%; }
   .stage > span { transform: rotateZ(-6deg); }
   .form :global(.natal-form__fields) { grid-template-columns: 1fr; }
@@ -138,15 +132,6 @@
   .dial p { margin-top: 3px; }
   .words h1,.unknown h1 { font-size: clamp(31px,9vw,44px); max-width: 100%; margin: 8px 0 12px; }
   .ponder { font-size: 16px; padding-left: 15px; margin-top: 20px; }
-  .bridge { grid-template-columns: 74px 1fr; gap: 0 13px; padding: 19px 16px 16px; }
-  .why { display: contents; }
-  .why h2 { font-size: 24px; margin: 6px 0 0; align-self: start; }
-  .why .kicker { align-self: end; letter-spacing: 0; }
-  .mini { width: 72px; height: 115px; display: flex; justify-content: center; }
-  .mini > span { flex: 0 0 144px; transform: rotateZ(-6deg) scale(.47); }
-  .why p:not(.kicker),.tease { grid-column: 1/-1; margin-top: 13px; }
-  .tease { display: block; }
-  .tease :global(.button) { width: 100%; }
   .sales { display: block; text-align: center; padding-top: 0; }
   .sales h1 { font-size: 9.2vw; }
   .stage { min-height: 0; height: 184px; display: flex; justify-content: center; margin-bottom: 14px; }
