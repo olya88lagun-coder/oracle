@@ -1,5 +1,5 @@
 import { NATAL_KEY_SUMMARIES } from "@oracle/content/natal-keys";
-import type { NatalChart } from "@oracle/core/natal";
+import type { NatalChart, SignId } from "@oracle/core/natal";
 import type { NatalChapterOutline, NatalChapterId } from "@oracle/core/natal-report";
 import { sunMoonAscSummary } from "@/lib/natal-copy";
 import { natalCoverPath } from "@/lib/natal-covers";
@@ -25,9 +25,12 @@ export function chapterArt(id: NatalChapterId, outline?: NatalChapterOutline) {
 }
 
 export function NatalBookCover({ chart, compact = false }: { chart: NatalChart; compact?: boolean }) {
-  const solar = chart.points.find(({ id }) => id === "sun");
-  const image = solar && engraving(natalKeyId("sun", solar.sign));
-  const { sun } = sunMoonAscSummary(chart);
+  const sign = chart.points.find(({ id }) => id === "sun")?.sign;
+  return <BookCoverFace sign={sign} compact={compact} sun={sunMoonAscSummary(chart).sun} />;
+}
+
+export function BookCoverFace({ sign, sun, compact = true }: { sign?: SignId; sun?: string; compact?: boolean }) {
+  const image = sign && engraving(natalKeyId("sun", sign));
   return (
     <span className={compact ? `${styles.cover} ${styles.miniature}` : styles.cover} aria-hidden="true">
       <span className={styles.art} style={image ? { backgroundImage: `url("${image}")` } : undefined}>

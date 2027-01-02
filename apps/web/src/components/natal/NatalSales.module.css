@@ -169,8 +169,8 @@ section.offer { scroll-margin-top: 28px; margin-top: 40px; }
     grid-template-areas:
       "title chapters"
       "lead chapters"
-      "example chapters"
       "action chapters"
+      "example chapters"
       "terms chapters"
       "refund chapters"
       "topics chapters";
@@ -313,4 +313,37 @@ section.offer li:global(.natal-offer__chapter) {
 @media (max-width: 540px) {
   .invite .miniature .bookTitle { font-size: 14px; }
   .inviteActions button:global(.button) { width: 100%; padding-inline: 10px; }
+}
+
+.offer .orderIntro {
+  grid-template-columns: minmax(0, 104px) minmax(0, 1fr);
+  gap: 18px;
+  text-align: left;
+  padding-block: 6px 12px;
+}
+.offer .orderIntro .miniature { width: 100%; }
+.offer .orderIntro .bookTitle { font-size: 14px; }
+.offer :global(.lead) .pair { margin-block: 5px; }
+.offer :global(.lead) .contents { margin-block: 8px; font-size: 15px; color: var(--ink); }
+.offer .editBirth {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: 500 14px/1.4 var(--font-body);
+  color: var(--accent-hover);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.offer input[aria-invalid="true"] { border-color: var(--danger); }
+.offer :global(.field) > :global(.error) { margin: 0; font-size: 14px; }
+@media (max-width: 480px) {
+  .offer .orderIntro { grid-template-columns: 78px minmax(0, 1fr); gap: 14px; }
+  .offer .orderIntro .bookTitle { display: none; }
+  .offer .orderIntro .miniature { min-height: 106px; }
+  .offer :global(.lead) .contents { font-size: 14px; }
 }

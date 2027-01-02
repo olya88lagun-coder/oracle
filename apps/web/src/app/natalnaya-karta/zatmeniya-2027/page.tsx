@@ -6,7 +6,7 @@ import { loadPortrait } from "@/server/profile-service";
 import { salesEnabled } from "@/server/payments-deps";
 import { isOwnerUser } from "@/server/owner";
 import { houseExcerpts } from "@/components/natal/houseExcerpts";
-import { sampleExcerpts } from "@/components/natal/NatalSampleBook";
+import { NatalExamples, sampleExcerpts } from "@/components/natal/NatalSampleBook";
 import { jsonLdScript, publicMetadata } from "@/lib/seo";
 import { ECLIPSE_PATH, FAQ, nearestEvent } from "./calendar";
 import { EclipseExperience } from "./EclipseExperience";
@@ -30,15 +30,17 @@ export default async function EclipsePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faq) }} />
-      <EclipseExperience
-        first={nearestEvent(Date.now())}
-        saved={profile?.birthDate ? { date: toIsoDate(profile.birthDate), time: profile.time, place: profile.place } : null}
-        signedIn={Boolean(user)}
-        enabled={enabled}
-        free={user ? await isOwnerUser(user.id) : false}
-        excerpts={enabled ? sampleExcerpts : []}
-        passages={enabled ? houseExcerpts : []}
-      />
+      <NatalExamples enabled={enabled}>
+        <EclipseExperience
+          first={nearestEvent(Date.now())}
+          saved={profile?.birthDate ? { date: toIsoDate(profile.birthDate), time: profile.time, place: profile.place } : null}
+          signedIn={Boolean(user)}
+          enabled={enabled}
+          free={user ? await isOwnerUser(user.id) : false}
+          excerpts={enabled ? sampleExcerpts : []}
+          passages={enabled ? houseExcerpts : []}
+        />
+      </NatalExamples>
     </>
   );
 }

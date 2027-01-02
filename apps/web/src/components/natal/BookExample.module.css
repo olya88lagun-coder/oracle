@@ -1,0 +1,58 @@
+:global(html):has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(700px, calc(100% - 20px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(12px, 3vw, 26px) 18px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--ink);
+}
+.dialog::backdrop { background: var(--scrim); }
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bar button, .bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--accent-hover);
+  font: 600 15px/1.35 var(--font-body);
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.bar a { white-space: nowrap; justify-content: center; }
+.dialog :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.caption { text-align: center; font-size: 14px; margin: 12px 0; color: var(--ink-soft); }
+.dialog :global(.book) { margin: auto; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dialog :global(.book__spread) {
+  height: clamp(200px, 100vh - 240px, 620px);
+  height: clamp(200px, 100dvh - 240px, 620px);
+}
+.dialog :global(.book__page) { overscroll-behavior: contain; overflow-wrap: anywhere; }
+.dialog :global(.book__controls) button { min-height: 44px; }
+@media (max-width: 540px) {
+  .dialog :global(.book__controls) { gap: 6px; text-align: center; }
+  .dialog :global(.book__controls) button { font-size: 14px; padding-inline: 10px; }
+  .dialog :global(.book__page) { padding: 18px 14px 28px; }
+  .bar button, .bar a { font-size: 14px; }
+}

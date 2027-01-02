@@ -7,13 +7,13 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 // Пример разбора «как книга»: страницы листаются кнопками, стрелками и свайпом. Текст тот же, что в демонстрационном разборе ниже на странице;
 // заголовки здесь — не h2, чтобы не дублировать структуру страницы
 export type BookPage = { id: string; title: string; paragraphs?: readonly string[]; scenario?: Readonly<Record<string, string>> | null };
-type Props = { cover: { title: string; subtitle: string; image: string }; pages: readonly BookPage[] };
+type Props = { initialPage?: number; cover: { title: string; subtitle: string; image: string }; pages: readonly BookPage[] };
 
 const TURN_MS = 650;
 
-export function ReportBook({ cover, pages }: Props) {
+export function ReportBook({ cover, pages, initialPage = 0 }: Props) {
   const total = pages.length + 1;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(Number.isInteger(initialPage) && initialPage >= 0 && initialPage < total ? initialPage : 0);
   // Страница, которая сейчас уходит (листаем вперёд) или приходит (листаем назад); null — покой
   const [turn, setTurn] = useState<{ from: number; dir: "next" | "prev" } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
