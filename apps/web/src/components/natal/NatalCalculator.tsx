@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { noteStep, useStart } from "@/components/natal/bookSteps";
 import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { takeHomeHandoff } from "@/components/observatory-handoff";
@@ -72,6 +73,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   const [reveal, setReveal] = useState<{ target: "outcome" | "choice"; count: number }>({ target: "outcome", count: 0 });
   const titleId = `${useId()}-result-title`;
   const run = useRef(0); // номер расчёта: ответ устаревшего расчёта отбрасывается
+  const onStart = useStart("natal", ownerFree);
   const resume = useRef(false);
   const [initialTopic, setInitialTopic] = useState<OfferTopicId | null>(null);
   const offerId = `${useId()}-offer`;
@@ -92,10 +94,11 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   useEffect(() => {
     if (!resume.current || !outcome?.chart) return;
     resume.current = false;
+    noteStep("natal_restored", ownerFree);
     const card = document.getElementById(offerId);
     card?.scrollIntoView({ block: "start" });
     card?.focus({ preventScroll: true });
-  }, [outcome, offerId]);
+  }, [outcome, offerId, ownerFree]);
 
   const discardOutcome = useCallback(() => {
     resume.current = false;
@@ -135,6 +138,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
       setOutcome({ input, chart: planned.chart, clock: planned.clock, correctedTime: planned.correctedTime, choice });
       if (!quiet) {
         // В цели только продукт, цена и источник: ни даты, ни времени, ни города. Подстановка из портрета и после входа не считается
+        if (offerEnabled) noteStep(planned.chart.timeKnown ? "natal_eligible" : "natal_without_time", ownerFree);
         if (!ownerFree) reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("natal", "calculated") });
         setReveal((current) => ({ target: "outcome", count: current.count + 1 }));
       }
@@ -229,6 +233,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     const now = new Date();
     const checked = validateNatalInput(raw, now);
     if (!checked.ok) {
+      noteStep("natal_invalid", ownerFree);
       setErrors(validateAll(raw, now)); // сразу все ошибки, фокус — на первом неверном поле
       ({ date: dateRef, time: timeRef, city: cityRef })[checked.field].current?.focus();
       return;
@@ -265,6 +270,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
         failed={failed}
         note={outcome && !outcome.chart ? NOTICE_AMBIGUOUS : ""}
         onChange={change}
+        onStart={onStart}
         onSubmit={submit}
         onCityBlur={cityBlurred}
         dateRef={dateRef}
@@ -290,6 +296,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
             onChoose={(choice) => void calculate(outcome.input, choice)}
             onRecalculate={recalculate}
             offer={offerBlock(outcome)}
+            onOfferShortcut={() => noteStep("natal_order_intent", ownerFree)}
             answer={answer}
             saveAction={
               <SaveToPortrait

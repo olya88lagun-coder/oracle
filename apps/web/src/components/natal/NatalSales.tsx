@@ -1,5 +1,9 @@
 import { NATAL_REPORT_PRICE_KOPECKS } from "@oracle/core";
 import type { NatalChart } from "@oracle/core/natal";
+import { bookAction } from "@/lib/natal-funnel";
+import { noteStep, useStepView } from "./bookSteps";
+import { BookSpread } from "./BookSpread";
+import { chapterForSun } from "./firstPage";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { sunMoonAscSummary } from "@/lib/natal-copy";
@@ -26,6 +30,21 @@ const questions = [
 
 export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; anchor: string; free: boolean }) {
   const invite = useRef<HTMLElement>(null);
+  const invitation = useStepView<HTMLHeadingElement>("natal_invitation", free || !chart.timeKnown);
+  const [expanded, setExpanded] = useState(false);
+  const page = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const open = () => {
+    if (!expanded) bookAction("natal", "book_open", false, free);
+    setExpanded(!expanded);
+    if (expanded) toggle.current?.focus();
+  };
+  useEffect(() => {
+    if (expanded) {
+      page.current?.focus({ preventScroll: true });
+      page.current?.scrollIntoView({ block: "start" });
+    }
+  }, [expanded]);
   const [floating, setFloating] = useState(false);
   useEffect(() => {
     const card = invite.current;
@@ -44,7 +63,7 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [anchor, chart]);
+  }, [anchor, chart, expanded]);
   if (!chart.timeKnown) {
     return <p className={styles.hint}>Карта без времени рождения доступна бесплатно. Чтобы получить книгу с разбором домов и асцендента, укажите время рождения.</p>;
   }
@@ -52,21 +71,34 @@ export function NatalInvitation({ chart, anchor, free }: { chart: NatalChart; an
   const { sun } = sunMoonAscSummary(chart);
   return (
     <aside ref={invite} className={styles.invite} aria-label="Персональный разбор">
-      <a className={styles.edition} href={`#${anchor}`} aria-label={`Открыть описание книги. ${sun}`}>
+      <a className={styles.edition} href={`#${anchor}`} aria-label={`К оформлению Натальной книги. ${sun}`}
+        onClick={() => noteStep("natal_order_intent", free)}>
         <NatalBookCover chart={chart} compact />
       </a>
       <div className={styles.inviteCopy}>
         <p className={styles.label}>{sun}{house ? ` · ${house} дом` : ""}</p>
-        <h3>От карты — к вашей книге</h3>
+        <h3 ref={invitation}>От карты — к вашей книге</h3>
         <p>{questions[(house ?? 0) - 1] ?? "Как вас видят другие и как вы ощущаете себя рядом с ними?"}</p>
         <p>9 глав о характере, отношениях, работе и других темах вашей карты, дневник на неделю и PDF.</p>
         <p className={styles.invitePrice}>{free ? "Бесплатно для вас" : `${natalPrice} · разовая покупка`}</p>
       </div>
       <div className={styles.inviteActions}>
-        <a className="button" href={`#${anchor}`}>К полному разбору{free ? "" : ` · ${natalPrice}`}</a>
-        <a className={styles.inviteExample} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener">Посмотреть пример книги ↗</a>
+        <button ref={toggle} className="button" type="button" onClick={open} aria-expanded={expanded}>
+          {expanded ? "Свернуть страницу" : "Заглянуть в мою книгу →"}
+        </button>
+        <a className={styles.inviteExample} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener"
+          onClick={() => noteStep("natal_example", free)}>Посмотреть пример книги ↗</a>
       </div>
-      {floating && <a className={`button ${styles.floating}`} href={`#${anchor}`}>Полный разбор{free ? "" : ` · ${natalPrice}`}</a>}
+      {expanded && <div className={styles.inside} ref={page} tabIndex={-1} role="region" aria-label="Первая страница Натальной книги">
+        <BookSpread source="natal" chapter={chapterForSun(chart)} house={house} free={free} />
+        <div className={styles.inviteActions}>
+          <a className="button" href={`#${anchor}`} onClick={() => bookAction("natal", "to_order", false, free)}>
+            К оформлению{free ? "" : ` · ${natalPrice}`}
+          </a>
+          <button className={styles.close} type="button" onClick={open}>Вернуться к карте</button>
+        </div>
+      </div>}
+      {floating && <a className={`button ${styles.floating}`} href={`#${anchor}`} onClick={() => noteStep("natal_order_intent", free)}>Полный разбор{free ? "" : ` · ${natalPrice}`}</a>}
     </aside>
   );
 }
@@ -80,7 +112,7 @@ export function NatalShowcase({ free, children }: { free: boolean; children: Rea
         <p>Почему на работе легко взять слово, а дома трудно попросить о помощи? Как вы выбираете партнёра и что помогает вам решиться на перемены?</p>
         <p>В книге мы свяжем положения планет в вашей карте с привычными решениями в отношениях, работе и деньгах. В конце — дневник наблюдений на семь дней.</p>
         <p className={styles.price}>{free ? "Для вас разбор бесплатный." : <><strong>{natalPrice}</strong> · Разовая покупка без подписки</>}</p>
-        <a className="button" href={NATAL_PATH + "/primer"} target="_blank" rel="noopener">Посмотреть пример книги ↗</a>
+        <a className="button" href={NATAL_PATH + "/primer"} onClick={() => noteStep("natal_precalc_example", free)} target="_blank" rel="noopener">Посмотреть пример книги ↗</a>
         <p className={styles.note}>Карту можно рассчитать бесплатно. Книгу вы сможете заказать отдельно после расчёта с точным временем рождения.</p>
       </div>
       <div className={styles.preview}>{children}</div>

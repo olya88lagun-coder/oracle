@@ -1,3 +1,6 @@
+import { BookSpread } from "@/components/natal/BookSpread";
+import { noteStep, useStepView } from "@/components/natal/bookSteps";
+import bookStyles from "@/components/natal/BookSpread.module.css";
 import { bookAction } from "@/lib/natal-funnel";
 import { useState, type ReactNode } from "react";
 import { NATAL_CHAPTER_IDS } from "@oracle/core/natal-report";
@@ -100,6 +103,7 @@ function Compare({ reading }: { reading: Reading }) {
 export function SolarResult({ reading, selector, signedIn, enabled, free, book, excerpts, open, back }: Props) {
   const { input, place, demo, year, choice, result } = reading;
   const { local, natal, solar, natalHouse, solarHouse, sensitive, bookChapter } = result;
+  const invitation = useStepView<HTMLElement>("solar_invitation", demo || free || book || !enabled || !bookChapter);
   const t = theme(solarHouse);
   const moon = solar.points.find(p => p.id === "moon")!;
   const date = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(local.date + "T12:00:00Z"));
@@ -110,23 +114,19 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
 
   if (enabled && book && bookChapter) return <div className={s.wrap}>
     <div className={s.nav}><button className={s.link} onClick={() => open(false)}>← К соляру</button>{edit}</div>
-    <section className={s.book}>
-      <div className={s.cover}><NatalBookCover chart={natal} /></div>
-      <div>
-        <p className={s.brow}>{demo ? "Пример книги" : "По вашей карте рождения"}</p>
-        <h1>Натальная книга</h1>
-        <p>Девять глав о вас, дневник на неделю и PDF. Книга посвящена карте рождения. Прогноз на год в неё не входит.</p>
-        <h2>Глава {chapter}. {bookChapter.title}</h2>
-        <ChapterPreview reading={reading} />
-        {excerpts[chapter-1] && <details className={s.excerpt}>
-          <summary>Прочитать отрывок из примера</summary>
-          <p className={s.caption}>Отрывок из примера на вымышленных данных</p>
-          <p>{excerpts[chapter-1]}</p>
-        </details>}
+    <section className={bookStyles.reader}>
+      <p className={s.brow}>{demo ? "Пример книги" : "Соляр " + year + " · " + t.title}</p>
+      <h1>Натальная книга</h1>
+      <p>9 глав о вашей карте рождения, дневник на неделю и PDF. Прогноз на год в книгу не входит.</p>
+      <BookSpread chapter={bookChapter} house={bookChapter.id === "core" ? natalHouse : solarHouse}
+        source="solar" free={free} demo={demo} excerpt={excerpts[chapter-1]}>
+        <details><summary>Как связаны соляр и эта глава?</summary><ChapterPreview reading={reading} /></details>
+      </BookSpread>
+      <div className={bookStyles.controls}>
         <div className={s.actions}>
           {demo ? <button className={s.gold} onClick={() => back(true)}>Рассчитать для себя →</button>
             : <a className={s.gold} href="#solar-order" onClick={() => bookAction("solar", "to_order", demo, free)}>К оформлению · {price}</a>}
-          <a href="/natalnaya-karta/primer" className={s.link} target="_blank" rel="noopener noreferrer">Весь пример ↗</a>
+          <a href="/natalnaya-karta/primer" onClick={() => noteStep("solar_example", demo || free)} className={s.link} target="_blank" rel="noopener noreferrer">Весь пример ↗</a>
         </div>
         <p className={s.caption}>{!free && "Разовая покупка · " + price + ". "}{demo && "Сейчас вы смотрите пример. Для заказа введите свои данные."}</p>
       </div>
@@ -163,7 +163,7 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
       </div>
     </section>
     <Compare reading={reading} />
-    {enabled && bookChapter && <aside id="solar-bridge" tabIndex={-1} className={s.bridge}>
+    {enabled && bookChapter && <aside ref={invitation} id="solar-bridge" tabIndex={-1} className={s.bridge}>
       <div className={s.mini}><NatalBookCover chart={natal} compact /></div>
       <div>
         <p className={s.brow}>Натальная книга · Глава {chapter}</p>

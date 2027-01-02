@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { noteStep, useStart } from "@/components/natal/bookSteps";
 import { natalStep } from "@/lib/natal-funnel";
 import { reachGoal } from "@/lib/analytics";
 import { paidParams } from "@/lib/paid-funnel";
@@ -56,6 +57,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
   const timeRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLInputElement>(null);
   const run = useRef(0);
+  const onStart = useStart("eclipse", free);
   const mounted = useRef(false);
   const jump = useRef("");
 
@@ -89,7 +91,9 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
       const resume = mode === "resume" && enabled && result.chart.timeKnown;
       jump.current = resume ? "eclipse-order" : "eclipse-main";
       setView(resume ? "book" : "result");
+      if (resume) noteStep("eclipse_restored", free);
       if (mode === "personal" && !free) {
+        if (enabled) noteStep(result.chart.timeKnown ? "eclipse_eligible" : "eclipse_without_time");
         reachGoal("natal_calculated", { ...paidParams("natal"), ...natalStep("eclipse", input.time ? "calculated" : "no_time"), result: input.time ? "house" : "no_time" });
       }
     } catch {
@@ -128,6 +132,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
     const now = new Date();
     const valid = validateNatalInput(values, now);
     if (!valid.ok) {
+      noteStep("eclipse_invalid", free);
       setErrors(validateAll(values, now));
       ({ date: dateRef, time: timeRef, city: cityRef })[valid.field].current?.focus();
       return;
@@ -178,6 +183,7 @@ export function EclipseExperience({ first, signedIn, saved, enabled, free, excer
             <h2>Когда вы родились?</h2>
             <NatalForm eclipse values={values} errors={errors} busy={busy} failed={failed}
               prefillStoredDate={false} dateRef={dateRef} timeRef={timeRef} cityRef={cityRef}
+              onStart={onStart}
               onSubmit={submit}
               onChange={patch => {
                 run.current++;

@@ -1,3 +1,6 @@
+import { BookSpread } from "@/components/natal/BookSpread";
+import { noteStep, useStepView } from "@/components/natal/bookSteps";
+import bookStyles from "@/components/natal/BookSpread.module.css";
 import { bookAction } from "@/lib/natal-funnel";
 import { natalChapterOutline } from "@oracle/core/natal-report";
 import { NatalBookCover } from "@/components/natal/NatalBookCover";
@@ -10,16 +13,6 @@ import { EVENTS, type Eclipse } from "./calendar";
 import { recommend, THEMES, type Reading } from "./reading";
 import { Wheel } from "./Wheel";
 import s from "./eclipse.module.css";
-
-const CHAPTER_QUESTIONS = [
-  "Какая часть вашего характера заметна сразу, а что видят только близкие?",
-  "Как вы формулируете свои мысли и о чём вам легче написать, чем сказать вслух?",
-  "Что для вас значит близость и как при этом сохранить личную свободу?",
-  "Что помогает вам решиться на первый шаг и отстаивать свои интересы?",
-  "Какая работа даёт вам чувство устойчивости и за что вы хотите получать признание?",
-  "Когда вам стоит попробовать новое, а когда помогает привычный порядок?",
-  "Какие привычные реакции вы замечаете, когда сталкиваетесь с переменами?",
-];
 
 type Props = {
   event: Eclipse;
@@ -40,6 +33,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
   const { chart, hits, input, choice } = reading;
   const index = EVENTS.findIndex(item => item.id === event.id);
   const { house, lon, label, sensitive } = hits[index]!;
+  const invitation = useStepView<HTMLElement>("eclipse_invitation", demo || free || book || !enabled || !house || !chart.houses);
   const turn = (by: number) => select(EVENTS[(index + by + EVENTS.length) % EVENTS.length]!);
   const person = (demo ? "Пример · " : "") + input.date.split("-").reverse().join(".") + ", " + input.time + " · " + input.city.name;
   const switcher = <div className={s.switcher}>
@@ -75,27 +69,21 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <button onClick={() => open(false)}>← К моему результату</button>
         <span>{demo ? "Пример книги" : event.date + " · " + house + "-й дом"}</span>
       </div>
-      <section className={s.sales}>
-        <div className={s.stage}><NatalBookCover chart={chart} /></div>
-        <div>
-          <p className={s.kicker}>✦　Персональный разбор</p>
-          <h1>Натальная книга</h1>
-          <p>9 глав о вашей карте рождения, дневник на 7 дней и PDF, который останется у вас.</p>
-          <div className={s.extract}>
-            <p className={s.kicker}>Глава {chapter}</p>
-            <h2>{outline[chapter - 1]!.title}</h2>
-            <p>{hint.number ? CHAPTER_QUESTIONS[chapter - 1] : "Начните с Солнца, Луны и асцендента. Как ваши чувства сочетаются с тем, как вас видят окружающие?"}</p>
-            {excerpts[chapter-1] && <details>
-              <summary>Прочитать отрывок</summary>
-              <p>Пример на вымышленных данных · 7 марта 1990, Москва</p>
-              <p>{excerpts[chapter-1]}</p>
-              <a href={NATAL_PATH + "/primer"} target="_blank" rel="noopener noreferrer">Весь пример книги ↗</a>
-            </details>}
-          </div>
+      <section className={bookStyles.reader}>
+        <p className={s.kicker}>{demo ? "Пример книги" : "Затмение · " + title}</p>
+        <h1>Натальная книга</h1>
+        <p>9 глав о вашей карте рождения, дневник на 7 дней и PDF, который останется у вас.</p>
+        <BookSpread chapter={outline[chapter - 1]!} house={house} source="eclipse" demo={demo} free={free}
+          excerpt={excerpts[chapter-1]}>
+          <details><summary>Почему эта глава?</summary><p>{hint.number ? hint.reason : "Для этого дома нет отдельной главы. Начните с Солнца, Луны и асцендента, чтобы понять, как читать карту в целом."}</p></details>
+        </BookSpread>
+        <div className={bookStyles.controls}>
           <div className={s.actions}>
             {demo
               ? <button className="button" onClick={() => back(true)}>Рассчитать для себя　→</button>
               : <a className="button" href="#eclipse-order" onClick={() => bookAction("eclipse", "to_order", demo, free)}>К оформлению · {price}</a>}
+            {!demo && <a className={s.text} href={NATAL_PATH + "/primer"} target="_blank" rel="noopener noreferrer"
+              onClick={() => noteStep("eclipse_example", free)}>Весь пример книги ↗</a>}
             <a className={s.text} href={demo ? "#sample-contents" : "#eclipse-order-chapters"}>Все 9 глав</a>
           </div>
           <p className={s.caption}>{demo && "Сейчас вы смотрите пример. "}{!free && "Разовая покупка · " + price + ". "}Книга посвящена карте рождения. Прогноз затмений в неё не входит.</p>
@@ -132,7 +120,7 @@ export function EclipseResult({ event, reading, signedIn, demo, free, enabled, e
         <div className={s.ponder}><p className={s.kicker}>Вопрос для себя</p><p>{question}</p></div>
       </section>
     </div>
-    {enabled && <aside className={s.bridge}>
+    {enabled && <aside ref={invitation} className={s.bridge}>
       <div className={s.mini}><NatalBookCover chart={chart} compact /></div>
       <div className={s.why}>
         <p className={s.kicker}>Натальная книга{hint.number && " · Глава " + hint.number}</p>

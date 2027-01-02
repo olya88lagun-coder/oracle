@@ -23,12 +23,13 @@ type Props = {
   titleId?: string; // id заголовка h2: на него ссылается обёртка результата; без параметра берётся свой уникальный
   onRecalculate?: () => void;
   answer?: QuickVariant; // страница быстрого расчёта: ответ (асцендент или лунный знак) над картой
+  onOfferShortcut?: () => void;
   offer?: ReactNode; // блок продажи «Разбор натальной карты»: ведёт NatalCalculator, под ключевыми блоками
   guided?: boolean; // навигация и понятный порядок чтения на главной странице практики
   saveAction?: ReactNode; // «Сохранить в портрет» и его состояние: ведёт NatalCalculator, первым в ряду действий
 };
 
-export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, saveAction, offer, answer, guided = false }: Props) {
+export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, saveAction, offer, onOfferShortcut, answer, guided = false }: Props) {
   const positions = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (positions.current && window.matchMedia("(min-width: 961px)").matches) positions.current.open = true;
@@ -69,7 +70,7 @@ export function NatalResult({ chart, birth, keyTexts, titleId, onRecalculate, sa
           <a href={`#${sectionId("wheel")}`}>Колесо и положения</a>
           <a href={`#${sectionId("meaning")}`}>Расшифровка</a>
           <a href={`#${sectionId("aspects")}`}>Аспекты</a>
-          {offer && chart.timeKnown && <a href={`#${sectionId("offer")}`}>Полный разбор</a>}
+          {offer && chart.timeKnown && <a href={`#${sectionId("offer")}`} onClick={onOfferShortcut}>Полный разбор</a>}
         </nav>
       )}
       {guided && chart.timeKnown && <WheelInvitation />}

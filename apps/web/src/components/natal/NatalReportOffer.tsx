@@ -7,6 +7,7 @@ import { NATAL_REPORT_REFUND_DAYS, type NatalSource } from "@oracle/core";
 import { NATAL_CHAPTER_TITLES, natalChapterOutline } from "@oracle/core/natal-report";
 import type { NatalChart } from "@oracle/core/natal";
 import Link from "next/link";
+import { noteStep } from "./bookSteps";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { checkoutParams, reachGoal, reachGoalThenNavigate } from "@/lib/analytics";
 import { useCheckoutGoals } from "../useCheckoutGoals";
@@ -158,7 +159,7 @@ export function NatalReportOffer({ eclipse, solar, initialTopic = null, anchor, 
       )}
       {state.kind !== "no_time" && (
         <p>
-          <Link target="_blank" rel="noopener" className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
+          <Link target="_blank" rel="noopener" onClick={() => noteStep(`${source}_example`, free)} className="text-link natal-offer__example" href={`${NATAL_PATH}/primer`}>
             {OFFER_EXAMPLE_LINK} ↗
           </Link>
         </p>

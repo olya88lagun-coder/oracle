@@ -1,8 +1,9 @@
 import { arcanumByNumber } from "@oracle/content";
 import { calculateYearArcana } from "@oracle/core";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { yearPrompts } from "@/lib/year-prompts";
+import { offerSolarDate, takeSolarDate } from "./solarTransfer";
 import { YearResult } from "./YearResult";
 
 test("all 22 cards have a unique introduction and a follow-up question", () => {
@@ -29,5 +30,22 @@ test("the free reading and personal matrix precede the paid offer", () => {
   expect(html).toContain(`Центр · ${result.center} · ${arcanumByNumber(result.center).name}`);
   expect(html).toContain('href="/examples/matrix.pdf"');
   expect(html).toContain('id="year-link-offer"');
+  expect(html).toMatch(/Три практических совета.*Рассчитать соляр бесплатно.*Полный разбор Матрицы/s);
+  expect(html.match(/href="\/natalnaya-karta\/solyar"/g)).toHaveLength(1);
   expect(html).not.toContain(iso);
+});
+
+test("solar date is one-shot, replaced by the latest action and expires even in a suspended tab", () => {
+  vi.useFakeTimers();
+  try {
+    offerSolarDate("1990-03-07");
+    offerSolarDate("2000-05-01");
+    expect(takeSolarDate()).toBe("2000-05-01");
+    expect(takeSolarDate()).toBeUndefined();
+    offerSolarDate("1990-03-07");
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(takeSolarDate()).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });
