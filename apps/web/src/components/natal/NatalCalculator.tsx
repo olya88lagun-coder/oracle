@@ -29,7 +29,7 @@ import { NatalInvitation, NatalShowcase } from "./NatalSales";
 import { bookDestination, takeBook } from "./bookReturn";
 import { SOLAR_PATH } from "@/app/natalnaya-karta/solyar/content";
 import { ECLIPSE_PATH } from "@/app/natalnaya-karta/zatmeniya-2027/calendar";
-import type { OfferTopicId } from "@/lib/natal-offer-topics";
+import type { BookTopicId } from "@/components/natal/bookTopics";
 import { NatalReportOffer } from "./NatalReportOffer";
 import { SaveToPortrait } from "./SaveToPortrait";
 
@@ -53,13 +53,13 @@ function touchedFields(patch: Partial<NatalFormValues>): NatalField[] {
 // signedIn — человек вошёл; savedProfile — что уже лежит в портрете (дата, время, место) или null
 // offerEnabled — продаётся ли платный разбор (флаг и шлюз на сервере); ownerFree — владелица: разбор для неё бесплатный
 // answer — страница быстрого расчёта («асцендент», «лунный знак»): над картой показывается ответ
-type Props = { preview?: ReactNode; signedIn?: boolean; savedProfile?: SavedBirth | null; offerEnabled?: boolean; ownerFree?: boolean; answer?: QuickVariant };
+type Props = { excerpts?: string[]; preview?: ReactNode; signedIn?: boolean; savedProfile?: SavedBirth | null; offerEnabled?: boolean; ownerFree?: boolean; answer?: QuickVariant };
 
 function valuesFromInput(input: NatalInput): NatalFormValues {
   return { date: input.date, time: input.time ?? "", unknownTime: input.time === null, cityText: input.city.name, city: input.city };
 }
 
-export function NatalCalculator({ signedIn = false, savedProfile = null, offerEnabled = false, ownerFree = false, preview, answer }: Props) {
+export function NatalCalculator({ signedIn = false, savedProfile = null, offerEnabled = false, ownerFree = false, excerpts, preview, answer }: Props) {
   const [values, setValues] = useState<NatalFormValues>(EMPTY_FORM_VALUES);
   const [saved, setSaved] = useState<SavedBirth | null>(savedProfile);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -75,7 +75,8 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
   const run = useRef(0); // номер расчёта: ответ устаревшего расчёта отбрасывается
   const onStart = useStart("natal", ownerFree);
   const resume = useRef(false);
-  const [initialTopic, setInitialTopic] = useState<OfferTopicId | null>(null);
+  const selection = useState<BookTopicId | null>(null);
+  const [, setTopic] = selection;
   const offerId = `${useId()}-offer`;
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
@@ -102,13 +103,13 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
 
   const discardOutcome = useCallback(() => {
     resume.current = false;
-    setInitialTopic(null);
+    setTopic(null);
     run.current += 1; // расчёт, который ещё идёт, больше не нужен
     setBusy(false);
     setFailed(false);
     setOutcome(null);
     if (!savingRef.current) setSaveStatus("idle"); // прежняя ошибка сохранения относилась к прежним данным
-  }, []);
+  }, [setTopic]);
 
   const change = useCallback(
     (patch: Partial<NatalFormValues>) => {
@@ -204,7 +205,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     const book = takeBook(storage);
     if (!pending && signedIn && offerEnabled && book) {
       resume.current = true;
-      setInitialTopic(book.topic);
+      setTopic(book.topic);
       setValues(valuesFromInput(book.input));
       void calculate(book.input, book.choice, true);
       return;
@@ -248,7 +249,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
     if (!current.chart) return undefined;
     const state = natalOfferState({ enabled: offerEnabled, signedIn, timeKnown: current.chart.timeKnown });
     if (state.kind === "hidden") return undefined;
-    return <NatalReportOffer initialTopic={initialTopic} anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
+    return <NatalReportOffer selection={selection} anchor={offerId} state={state} chart={current.chart} input={current.input} choice={current.choice} free={ownerFree} />;
   }
 
   function recalculate() {
@@ -286,7 +287,7 @@ export function NatalCalculator({ signedIn = false, savedProfile = null, offerEn
       )}
       {outcome && (
         <BelowWheel.Provider value={offerEnabled && outcome.chart ? (
-          <NatalInvitation chart={outcome.chart} free={ownerFree} anchor={offerId} />
+          <NatalInvitation selection={selection} excerpts={excerpts} chart={outcome.chart} free={ownerFree} anchor={offerId} />
         ) : null}>
           <NatalOutcome
             outcome={outcome}

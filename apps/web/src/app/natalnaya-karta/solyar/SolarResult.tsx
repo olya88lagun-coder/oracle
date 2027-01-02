@@ -11,7 +11,7 @@ import { natalPrice } from "@/components/natal/NatalSales";
 import { BODY_NAMES, NOTICE_EARLY, SIGN_NAMES, sunMoonAscSummary } from "@/lib/natal-copy";
 import type { NatalInput } from "@/lib/natal-input";
 import type { ZoneChoice } from "@/lib/natal-moment";
-import type { OfferTopicId } from "@/lib/natal-offer-topics";
+import type { BookTopicId } from "@/components/natal/bookTopics";
 import type { calculateSolarReturn } from "./solar-return";
 import { theme } from "./content";
 import { SolarWheel } from "./SolarWheel";
@@ -23,7 +23,7 @@ export type Reading = {
   choice?: ZoneChoice;
   place: City;
   demo: boolean;
-  topic?: OfferTopicId | null;
+  topic?: BookTopicId | null;
   result: Extract<ReturnType<typeof calculateSolarReturn>, { kind: "ok" }>;
 };
 
@@ -103,6 +103,7 @@ function Compare({ reading }: { reading: Reading }) {
 export function SolarResult({ reading, selector, signedIn, enabled, free, book, excerpts, open, back }: Props) {
   const { input, place, demo, year, choice, result } = reading;
   const { local, natal, solar, natalHouse, solarHouse, sensitive, bookChapter } = result;
+  const selection = useState<BookTopicId | null>(reading.topic ?? null);
   const invitation = useStepView<HTMLElement>("solar_invitation", demo || free || book || !enabled || !bookChapter);
   const t = theme(solarHouse);
   const moon = solar.points.find(p => p.id === "moon")!;
@@ -119,7 +120,7 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
       <h1>Натальная книга</h1>
       <p>9 глав о вашей карте рождения, дневник на неделю и PDF. Прогноз на год в книгу не входит.</p>
       <BookSpread chapter={bookChapter} house={bookChapter.id === "core" ? natalHouse : solarHouse}
-        source="solar" free={free} demo={demo} excerpt={excerpts[chapter-1]}>
+        source="solar" free={free} demo={demo} chart={natal} selection={selection} excerpts={excerpts}>
         <details><summary>Как связаны соляр и эта глава?</summary><ChapterPreview reading={reading} /></details>
       </BookSpread>
       <div className={bookStyles.controls}>
@@ -132,7 +133,7 @@ export function SolarResult({ reading, selector, signedIn, enabled, free, book, 
       </div>
     </section>
     {!demo && <NatalReportOffer anchor="solar-order" chart={natal} input={input} choice={choice ?? null}
-      initialTopic={reading.topic} solar={{ year, place, chapter }} free={free}
+      selection={selection} solar={{ year, place, chapter }} free={free}
       state={signedIn ? { kind: "buy" } : { kind: "guest" }} />}
   </div>;
 

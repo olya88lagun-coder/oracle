@@ -2,7 +2,9 @@ import { NATAL_CHAPTER_TITLES } from "@oracle/core/natal-report";
 import { ReportBook } from "@/components/report/ReportBook";
 import { DEMO_NATAL_AI_CHAPTERS } from "@/server/natal-demo-ai";
 
-// Send only the opening paragraph of each chapter to the calculator.
+// The preview only needs the opening paragraph, never the full report.
+export const sampleExcerpts = DEMO_NATAL_AI_CHAPTERS.map(chapter => chapter.paragraphs?.[0] ?? "");
+
 export function NatalSampleBook() {
   return (
     <ReportBook

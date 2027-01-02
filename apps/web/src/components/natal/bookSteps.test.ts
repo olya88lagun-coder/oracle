@@ -28,3 +28,13 @@ test("blocked analytics cannot interrupt reading", () => {
   vi.stubGlobal("window", {});
   expect(noteStep("natal_example")).toBe(false);
 });
+
+test("changing a chapter reports the source alone, excluding examples and free orders", () => {
+  const ym = vi.fn();
+  vi.stubGlobal("window", { ym });
+  expect(noteStep("natal_chapter_change")).toBe(false);
+  setAnalyticsConsent(true);
+  expect(noteStep("solar_chapter_change", true)).toBe(false);
+  expect(noteStep("eclipse_chapter_change")).toBe(true);
+  expect(ym).toHaveBeenCalledExactlyOnceWith(METRIKA_ID, "params", { natal_step: "eclipse_chapter_change" });
+});

@@ -5,7 +5,7 @@ import { hasAnalyticsConsent, onAnalyticsStateChange } from "@/lib/analytics-run
 
 // Fixed visit parameters. No birth data, chapter selections, text or profile identifiers.
 type Step = "start" | "invalid" | "eligible" | "without_time" | "boundary" | "invitation" |
-  "page_view" | "example" | "order_intent" | "restored" | "precalc_example";
+  "page_view" | "chapter_change" | "example" | "order_intent" | "restored" | "precalc_example";
 type Marker = `${NatalSource}_${Step}` | "arcana_solar_view" | "arcana_solar_click" |
   "arcana_solar_arrival" | "arcana_solar_result";
 

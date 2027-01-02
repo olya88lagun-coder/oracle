@@ -59,3 +59,13 @@ test("возврат в соляр сохраняет разные города,
     expect(takeBook(storage)).toBeNull();
   }
 });
+
+test("the reading topic survives one login, unknown topics fall back to the recommendation", () => {
+  const storage = memory();
+  expect(rememberBook(storage, { ...book, topic: "mind" })).toBe(true);
+  expect(takeBook(storage)?.topic).toBe("mind");
+  expect(takeBook(storage)).toBeNull();
+  rememberBook(storage, book);
+  for (const [key, raw] of storage.data) storage.setItem(key, JSON.stringify({ ...JSON.parse(raw), topic: "unknown" }));
+  expect(takeBook(storage)?.topic).toBeNull();
+});
